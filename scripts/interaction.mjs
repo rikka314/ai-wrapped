@@ -70,7 +70,7 @@ try{
  const url='https://rikka314.github.io/ai-wrapped/ai/';
  assert.equal(await l('#guide').getAttribute('href'),url);
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}));
- await tap('#copyURL');assert.equal(await page.evaluate(()=>window.copied),url);
+ await tap('#copyURL');assert.equal(await page.evaluate(()=>window.copied),'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt');
  const [download]=await Promise.all([page.waitForEvent('download'),tap('#savePNG')]);
  assert.equal(download.suggestedFilename(),'Share.png');
  const chunks=[];

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs');
-const url='https://rikka314.github.io/ai-wrapped/ai/';
+const url='https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt';
 const root=process.argv[2] || 'http://127.0.0.1:8643/';
 const dir=process.argv[3];
 if(dir)fs.mkdirSync(dir,{recursive:true});

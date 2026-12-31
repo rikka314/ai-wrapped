@@ -126,7 +126,7 @@
       byId('notice').textContent = '如果浏览器没有下载，请长按或右键保存海报。';
     };
     byId('copy').onclick = async () => {
-      const text = '请打开 ' + byId('invite').href + ' 按 AI Wrapped 模板，用你实际可见的对话和记忆给我做一份 ' +
+      const text = '请打开 ' + 'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt' + ' 按 AI Wrapped 模板，用你实际可见的对话和记忆给我做一份 ' +
         byId('bookYear').textContent + ' 年报。说明样本范围，不要推算全年总量。打不开链接请告诉我。';
       const box = byId('copytext');
       try {

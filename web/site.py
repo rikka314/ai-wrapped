@@ -11,7 +11,7 @@ REPO='https://github.com/rikka314/ai-wrapped'
 guide=(WEB/'guide.txt').read_text(encoding='utf8').strip()
 (DOCS/'prompt.txt').write_text(guide+'\n',encoding='utf8')
 (DOCS/'media/mountains.svg').write_text(art.landscape(),encoding='utf8')
-short='请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。'+URL+'ai/'
+short='请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。'+'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt'
 mark=art.svg('0 0 32 32','<path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/>')
 git=art.svg('0 0 24 24','<path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/>','arrow')
 copy=art.svg('0 0 24 24','<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>','icon')

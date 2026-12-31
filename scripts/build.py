@@ -139,7 +139,7 @@ def share_page(yr,s):
        role="img" aria-label="{yr} 年度明信片，{badge}。{share}"></canvas>
       <div class="cardtext"><b>{yr}　/　{badge}</b><p>{share}</p></div></div>
       <div class="sendactions">
-        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL">复制链接</button></div>
+        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt">复制链接</button></div>
         <p class="fine" id="shareStatus" role="status">分享前先看图，完整报告请留给自己。</p>
         <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">{guide}</a>
         <a id="repo" href="{repo}" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>

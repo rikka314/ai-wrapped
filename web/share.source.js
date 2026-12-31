@@ -69,10 +69,11 @@
     for(let i=0;i<116000;i++){const x=rnd()*1080,y=rnd()*1440;box(x,y,1.3,1.3,rnd()>.5?'#0823450d':'#fffbed16')}
     box(0,1440,1080,480,cream);
     for(let x=0;x<1100;x+=30)box(x,1439,15,3,'#8195b0');
-    text('把这张图发给你的 AI',68,1558,52,sans,655,navy,'800');
-    text('说「也给我做一份」',65,1633,54,serif,665,red,'900');
-    text('用我的对话与记忆，生成我的年度回顾。',70,1707,33,sans,647,navy,'500');
-    text('https://rikka314.github.io/ai-wrapped/ai/',70,1779,33,sans,662,navy,'600');
+    text('把这张图发给你的 AI',68,1536,52,sans,655,navy,'800');
+    text('说「也给我做一份」',65,1606,54,serif,665,red,'900');
+    text('用我的对话与记忆，生成我的年度回顾。',70,1667,33,sans,647,navy,'500');
+    text('附上年度称号、趣味竞猜和分享卡。',70,1717,33,sans,647,navy,'500');
+    text('https://rikka314.github.io/ai-wrapped/ai/',70,1781,33,sans,662,navy,'600');
     const step=Math.floor(291/qr.length);
     const left=Math.round(878-(step*qr.length/2)),top=Math.round(1647-(step*qr.length/2));
     box(left,top,step*qr.length,step*qr.length,'#fff');

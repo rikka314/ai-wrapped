@@ -163,17 +163,25 @@
   $('#copyURL').onclick=async()=>{
     let copied=false;
     try{
-      await navigator.clipboard.writeText(guide.href);
+      await navigator.clipboard.writeText($('#copyURL').dataset.url);
       copied=true;
     }catch{
-      // Some offline viewers lack the Clipboard API. Keep the plain URL selectable.
-      const selection=getSelection(), range=document.createRange();
-      range.selectNodeContents(guide);
-      selection.removeAllRanges();selection.addRange(range);
+      const temp=document.createElement('textarea');
+      temp.value=$('#copyURL').dataset.url;
+      temp.setAttribute('readonly','');
+      temp.style.cssText='position:fixed;inset:0;opacity:0;pointer-events:none';
+      document.body.append(temp);temp.select();
       try{copied=document.execCommand('copy')}catch{}
-      if(copied)selection.removeAllRanges();
+      temp.remove();
+      if(!copied){
+        guide.textContent=$('#copyURL').dataset.url;
+        guide.href=guide.textContent;
+        const selection=getSelection(), range=document.createRange();
+        range.selectNodeContents(guide);
+        selection.removeAllRanges();selection.addRange(range);
+      }
     }
-    status.textContent=copied?'已复制公开链接，发给自己的 AI 即可。':'请长按或选中下方链接复制。';
+    status.textContent=copied?'已复制 GitHub 纯文字指南链接。':'请长按或选中下方链接复制。';
   };
   update();
 })();

@@ -16,10 +16,10 @@
 复制下面这行，发给平常和你聊天的 AI。
 
 ```text
-https://rikka314.github.io/ai-wrapped/ai/
+https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt
 ```
 
-如果它只介绍网页，可以加一句「**请按这份指南，用你能看到的我的对话和记忆，给我做一份今年的年报。**」
+这条地址直达 GitHub 上的纯文字指南。[网页版指南](https://rikka314.github.io/ai-wrapped/ai/)也可以用手机打开。如果它只介绍网页，可以加一句「**请按这份指南，用你能看到的我的对话和记忆，给我做一份今年的年报。**」
 
 | 使用场景 | 试试这样做 |
 | --- | --- |

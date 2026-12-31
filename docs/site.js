@@ -2,7 +2,7 @@
   'use strict';
   const $ = (sel) => document.querySelector(sel);
   const each = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
-  const url='https://rikka314.github.io/ai-wrapped/ai/';
+  const url='https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt';
   const fallback=$('#manual');
   let timer;
   function flash(message){
@@ -53,6 +53,7 @@
     setMode(['chatgpt','codex'].includes(agent)?'short':'full');
   });
   each('[data-mode]',b=>b.onclick=()=>setMode(b.dataset.mode));
+  $('#fallback').onclick=()=>setMode('full');
   each('[data-guess]',b=>b.onclick=()=>{
     press('guess',b.dataset.guess);
     $('#answer').textContent=(b.dataset.guess==='1'?'猜中了！':'答案是「能活吗？」')+'这句话单独出现了 12 次。到了四月，第一句「发芽了！」也来了。';

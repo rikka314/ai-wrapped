@@ -580,7 +580,7 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
        role="img" aria-label="2026 年度明信片，阳台守望员。一年里最甜的答案，长在窗台上。"></canvas>
       <div class="cardtext"><b>2026　/　阳台守望员</b><p>一年里最甜的答案，长在窗台上。</p></div></div>
       <div class="sendactions">
-        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL">复制链接</button></div>
+        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt">复制链接</button></div>
         <p class="fine" id="shareStatus" role="status">分享前先看图，完整报告请留给自己。</p>
         <a id="guide" href="https://rikka314.github.io/ai-wrapped/ai/" target="_blank" rel="noopener noreferrer">https://rikka314.github.io/ai-wrapped/ai/</a>
         <a id="repo" href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>
@@ -689,10 +689,11 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
     for(let i=0;i<116000;i++){const x=rnd()*1080,y=rnd()*1440;box(x,y,1.3,1.3,rnd()>.5?'#0823450d':'#fffbed16')}
     box(0,1440,1080,480,cream);
     for(let x=0;x<1100;x+=30)box(x,1439,15,3,'#8195b0');
-    text('把这张图发给你的 AI',68,1558,52,sans,655,navy,'800');
-    text('说「也给我做一份」',65,1633,54,serif,665,red,'900');
-    text('用我的对话与记忆，生成我的年度回顾。',70,1707,33,sans,647,navy,'500');
-    text('https://rikka314.github.io/ai-wrapped/ai/',70,1779,33,sans,662,navy,'600');
+    text('把这张图发给你的 AI',68,1536,52,sans,655,navy,'800');
+    text('说「也给我做一份」',65,1606,54,serif,665,red,'900');
+    text('用我的对话与记忆，生成我的年度回顾。',70,1667,33,sans,647,navy,'500');
+    text('附上年度称号、趣味竞猜和分享卡。',70,1717,33,sans,647,navy,'500');
+    text('https://rikka314.github.io/ai-wrapped/ai/',70,1781,33,sans,662,navy,'600');
     const step=Math.floor(291/qr.length);
     const left=Math.round(878-(step*qr.length/2)),top=Math.round(1647-(step*qr.length/2));
     box(left,top,step*qr.length,step*qr.length,'#fff');
@@ -870,17 +871,25 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
   $('#copyURL').onclick=async()=>{
     let copied=false;
     try{
-      await navigator.clipboard.writeText(guide.href);
+      await navigator.clipboard.writeText($('#copyURL').dataset.url);
       copied=true;
     }catch{
-      // Some offline viewers lack the Clipboard API. Keep the plain URL selectable.
-      const selection=getSelection(), range=document.createRange();
-      range.selectNodeContents(guide);
-      selection.removeAllRanges();selection.addRange(range);
+      const temp=document.createElement('textarea');
+      temp.value=$('#copyURL').dataset.url;
+      temp.setAttribute('readonly','');
+      temp.style.cssText='position:fixed;inset:0;opacity:0;pointer-events:none';
+      document.body.append(temp);temp.select();
       try{copied=document.execCommand('copy')}catch{}
-      if(copied)selection.removeAllRanges();
+      temp.remove();
+      if(!copied){
+        guide.textContent=$('#copyURL').dataset.url;
+        guide.href=guide.textContent;
+        const selection=getSelection(), range=document.createRange();
+        range.selectNodeContents(guide);
+        selection.removeAllRanges();selection.addRange(range);
+      }
     }
-    status.textContent=copied?'已复制公开链接，发给自己的 AI 即可。':'请长按或选中下方链接复制。';
+    status.textContent=copied?'已复制 GitHub 纯文字指南链接。':'请长按或选中下方链接复制。';
   };
   update();
 })();

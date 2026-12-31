@@ -27,14 +27,14 @@
     <h1 id="hero-title">这一年，<br>你问了什么<span>？</span></h1>
     <p class="dek">把链接发给你的 AI，让它从你们聊过的事里，<br class="wide">找出只属于你的年度故事。</p>
     <div class="actions"><button class="btn copy" data-copy="url"><svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g></svg> 复制年报链接</button><a class="btn clear" href="./demo/">翻开示例 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
-    <a class="sub" href="#start">AI 打不开链接？复制完整提示词 <span>↓</span></a>
+    <a class="sub" href="#start" id="fallback">AI 打不开链接？换用完整提示词 <span>↓</span></a>
   </div>
   <div class="wrap horizon" aria-hidden="true"><span>VOL. 01　 /　 PAPER FLIGHT</span><span>向下翻阅　↓</span></div>
 </section>
 <section class="launch" id="start"><div class="wrap duo">
   <div><p class="eyebrow"><i></i> 01　 /　寄给 AI</p>
     <h2>先选一个，<br>和你聊过的 AI。</h2>
-    <p>把链接或口令贴到你平常使用的聊天窗口。能读网页的 AI 可以直接看指南。遇到外链限制，就选「完整提示词」。</p>
+    <p>把链接或口令贴到你平常使用的聊天窗口。复制的链接直达 GitHub 纯文字指南。遇到外链限制，就选「完整提示词」。</p>
     <a class="textlink" href="./ai/">查看 AI 阅读的内容 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </div>
   <div class="letter">
@@ -46,7 +46,7 @@
     <div class="options" role="group" aria-label="选择复制方式">
     <button data-mode="url" aria-pressed="false">仅链接</button><button data-mode="short" aria-pressed="true">一句口令</button><button data-mode="full" aria-pressed="false">完整提示词</button>
     </div>
-    <textarea id="message" aria-label="可编辑的年报口令" spellcheck="false" rows="4">请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。https://rikka314.github.io/ai-wrapped/ai/</textarea>
+    <textarea id="message" aria-label="可编辑的年报口令" spellcheck="false" rows="4">请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt</textarea>
     <button class="btn fill" data-copy="message"><svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g></svg> <span id="copyLabel">复制口令</span></button>
     <small>你决定把哪些材料交给 AI。链接本身不授予账号或设备权限。</small>
     <template id="full">请用 AI Wrapped「纸飞机」为我写一份个人 AI 年度回顾。优先采用我指定的年份，否则用当前年份。若我发来的是别人的分享图，只参考玩法，别照搬图中的称号、经历或数字。
@@ -60,7 +60,7 @@
 4. 正文直接写给我读。若能生成文件，可附单文件离线 HTML，米白纸张、深蓝山峦、朱红太阳和纸飞机，手机一屏一个发现。末页写「把这张图发给你的 AI，说『也给我做一份』」，标明 https://rikka314.github.io/ai-wrapped/ai/ 和 https://github.com/rikka314/ai-wrapped 。不要上传或公开我的材料。
 
 5. 最后附一个可直接复制到 https://rikka314.github.io/ai-wrapped/studio/ 的合法 JSON 代码块。整段只含一个对象，year 是四位整数，chapters 是对象数组，每页都有 label、headline、text。以下是结构示意，替换所有示意内容和年份。badge 不超过 14 字，share 不超过 32 字，二者默认会出现在分享图中。
-{&quot;year&quot;:2026,&quot;title&quot;:&quot;年题&quot;,&quot;badge&quot;:&quot;年度称号&quot;,&quot;scope&quot;:&quot;数据范围与缺口&quot;,&quot;chapters&quot;:[{&quot;label&quot;:&quot;小标题&quot;,&quot;headline&quot;:&quot;这一页的发现&quot;,&quot;text&quot;:&quot;支撑它的细节&quot;}],&quot;wish&quot;:&quot;写给明年&quot;,&quot;share&quot;:&quot;可公开短句&quot;}</template><template id="short">请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。https://rikka314.github.io/ai-wrapped/ai/</template>
+{&quot;year&quot;:2026,&quot;title&quot;:&quot;年题&quot;,&quot;badge&quot;:&quot;年度称号&quot;,&quot;scope&quot;:&quot;数据范围与缺口&quot;,&quot;chapters&quot;:[{&quot;label&quot;:&quot;小标题&quot;,&quot;headline&quot;:&quot;这一页的发现&quot;,&quot;text&quot;:&quot;支撑它的细节&quot;}],&quot;wish&quot;:&quot;写给明年&quot;,&quot;share&quot;:&quot;可公开短句&quot;}</template><template id="short">请读这份指南，用你能看到的我的对话和记忆做个人年报。资料不足就问我要三个片段。https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt</template>
   </div>
 </div></section>
 <section class="games" id="preview"><div class="wrap duo">
