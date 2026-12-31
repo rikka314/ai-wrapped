@@ -469,6 +469,13 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  html:not(.js) .postcard{width:100%;width:min(100%,max(238px,calc((100svh - 165px)*.5625)))}
  html:not(.js) .send .sendgrid{gap:14px}
 }
+/* Keep the tap targets above the fixed footer on short phones. */
+@media screen and (max-width:760px) and (max-height:640px) and (orientation:portrait){
+ .js .send .pagebody{padding-block:66px 60px}
+ .js .send .sendgrid{gap:8px}
+ .js .send #guide:not(.manual),.js .send #guide.manual + #repo{display:none}
+ .js .send .postcard{width:min(100%,max(156px,calc((100svh - 236px)*.5625)))}
+}
 @media screen and (max-height:530px) and (orientation:landscape){
  .send .pagebody,.mail .pagebody{padding-block:27px 65px}
  .mailwrap{width:min(100%,430px)}

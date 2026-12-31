@@ -115,6 +115,24 @@ try{
    assert(frame.width>=Math.min(width*.69,height*.35,300),'Static postcard is too narrow');
    assert(await image.evaluate(el=>el.complete&&el.naturalWidth===1080&&el.naturalHeight===1920));
  }
+ const small=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,offline:true,reducedMotion:'reduce'});
+ await small.setContent(source);
+ await small.locator('.send').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+ await small.waitForSelector('.send.active');
+ const aboveFooter=async sel=>{
+    const link=await small.locator(sel).boundingBox();
+    const footer=await small.locator('footer').boundingBox();
+    assert(link && link.y+link.height<=footer.y, 'Share link hidden by footer');
+ };
+ await aboveFooter('#repo');
+ await small.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:undefined});
+    document.execCommand=()=>false;
+ });
+ await small.locator('#copyURL').tap();
+ await aboveFooter('#guide');
+ assert.equal(await small.evaluate(()=>getSelection().toString()),url);
+ await small.close();
  // A second, synthetic peak must also count as a correct answer.
  const tie=Array.from({length:24},(_,i)=>i===0||i===23?2:1);
  await page.setContent(source.replace(/(id="hour"[^>]*data-values=")[0-9,]+"/,(_,before)=>before+tie.join(',')+'"'));

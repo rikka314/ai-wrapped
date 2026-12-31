@@ -70,11 +70,11 @@
     box(0,1440,1080,480,cream);
     for(let x=0;x<1100;x+=30)box(x,1439,15,3,'#8195b0');
     text('微信扫一扫',70,1601,54,sans,560,red,'800');
-    text('制作你的 AI 年报',66,1714,75,serif,554,navy,'900');
-    path('M71 1778H595',navy,2);
+    text('制作你的 AI 年报',66,1714,71,serif,518,navy,'900');
+    path('M71 1778H583',navy,2);
     text('GITHUB    /    rikka314/ai-wrapped',70,1846,31,sans,535,navy,'600');
-    const step=Math.floor(370/qr.length);
-    const left=Math.round(831-(step*qr.length/2)),top=Math.round(1680-(step*qr.length/2));
+    const step=Math.floor(410/qr.length);
+    const left=Math.round(830-(step*qr.length/2)),top=Math.round(1680-(step*qr.length/2));
     box(left,top,step*qr.length,step*qr.length,'#fff');
     qr.forEach((row,y)=>Array.from(row).forEach((v,x)=>{if(v==='1')box(left+x*step,top+y*step,step,step,'#071e3c')}));
     return canvas

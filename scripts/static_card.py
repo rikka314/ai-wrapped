@@ -33,8 +33,8 @@ def _qr():
     # One path segment per horizontal run, with the quiet zone kept intact.
     path = ''.join(f'M{bit.start()} {y}h{len(bit[0])}v1H{bit.start()}Z'
                    for y, row in enumerate(matrix) for bit in re.finditer('1+', row))
-    scale = 370 // n
-    return (f'<g transform="translate({831 - scale*n//2} {1680 - scale*n//2}) scale({scale})" '
+    scale = 410 // n
+    return (f'<g transform="translate({830 - scale*n//2} {1680 - scale*n//2}) scale({scale})" '
             f'shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/>'
             f'<path fill="#071e3c" d="{path}"/></g>')
 
@@ -63,7 +63,7 @@ def render(year, badge, share):
 <path d="M73 96L134 75 112 129 101 108 118 92 94 105Z"/>
 <text x="152" y="117" font-size="40" font-weight="900">AI WRAPPED</text>
 <text x="717" y="115" font-size="31">ANNUAL　/　{year}</text>
-<path d="M75 165H1005M71 1778H595" stroke="#092343" stroke-width="2"/>
+<path d="M75 165H1005M71 1778H583" stroke="#092343" stroke-width="2"/>
 <text x="72" y="365" font-family="Georgia,serif" font-size="197" font-style="italic" fill="#d83719">{year}</text>
 <text x="666" y="351" font-size="49">我的 AI 年报</text>
 <text x="65" y="524" font-family="{serif}" font-size="{min(126, 932//len(badge))}" font-weight="900">{escape(badge)}</text>
@@ -79,7 +79,7 @@ def render(year, badge, share):
 <g fill="#fff9e9"><text x="74" y="1388" font-size="31">AIR MAIL</text><text x="841" y="1388" font-size="33">01　/　01</text></g>
 <path d="M0 1440H1080" stroke="#8195b0" stroke-dasharray="15 15" stroke-width="3"/>
 <text x="70" y="1601" font-size="54" font-weight="800" fill="#d83719">微信扫一扫</text>
-<text x="66" y="1714" font-size="75" textLength="554" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">制作你的 AI 年报</text>
+<text x="66" y="1714" font-size="71" textLength="518" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">制作你的 AI 年报</text>
 <text x="70" y="1846" font-size="31" font-weight="600">GITHUB　 /　 rikka314/ai-wrapped</text>
 {_qr()}
 </svg>'''

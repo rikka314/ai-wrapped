@@ -197,6 +197,7 @@
       try{copied=document.execCommand('copy')}catch{}
       temp.remove();
       if(!copied){
+        guide.classList.add('manual');
         guide.textContent=$('#copyURL').dataset.url;
         guide.href=guide.textContent;
         const selection=getSelection(), range=document.createRange();
