@@ -429,7 +429,10 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .envelope:before{background:linear-gradient(180deg,#e6cfa3,#d8b982);clip-path:polygon(0 0,50% 61%,100% 0,100% 100%,50% 46%,0 100%)}
  .envelope:after{background:linear-gradient(#fff7dc,#f6e0b9 60%);clip-path:polygon(0 0,100% 0,50% 57%)}
  .envelope b{font:900 clamp(1.28rem,3vw,2.14rem)/1.24 var(--serif)}
- .bigText .envelope{padding-top:44%}.bigText .seal{top:25%}
+ #unseal,.stationery,.mailwrap,.envelope,.envelope b{min-width:0;max-width:100%}
+ #unseal,.envelope{grid-template-columns:minmax(0,1fr)}
+ .bigText .envelope{aspect-ratio:auto;padding-top:44%}.bigText .seal{top:25%}
+ .bigText .envelope b{text-wrap:balance}
  .seal{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);background:#d84220;border:4px double #f18361;border-radius:50%;box-shadow:0 4px 8px #702b2244,inset 0 2px 5px #9b210e88;display:grid;place-items:center}
  .seal .plane{width:72%;transform:rotate(-12deg)}
  .openhint{padding:12px 26px;border:1px solid;border-radius:40px;font:600 1rem/1.42 var(--sans)}
@@ -458,10 +461,10 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .send .sendactions a{font-size:.8rem;min-height:44px}
  .send .sendactions .actions{justify-content:center;gap:9px}
  .postcard{width:90%;width:min(100%,max(184px,calc((100svh - 310px)*.5625)))}
- .send #shareStatus{position:absolute;pointer-events:none;clip-path:inset(100%);width:1px;height:1px}
+ .send #shareStatus{display:none;position:absolute;pointer-events:none}
  .send .sendactions{position:relative}
  .send .sendactions .actions button{min-width:6em}
- .send #shareStatus.flash{clip-path:none;background:var(--ink);color:var(--light);width:max-content;height:auto;max-width:92%;bottom:100%;margin:0 auto 15px;padding:12px 19px;border-radius:24px}
+ .send #shareStatus.flash{display:block;background:var(--ink);color:var(--light);width:max-content;height:auto;max-width:92%;bottom:100%;margin:0 auto 15px;padding:12px 19px;border-radius:24px}
 
  html:not(.js) .postcard{width:100%;width:min(100%,max(238px,calc((100svh - 165px)*.5625)))}
  html:not(.js) .send .sendgrid{gap:14px}
