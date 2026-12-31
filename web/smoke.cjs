@@ -68,6 +68,15 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
     await offline.setContent(fs.readFileSync(await html.path(),'utf8'));
     await offline.click('#jump');
     assert(await offline.locator('#poster').evaluate(e=>e.naturalWidth===1080));
+    const still=await browser.newPage({offline:true,javaScriptEnabled:false,viewport:{width:393,height:727}});
+    await still.setContent(fs.readFileSync(await html.path(),'utf8'));
+    assert(await still.locator('#letter-page').isVisible());
+    assert.equal(await still.locator('#letter').textContent(),sample.letter);
+    const image=still.locator('#sheets > section:last-child img#poster');
+    assert(await image.isVisible());
+    assert(await image.getAttribute('src')==='data:image/png;base64,'+png.toString('base64'));
+    assert((await image.boundingBox()).width>=269);
+    if(dir)await still.locator('#sheets > section:last-child').screenshot({path:path.join(dir,'studio-static.png')});
     assert.deepEqual(errors,[]);
     console.log('PASS: 30 responsive views, 5 AI choices, copy, quiz, guide schema, share consent, PNG, offline HTML.');
   }finally{await browser.close()}

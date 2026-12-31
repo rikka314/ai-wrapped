@@ -73,12 +73,29 @@ button:disabled {opacity:.48; cursor:default}
 .wish {background:#ffdc72; text-align:center; justify-items:center}
 .wish h2 {font-size:clamp(2rem,4.2vw,5rem); line-height:1.42; max-width:18em; white-space:pre-wrap}
 .wish .mast {margin:0 auto 28px; font-size:2.1rem}
-.share {grid-template-columns:minmax(0,1fr) 37%; align-items:center; gap:6vw}
-.share h2 {font-size:clamp(2.7rem,5vw,5.8rem)}
+.letter {background:#f5ecd7; padding-block:calc(92px + env(safe-area-inset-top)) calc(92px + env(safe-area-inset-bottom))}
+.letter article {
+  width:100%; max-width:49rem; margin:auto; padding:clamp(25px,4vw,58px) clamp(24px,5vw,68px);
+  background:repeating-linear-gradient(121deg,#cb3b26 0 19px,transparent 19px 32px,#2049a2 32px 51px,transparent 51px 64px) top/100% 7px no-repeat #fffbee;
+  border:1px solid #09234827; box-shadow:0 15px 35px -20px #0923483a;
+}
+.letter .overline {font-size:.78rem; color:var(--strong); margin:0 0 14px; display:flex; justify-content:space-between; align-items:center}
+.letter .mast {font-size:inherit; letter-spacing:.11em}
+.letter h2 {font-size:clamp(1.95rem,3.4vw,3.3rem); margin-bottom:24px}
+#letter {font:500 clamp(1.1rem,1.38vw,1.28rem)/1.78 var(--serif); white-space:pre-wrap; overflow-wrap:anywhere}
+.share {grid-template-columns:minmax(0,1fr) 37%; align-items:center; gap:18px 6vw; background:linear-gradient(148deg,var(--paper) 58%,#ffdab1)}
+.share .sendtitle {align-self:end}
+.share .sendactions {align-self:start}
+.share h2 {font-size:clamp(2rem,4.45vw,5rem)}
 .share p {line-height:1.7; margin-top:1em; max-width:34em}
+.share .overline {margin-top:0}
 .share .links {font-size:.89rem; display:flex; flex-wrap:wrap; gap:0 18px; margin-top:1em}
 .links a {min-height:44px; display:inline-flex; align-items:center; max-width:100%}
-#poster {display:block; width:auto; max-width:100%; max-height:calc(100svh - 200px); margin:auto; background:var(--paper); box-shadow:0 8px 34px #0a224430}
+.links a:last-child {font-weight:650; text-decoration:none}
+.share figure {min-width:0; grid-column:2; grid-row:1/3}
+#poster {display:block; width:100%; max-width:396px; max-width:min(396px,max(228px,56.25svh - 112px)); height:auto; aspect-ratio:9/16; margin:auto; background:var(--paper); box-shadow:0 8px 34px #0a224430}
+#book:not(.interactive) .bar,#book:not(.interactive) .share label,#book:not(.interactive) .share .row,#book:not(.interactive) #notice,.interactive .static-note {display:none}
+.share .static-note {color:var(--strong); font-weight:600}
 .share label {display:flex; align-items:center; gap:10px; margin:14px 0 10px; line-height:1.5; cursor:pointer; min-height:46px; font-size:.93rem}
 .share input[type=checkbox] {width:21px; height:21px; accent-color:var(--cobalt); flex-shrink:0; margin:0}
 #notice {font-size:.87rem; min-height:1.5em; color:var(--strong)}
@@ -95,16 +112,27 @@ button:disabled {opacity:.48; cursor:default}
   .chapter,.share {grid-template-columns:100%; gap:32px}
   .stamp {grid-row:1; justify-self:end; width:26vw}
   .stamp b {font-size:13vw}
+  .letter {padding:calc(80px + env(safe-area-inset-top)) 5% calc(80px + env(safe-area-inset-bottom))}
+  .letter article {padding:26px 6%}
+  .letter h2 {font-size:clamp(1.68rem,7vw,2.5rem); margin-bottom:18px}
+  .letter .overline {font-size:.7rem}
+  #letter {font-size:1.05rem; line-height:1.7}
   .share {padding-top:calc(75px + env(safe-area-inset-top)); padding-bottom:calc(72px + env(safe-area-inset-bottom)); gap:20px}
-  .share .overline {margin:0 0 8px; font-size:.74rem}
-  .share h2 {font-size:clamp(1.68rem,7.1vw,2.5rem)}
-  .share h2 br {display:none}
+  .share .overline {margin:0 0 8px; font-size:.78rem}
+  .share h2 {font-size:clamp(1.75rem,8.5vw,2.5rem)}
   .share p {font-size:.93rem; margin:8px 0 0}
   .share .links {font-size:.78rem; margin:0; gap:0 10px}
   .share label {margin:0 0 4px; font-size:.85rem}
   #notice:empty {display:none}
-  .share figure {grid-row:1}
-  #poster {max-height:clamp(270px,45svh,580px)}
+  .share .sendtitle {display:none}
+  .share figure {grid-column:1; grid-row:1}
+  .share .sendactions {grid-column:1; grid-row:2}
+  #book:not(.interactive) .share {padding-top:75px; padding-bottom:12px; gap:12px}
+  #book:not(.interactive) .share .static-note {display:none}
+  .share .links {justify-content:center}
+
+  #poster {max-width:250px; max-width:min(100%,max(200px,calc((100svh - 358px)*.5625)))}
+  #book:not(.interactive) #poster {max-width:320px; max-width:min(100%,max(238px,calc((100svh - 165px)*.5625)))}
   .share .row button {font-size:.91rem}
   .pager {gap:6px}
   .sheet .caption {font-size:1.1rem}
@@ -121,9 +149,14 @@ button:disabled {opacity:.48; cursor:default}
   .reader,.bar,.share .row,.share label,#notice,#copytext {display:none!important}
   .sheet {page-break-before:always; padding:6%; min-height:98vh; print-color-adjust:exact; -webkit-print-color-adjust:exact}
   .cover {page-break-before:auto; padding-bottom:25vh}
-  .share {grid-template-columns:1fr}
-  .share figure {grid-row:1}
-  #poster {height:56vh}
+  .share {display:grid;grid-template-columns:1fr;padding:0;gap:0;background:#fff9e9}
+  .share .sendtitle,.share .sendactions {display:none}
+  .share figure {grid-row:1; grid-column:1; transform:none}
+  .letter {display:block}
+  .letter article {box-shadow:none}
+  .letter h2 {break-after:avoid}
+  .share .static-note {display:none}
+  #poster,#book:not(.interactive) #poster {max-width:min(100%,54vh);box-shadow:none}
 }
 </style>
 <link rel="stylesheet" href="style.css">
@@ -180,6 +213,7 @@ button:disabled {opacity:.48; cursor:default}
         <summary>怎么准备内容？</summary>
         <p>请先把<a href="../ai/">年报提示词</a>发给你的 AI，再把它生成的 JSON 粘贴过来。整段粘贴时，优先读取最后一个标为 json 的代码块及其中的年份。只需年报正文，别粘贴完整聊天记录。</p>
         <p>普通文字可用「# 标题」开头。后面用空行隔开各章，第一行写标题，再另起一行写正文。分享图默认使用通用称号和寄语。</p>
+        <p>要保留 AI 写给你的信，请将信件全文放在 JSON 的 letter 字段，分段用 <code>\n\n</code>。信会独立排在寄语与分享页之间，只保存在私人年报里。</p>
         <p>JSON 中的 badge 和 share 会印在海报上，请先去掉姓名、地点、项目名或原话。完整网页会保留各章正文，适合自己收藏。</p>
       </details>
     </form>
@@ -201,12 +235,22 @@ button:disabled {opacity:.48; cursor:default}
     <section class="sheet wish" tabindex="-1">
       <i class="mast" aria-hidden="true"></i><p class="overline">写给明年的我</p><h2 id="wish"></h2>
     </section>
+    <section class="sheet letter" id="letter-page" aria-labelledby="letter-title" tabindex="-1" hidden>
+      <article>
+        <p class="overline"><span class="mast">AIR MAIL</span><span>仅你收藏</span></p>
+        <h2 id="letter-title">AI 写给你的一封信</h2>
+        <p id="letter"></p>
+      </article>
+    </section>
     <section class="sheet share" tabindex="-1">
-      <div>
-        <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; 分享页</p>
-        <h2>下一本，<br>轮到你了。</h2>
-        <p>把图发给自己的 AI，说「也给我做一份年报」。如果它读不了图片，就发邀请词。</p>
-        <p class="links"><a id="invite" href="https://rikka314.github.io/ai-wrapped/ai/" target="_blank" rel="noreferrer">https://rikka314.github.io/ai-wrapped/ai/</a><a href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a></p>
+      <div class="sendtitle">
+        <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; 分享这一年</p>
+        <h2>寄一张明信片。</h2>
+        <p>把图片或链接发给自己的 AI，<br>说「也给我做一份年度报告」。</p>
+      </div>
+      <figure><img id="poster" width="1080" height="1920" alt="年度分享海报" hidden></figure>
+      <div class="sendactions">
+        <p class="static-note">长按或右键保存海报。请先检查称号和短句，完整年报请留给自己。</p>
         <details id="personalize">
           <summary>修改海报上的文字</summary>
           <label>称号<input id="public-badge" type="text" autocomplete="off" placeholder="不超过 14 字" spellcheck="false"></label>
@@ -218,8 +262,8 @@ button:disabled {opacity:.48; cursor:default}
         <div class="row"><button id="png" class="primary" disabled>保存分享 PNG</button><button id="copy">复制邀请词</button></div>
         <textarea hidden id="copytext" aria-label="邀请词" readonly rows="4"></textarea>
         <p id="notice" role="status"></p>
+        <p class="links"><a id="invite" href="https://rikka314.github.io/ai-wrapped/ai/" target="_blank" rel="noreferrer">https://rikka314.github.io/ai-wrapped/ai/</a><a href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a></p>
       </div>
-      <figure><img id="poster" alt="年度分享海报" hidden></figure>
     </section>
   </div>
   <nav class="bar" aria-label="翻页">

@@ -23,7 +23,7 @@
     index=current;
     pages.forEach((p,i)=>p.classList.toggle('active',i===index));
     const page=pages[index];
-    document.documentElement.dataset.theme=page.classList.contains('ink')||page.classList.contains('blue')?'dark':'light';
+    document.documentElement.dataset.theme=page.matches('.ink,.blue,.mail')?'dark':'light';
     document.documentElement.dataset.cover=String(index===0);
     $('#pos').textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
     $('.progress i').style.transform='scaleX('+((index+1)/pages.length)+')';
@@ -131,35 +131,58 @@
   draw.onclick=()=>{drawCard();openDialog(blind)};
   another.onclick=()=>{if(deck.length)drawCard();else blind.close()};
 
-  const canvas=$('#shareCanvas'), status=$('#shareStatus'), guide=$('#guide');
-  if(window.WrappedShare && canvas.getContext('2d')){
-    const {year,badge,share}=canvas.dataset;
-    WrappedShare.draw(canvas,{year,badge,share});
-    $('.send').classList.add('drawn');
-    const preview=$('#preview'), png=canvas.toDataURL('image/png');
-    const image=new Image();
-    image.alt=canvas.getAttribute('aria-label');
-    image.src=png;
-    preview.append(image);
-    canvas.setAttribute('role','button');
-    canvas.setAttribute('aria-label','放大预览，'+image.alt);
-    canvas.setAttribute('aria-haspopup','dialog');
-    canvas.tabIndex=0;
-    canvas.onclick=()=>openDialog(preview);
-    canvas.onkeydown=e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();canvas.click()}
+  const envelope=$('#unseal'), mail=$('.mail'), letter=$('#letterText');
+  if(envelope){
+    const fold=$('#fold');
+    const setOpen=open=>{
+      mail.classList.toggle('unsealed',open);
+      envelope.setAttribute('aria-expanded',String(open));
+      (open?letter:envelope).focus({preventScroll:true});
+      if(mail.getBoundingClientRect().top< -12 || mail.getBoundingClientRect().top>12)
+        mail.scrollIntoView({block:'start',behavior:'instant'});
     };
-    status.textContent='点图可放大，完整报告请留给自己。';
-    $('#savePNG').onclick=()=>{
-      const a=document.createElement('a');
-      a.download='Share.png';
-      a.href=png;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      status.textContent='若未下载，点开明信片，长按图片保存。';
-    };
+    envelope.onclick=()=>setOpen(true);
+    fold.onclick=()=>setOpen(false);
+    mail.classList.add('canOpen');
   }
+  const card=$('#shareImage'), status=$('#shareStatus'), guide=$('#guide');
+  const preview=$('#preview');
+  if(typeof preview.showModal==='function'){
+    const zoom=()=>{if(!preview.querySelector('img')){
+      const full=new Image();
+      full.alt=card.alt;full.src=card.src;preview.append(full);
+    }openDialog(preview)};
+    card.setAttribute('role','button');
+    card.setAttribute('aria-label','放大预览，'+card.alt);
+    card.setAttribute('aria-haspopup','dialog');
+    card.tabIndex=0;
+    card.onclick=zoom;
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};
+    status.textContent='点图可放大，完整报告请留给自己。';
+  }
+  let timer;
+  function announce(text){
+    status.textContent=text;
+    status.classList.add('flash');
+    clearTimeout(timer);
+    timer=setTimeout(()=>status.classList.remove('flash'),3000);
+  }
+  $('#savePNG').onclick=async()=>{
+    let url=card.src;
+    if(!url.startsWith('data:image/png;')){
+      try{
+        await card.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=1080;canvas.height=1920;
+        canvas.getContext('2d').drawImage(card,0,0,1080,1920);
+        url=canvas.toDataURL('image/png');
+      }catch{announce('请长按或右键保存明信片。');return}
+    }
+    const a=document.createElement('a');
+    a.download='Share.png';a.href=url;
+    document.body.append(a);a.click();a.remove();
+    announce('若未下载，点开明信片，长按图片保存。');
+  };
   $('#copyURL').onclick=async()=>{
     let copied=false;
     try{
@@ -181,7 +204,7 @@
         selection.removeAllRanges();selection.addRange(range);
       }
     }
-    status.textContent=copied?'已复制 GitHub 纯文字指南链接。':'请长按或选中下方链接复制。';
+    announce(copied?'已复制 GitHub 纯文字指南链接。':'请长按或选中下方链接复制。');
   };
   update();
 })();

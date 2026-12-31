@@ -62,8 +62,19 @@ try{
  await tap('#blind [data-close]');
  await tap('#next');await wait('.end.active');await tap('.endnav [data-note]');await wait('#info[open]');
  await page.keyboard.press('Escape');assert(!await l('#info').isVisible());
- await tap('.endnav [data-jump="11"]');await wait('.send.active.drawn');
- await tap('#shareCanvas');await wait('#preview[open] img');
+ await tap('.endnav [data-jump="11"]');
+ const hasMail=Boolean(await l('#unseal').count());
+ if(hasMail){
+   await wait('.mail.active');
+   assert(!await l('#letterText').isVisible());
+   await tap('#unseal');await wait('#letterText');
+   assert.equal(await l('#unseal').getAttribute('aria-expanded'),'true');
+   await tap('#fold');await wait('#unseal');
+   assert(!await l('#letterText').isVisible());
+   await tap('#unseal');await tap('.mailtools [data-jump]');
+ }
+ await wait('.send.active');
+ await tap('#shareImage');await wait('#preview[open] img');
  assert.equal(await l('#preview img').evaluate(i=>i.naturalWidth),1080);
  await tap('#preview [data-close]');
  assert.equal(await l('#repo').getAttribute('href'),'https://github.com/rikka314/ai-wrapped');
@@ -77,7 +88,8 @@ try{
  for await(const chunk of await download.createReadStream())chunks.push(chunk);
  const png=Buffer.concat(chunks);
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1920]);
- assert.equal(png.toString('base64'),await l('#shareCanvas').evaluate(canvas=>canvas.toDataURL().split(',')[1]));
+ const src=await l('#shareImage').getAttribute('src');
+ if(src.startsWith('data:image/png'))assert(png.toString('base64')===src.split(',')[1],'Download changed the original card');
  await page.keyboard.press('Home');await wait('.cover.active');
  if(await l('#music').count()){
     await tap('#sound');await page.waitForFunction(()=>document.querySelector('#music').currentTime>0.1);
@@ -86,7 +98,22 @@ try{
  assert.deepEqual(errors,[]);
  const fallback=await browser.newPage({javaScriptEnabled:false,offline:true,viewport:{width:375,height:812}});
  await fallback.setContent(source);
- for(const sel of ['.printmonths','#notes','.reveal','.solution','.factlist','.cardtext','#guide','.staticTopics']) assert(await fallback.locator(sel).isVisible());
+ for(const sel of ['.printmonths','#notes','.reveal','.solution','.factlist','#shareImage','#guide','.staticTopics']) assert(await fallback.locator(sel).isVisible());
+ if(hasMail){
+   assert(await fallback.locator('#letterText').isVisible());
+   assert(!await fallback.locator('#unseal').isVisible());
+   assert((await fallback.locator('#letterText').textContent())===(await l('#letterText').textContent()));
+ }
+ for(const [width,height] of [[320,568],[375,692],[390,844],[582,1075],[812,375],[1440,900]]){
+   await fallback.setViewportSize({width,height});
+   const image=fallback.locator('main > section:last-child.send #shareImage');
+   assert(await image.isVisible());
+   assert(await image.getAttribute('src')===src,'Static card and live card differ');
+   const frame=await image.boundingBox();
+   assert(Math.abs(frame.width/frame.height-9/16)<.005 && frame.x>=0 && frame.x+frame.width<=width+.1);
+   assert(frame.width>=Math.min(width*.69,height*.35,300),'Static postcard is too narrow');
+   assert(await image.evaluate(el=>el.complete&&el.naturalWidth===1080&&el.naturalHeight===1920));
+ }
  // A second, synthetic peak must also count as a correct answer.
  const tie=Array.from({length:24},(_,i)=>i===0||i===23?2:1);
  await page.setContent(source.replace(/(id="hour"[^>]*data-values=")[0-9,]+"/,(_,before)=>before+tie.join(',')+'"'));
@@ -95,5 +122,5 @@ try{
  await tap('#guess');assert(!await l('.solution').isVisible());
  await tap('#guess');assert.equal(await l('#verdict').textContent(),'这次没猜中。');
  assert.deepEqual(errors,[]);
- console.log('PASS: navigation, details, months, voices, quarterly leaders, constellation, clock with ties, all memory draws, share PNG and URL, modal, keys, audio, static fallback and zero requests.');
+ console.log('PASS: navigation, details, months, voices, quarterly leaders, constellation, clock with ties, all memory draws, letter, share PNG and URL, modal, keys, audio, static fallback and zero requests.');
 } finally {await browser.close()}

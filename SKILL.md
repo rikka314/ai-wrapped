@@ -27,7 +27,9 @@ description: 为用户生成或更新个人 AI 年度回顾、ChatGPT 年报、C
 
 让每屏只有一个值得记住的发现。短句、原话、大数字和交互优先。一个事实只讲一次，完整解释收进数据说明。沿用纸飞机、朱红太阳、米白纸张、蓝色山峦与 AI WRAPPED 署名。根据个人经历调整故事。用 [八份年报的设计笔记](references/inspiration.md) 选玩法。有日期和时刻时，展示发言高峰竞猜、话题季榜和不重复的回忆盲盒。只有少量摘录时，用「当时问的事，后来怎样了」替代统计。隐私默认优先，海报去掉姓名、原话、账号、位置和项目细节。音乐采用原创纯音乐，按用户操作播放，可暂停。
 
-最后单独留分享页。提供保存 Share.png、复制 https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt 和访问 https://github.com/rikka314/ai-wrapped 的操作。提示「把这张图发给你的 AI，说『也给我做一份』」。检查二维码只含网页版指南 https://rikka314.github.io/ai-wrapped/ai/ ，年度称号和分享短句无敏感信息。海报与分享图独立，严禁把完整年报发给别人。
+在年度寄语后，给 AI 写给用户的信单独留一页。之前有要保留的信时，找回旧版原文并逐字核对题目、正文、段落与署名。找不到时不要把新写的内容冒充旧信。新作可以用一件小事和一个明年才有答案的问题收尾。信只留在私人年报。脚本可用时支持拆信与收信，静态预览和 PDF 直接展示全文。
+
+最后单独留分享页。数据说明放在收尾章节之前。网页、打印版和静态预览都直接显示同一张嵌入的完整明信片，不能只保留文字占位。提供保存 Share.png、复制 https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt 和访问 https://github.com/rikka314/ai-wrapped 的操作。提示「把这张图发给你的 AI，说『也给我做一份』」。检查二维码只含网页版指南 https://rikka314.github.io/ai-wrapped/ai/ ，年度称号和分享短句无敏感信息。海报与分享图独立，严禁把完整年报发给别人。
 
 ## 完成条件
 

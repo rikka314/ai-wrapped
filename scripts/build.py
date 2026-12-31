@@ -1,5 +1,5 @@
 """Generate a self-contained yearbook from selected, checked facts. No raw input in HTML."""
-import argparse,base64,html,json,os,re,sys
+import argparse,base64,html,json,os,re,sys,subprocess
 from datetime import date
 from pathlib import Path
 from string import Template
@@ -126,24 +126,62 @@ def game_page(game,label):
         <div class="factlist">{facts}</div>
       </div></div>'''
 
-def share_page(yr,s):
+def embedded_card(yr,s):
+    """Render the actual artwork before delivery, even for script-blocking mobile viewers."""
+    model=dict(year=yr,badge=vet(s['badge']),share=vet(s['share']))
+    try:
+        r=subprocess.run(['node',str(ASSETS.parent/'scripts/postcard.mjs')],
+                 input=json.dumps(model).encode('utf8'),capture_output=True,check=True,timeout=50)
+        url=r.stdout.decode('ascii')
+        if not re.fullmatch('data:image/png;base64,[A-Za-z0-9+/=]+',url):
+            raise ValueError('Invalid card render')
+        return url
+    except (OSError,subprocess.SubprocessError):
+        import static_card
+        print('PNG renderer unavailable, embedding a standalone vector postcard.',file=sys.stderr)
+        svg=static_card.render(yr,s['badge'],s['share'])
+        return 'data:image/svg+xml;base64,'+base64.b64encode(svg.encode('utf-8')).decode('ascii')
+
+def share_page(yr,s,number):
+    uri=embedded_card(yr,s)
     badge=esc(vet(s['badge']))
     share=esc(vet(s['share']))
     guide='https://rikka314.github.io/ai-wrapped/ai/'
     repo='https://github.com/rikka314/ai-wrapped'
     return f'''<div class="split sendgrid">
-      <div class="sendtitle"><div class="kicker">10　 /　分享这一年</div><h2>寄一张明信片。</h2>
+      <div class="sendtitle"><div class="kicker">{number:02}　 /　分享这一年</div><h2>寄一张明信片。</h2>
       <p class="caption">把图片或链接发给自己的 AI，<br>说「也给我做一份年度报告」。</p></div>
       <div class="postcard">
-      <canvas id="shareCanvas" width="1080" height="1920" data-year="{yr}" data-badge="{badge}" data-share="{share}"
-       role="img" aria-label="{yr} 年度明信片，{badge}。{share}"></canvas>
-      <div class="cardtext"><b>{yr}　/　{badge}</b><p>{share}</p></div></div>
+      <img id="shareImage" width="1080" height="1920" src="{uri}" alt="{yr} 年度明信片，{badge}。{share} 把图片发给你的 AI，说「也给我做一份」。"></div>
       <div class="sendactions">
         <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt">复制链接</button></div>
-        <p class="fine" id="shareStatus" role="status">分享前先看图，完整报告请留给自己。</p>
+        <p class="fine" id="shareStatus" role="status">长按可保存明信片。完整报告请留给自己。</p>
         <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">{guide}</a>
         <a id="repo" href="{repo}" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>
       </div></div>'''
+
+def letter_page(yr,s,number):
+    """Private correspondence is never supplied to the share renderer."""
+    title=esc(vet(s.get('letter_title',f'给 {yr+1} 年底的你')))
+    by=esc(vet(s.get('letter_from','AI')))
+    body=esc(s['letter'].strip())
+    return f'''<div class="mailwrap">
+    <div class="mailhead"><span>10　 /　AI 写给你的一封信</span><span>{yr} → {yr+1}</span></div>
+    <div class="stationery">
+      <button id="unseal" type="button" aria-expanded="false" aria-controls="letterText">
+        <span class="envelope"><i class="seal">{art.plane()}</i><b>{title}</b></span>
+        <span class="openhint">点击拆信</span>
+      </button>
+      <article id="letterText" tabindex="-1" aria-labelledby="address">
+        <div class="airmark" aria-hidden="true"><span>PAR AVION</span>{art.plane()}</div>
+        <h2 id="address">{title}</h2>
+        <div class="lettercopy">{body}</div>
+        <p class="autograph">{by}</p>
+      </article>
+    </div>
+    <div class="mailtools"><button id="fold">收好这封信</button><button data-jump="{number+1}">分享明信片 ↓</button></div>
+    </div>'''
+
 
 def render(stats,records,s,music):
     if '待编辑' in json.dumps(s,ensure_ascii=False): raise ValueError('Review every placeholder before generating')
@@ -245,10 +283,15 @@ def render(stats,records,s,music):
     <h2>{lines(s['night_head'])}</h2><blockquote>{quote('sky')}</blockquote>
     <p class="reveal">{lines(s['night_note'])}</p></div><button class="look" aria-label="点亮星图，揭开下一段故事" aria-pressed="false">{art.stars()}<span>轻点星光</span></button></div>''')
     section('game blue','时钟竞猜与回忆盲盒',game_page(game,label))
+    closing_at=len(chap)
+    has_letter=bool(s.get('letter','').strip())
+    mail_cta='去收信' if has_letter else '分享明信片'
     section('end paper','写给明年',f'''{scene}<div class="letter"><div class="kicker">09　 /　{stamp('last')}　·　{esc(vet(s['badge']))}</div>
     <h2>{quote('last')}</h2><p>{lines(s['ending'])}</p><p class="signed">{lines(s['wish'])}</p>
-    <div class="endnav"><button data-jump="11">分享明信片 ↓</button><button data-note>数据说明 ↗</button></div></div>''')
-    section('send paper','分享明信片',share_page(yr,s))
+    <div class="endnav"><button data-jump="11">{mail_cta} ↓</button><button data-note>数据说明 ↗</button></div></div>''')
+    if has_letter:
+        section('mail paper','AI 写给你的一封信',letter_page(yr,s,len(chap)+1))
+    section('send paper','分享明信片',share_page(yr,s,len(chap)))
     notes=[]
     notes.append(('统计截止',stats['until_exclusive'][:16].replace('T',' ')+' 前，'+stats['timezone']+'。按消息时间归年。缺时间的原文只计入阅读样本。'))
     notes.append((label+' · 文本','你写下 '+num(d['characters']['user'])+' 个非空白字符，含粘贴材料。助手 '+num(d['assistant'])+' 段文字，含 '+num(d['characters']['assistant'])+' 个非空白字符。'))
@@ -278,8 +321,7 @@ def render(stats,records,s,music):
     if selected not in months: raise ValueError('Initial month is unavailable')
     return Template((ASSETS/'book.html').read_text(encoding='utf-8')).substitute(
         title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=(ASSETS/'book.css').read_text(encoding='utf-8'),
-        sharejs=(ASSETS.parent/'docs'/'share.js').read_text(encoding='utf-8'),
-        js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap),brand=top,
+        js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap[:closing_at]),closing=''.join(v for _,v in chap[closing_at:]),brand=top,
         poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr)
 
 def main():

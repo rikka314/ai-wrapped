@@ -18,12 +18,12 @@
 
 2. 只用可复核的内容。分清我的发言与 AI 回复、想做与做成、原话与改写。有日期才讲先后，有可靠时间才统计时段，同步副本去重。能数清就写明样本和分母，不能数清就讲细节。不要编造总时长、全网排名、用户画像或缺失月份。只看到一部分时标「样本版」，说清看到了什么和缺什么。
 
-3. 用我的语言做一本短小的年报。起一个只适合我的标题，选 3–7 个有证据的片段，每页给一个发现。试着让年初的问题与后来的行动呼应，再挑一个意外的小爱好。至少做一个能揭晓的玩法，例如先猜我说得最多的短句，下一页再揭晓。没有计数就做「当初问完，后来呢？」。送一个有证据的年度称号和一句写给明年的话。分享页只留年份、可公开的称号和原创短句，去掉原文、身份和项目名。
+3. 用我的语言做一本短小的年报。起一个只适合我的标题，选 3–7 个有证据的片段，每页给一个发现。试着让年初的问题与后来的行动呼应，再挑一个意外的小爱好。至少做一个能揭晓的玩法，例如先猜我说得最多的短句，下一页再揭晓。没有计数就做「当初问完，后来呢？」。送一个有证据的年度称号和一句写给明年的话。另留一页，由 AI 给明年的我写一封私人信。记住我们聊过的一件小事，问一个明年才有答案的问题，保留称呼、分段和署名。若我提供了想保留的旧信，逐字沿用，不改写。分享页只留年份、可公开的称号和原创短句，去掉原文、身份和项目名。
 
-4. 正文直接写给我读。若能生成文件，可附单文件离线 HTML，米白纸张、深蓝山峦、朱红太阳和纸飞机，手机一屏一个发现。末页写「把这张图发给你的 AI，说『也给我做一份』」，标明 https://rikka314.github.io/ai-wrapped/ai/ 和 https://github.com/rikka314/ai-wrapped 。不要上传或公开我的材料。
+4. 正文直接写给我读。若能生成文件，可附单文件离线 HTML，米白纸张、深蓝山峦、朱红太阳和纸飞机，手机一屏一个发现。把私人信放在倒数第二页。最后一页只放独立分享卡和分享操作，直接内嵌完整图片，禁用脚本也能看见。卡上写「把这张图发给你的 AI，说『也给我做一份』」，标明 https://rikka314.github.io/ai-wrapped/ai/ 和 https://github.com/rikka314/ai-wrapped 。不要上传或公开我的材料。
 
-5. 最后附一个可直接复制到 https://rikka314.github.io/ai-wrapped/studio/ 的合法 JSON 代码块。整段只含一个对象，year 是四位整数，chapters 是对象数组，每页都有 label、headline、text。以下是结构示意，替换所有示意内容和年份。badge 不超过 14 字，share 不超过 32 字，二者默认会出现在分享图中。
-{&quot;year&quot;:2026,&quot;title&quot;:&quot;年题&quot;,&quot;badge&quot;:&quot;年度称号&quot;,&quot;scope&quot;:&quot;数据范围与缺口&quot;,&quot;chapters&quot;:[{&quot;label&quot;:&quot;小标题&quot;,&quot;headline&quot;:&quot;这一页的发现&quot;,&quot;text&quot;:&quot;支撑它的细节&quot;}],&quot;wish&quot;:&quot;写给明年&quot;,&quot;share&quot;:&quot;可公开短句&quot;}</div>
+5. 最后附一个可直接复制到 https://rikka314.github.io/ai-wrapped/studio/ 的合法 JSON 代码块。整段只含一个对象，year 是四位整数，chapters 是对象数组，每页都有 label、headline、text。以下是结构示意，替换所有示意内容和年份。letter 是包含称呼与署名的整封私人信，段落之间用 \n\n，严禁放入分享图。badge 不超过 14 字，share 不超过 32 字，二者默认会出现在分享图中。
+{&quot;year&quot;:2026,&quot;title&quot;:&quot;年题&quot;,&quot;badge&quot;:&quot;年度称号&quot;,&quot;scope&quot;:&quot;数据范围与缺口&quot;,&quot;chapters&quot;:[{&quot;label&quot;:&quot;小标题&quot;,&quot;headline&quot;:&quot;这一页的发现&quot;,&quot;text&quot;:&quot;支撑它的细节&quot;}],&quot;wish&quot;:&quot;写给明年&quot;,&quot;letter&quot;:&quot;给明年的你\n\n私人信正文\n\n署名&quot;,&quot;share&quot;:&quot;可公开短句&quot;}</div>
 <div class="actions"><a href="../studio/" class="btn">把回答排成小书 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a class="btn clear" href="../share/">保存邀请卡 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
 <p class="note">已经安装 Codex Skill 时，可直接说「用 $ai-wrapped 做我的年度报告」。<a href="https://github.com/rikka314/ai-wrapped">打开 GitHub 仓库</a></p>
 </article>

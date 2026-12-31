@@ -25,9 +25,10 @@ const dir=path.resolve(__dirname,'../docs');
     await page.setViewportSize({width:375,height:812});
     await page.goto(pathToFileURL(path.join(dir,'demo/index.html')).href);
     if(!await page.locator('.edition').innerText().then(s=>s.includes('虚构示例')))throw Error('Only use the fictional example');
-    for(const [id,name] of [[2,'seed'],[9,'clock'],[11,'card']]){
+    for(const [id,name] of [[2,'seed'],[9,'clock'],[11,'letter'],[12,'card']]){
       await page.locator('#s'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));
       await page.waitForSelector('#s'+id+'.active');
+      if(id===11)await page.locator('#unseal').click();
       if(id===9){await page.locator('#hour').fill('8');await page.locator('#guess').click();await page.mouse.move(0,0)}
       await page.waitForTimeout(220);
       await page.screenshot({path:path.join(dir,'media/'+name+'.png')});

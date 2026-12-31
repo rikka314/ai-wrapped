@@ -7,18 +7,21 @@
 <header><button aria-label="回到封面" data-jump="1">$brand</button>
 <div class="controls"><button id="sound" hidden aria-label="播放原创音乐" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
 <button id="index" aria-label="章节目录" aria-haspopup="dialog"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H15"/></svg></button></div></header>
-<main>$sections</main>
+<main>$sections
+<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">$topics</div></section></noscript>
+<section id="notes" class="appendix"><h2>$year　数据说明</h2><div class="method">$notes</div></section>
+$closing</main>
 <footer><span id="pos" aria-live="polite"></span><div class="progress"><i></i></div>
 <button data-note>数据说明</button><button id="prev" aria-label="上一页">↑</button><button id="next" aria-label="下一页">↓</button></footer>
 <dialog id="menu"><div class="dialoghead"><b>飞行目录</b><button data-close aria-label="关闭目录">×</button></div><nav>$nav<button data-note><span>＋</span>数据说明</button></nav></dialog>
 <dialog id="interests"><div class="dialoghead"><b>话题轨迹</b><button data-close aria-label="关闭话题轨迹">×</button></div><p class="fine">按字面匹配你发出的文字，每张图单独缩放。每条消息在同一组内只算一次，不同组间可能重叠。</p><div class="method">$topics</div></dialog>
-<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">$topics</div></section></noscript>
+
 <dialog id="blind" aria-labelledby="blindTitle"><div class="dialoghead"><b id="blindTitle">回忆盲盒</b><button data-close aria-label="关闭盲盒">×</button></div>
 <div role="status"><span id="drawCount"></span><div id="prize"></div></div><button id="another">再抽一张 ✦</button></dialog>
 <dialog id="preview" aria-labelledby="previewTitle"><div class="dialoghead"><b id="previewTitle">分享预览</b><button data-close aria-label="关闭预览">×</button></div></dialog>
 <dialog id="info"><div class="dialoghead"><b>数据说明</b><button data-close aria-label="关闭说明">×</button></div><div class="method">$notes</div></dialog>
-<section id="notes" class="appendix"><h2>$year　数据说明</h2><div class="method">$notes</div></section>
+
 $poster
 $sound
-<script>$sharejs</script>
+
 <script>$js</script></body></html>

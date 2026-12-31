@@ -26,6 +26,7 @@
 | work_head, trail | 项目标题，三到四个由时间来源标签和一句话组成的二元数组 |
 | night_tag, night_head, night_note | 彩蛋的来源、标题和揭晓内容 |
 | badge, ending, wish, share | 称号（最多 14 字）、私人信、简短祝愿和可公开海报短句（最多 32 字） |
+| letter_title, letter, letter_from | 私人信标题、保留原始段落的正文字符串、署名。用户指定旧版信件时须逐字保留。旧格式缺少 letter 时可兼容读取 |
 | support | 支撑非引语断言的额外消息 ID 数组。检查改版后是否仍存在 |
 | notes | 说明标题与内容组成的二元数组，列明样本范围、缺口、解读依据与设备例外 |
 
@@ -44,7 +45,7 @@ python3 -B -m unittest discover -s tests
 
 模板现场计算 24 小时竞猜与季度话题占比。相同最高值并列。6 类公开词表可能重叠，名称与分母在话题弹窗里可查。连续对话仅计算同会话中相邻发言间隔不超过三小时的交替问答。跨设备同日活跃不能证明跨端接续了同一项工作。盲盒每轮无放回抽取，打印版只展示其中两张。工具不会推测睡眠、消费、使用时长或人群排位。
 
-保留 Report.html、Report.pdf、Metrics.json 作为私人文件。Poster.png 是封面海报，Share.png 是带公开指南二维码的独立明信片。务必分别检查两张 PNG。分享卡使用 docs/share.js，本地生成，网址与仓库为固定常量。任何个人作品均不放进公开仓库或 Pages 目录。
+保留 Report.html、Report.pdf、Metrics.json 作为私人文件。Poster.png 是封面海报，Share.png 是带公开指南二维码的独立明信片。务必分别检查两张 PNG。通过 scripts/postcard.mjs 和 docs/share.js 在构建时生成一张 1080 × 1920 PNG，HTML 直接内嵌，打印和下载复用同一个图源。没有 Node 的纯 Python 构建会内嵌相同版式的 SVG，插画细节略有差异。网址与仓库为固定常量。禁用脚本后检查明信片的可见尺寸、二维码与信件内容，确认数据说明位于结尾故事之前。任何个人作品均不放进公开仓库或 Pages 目录。
 
 ## 核验
 

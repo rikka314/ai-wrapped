@@ -9,7 +9,9 @@
       {label:'夏 · 计划之外', headline:'雨天也有新路线', text:'路线表上写着“沿山脊向北”，你却在凉亭里躲了整场雨。再打开对话，你问的第一件事，变成了怎么分辨雨燕和家燕。'},
       {label:'秋 · 年度彩蛋', headline:'同一座山，三种走法', text:'第一次只想找到路，第二次记住了鸟的名字。第三次你把路线画在纸上，留给第一次来爬山的朋友。'}
     ],
-    wish:'明年，带上那张手绘地图，再去看一次白花。', share:'熟悉的路，也能走出新的风景。'
+    wish:'明年，带上那张手绘地图，再去看一次白花。',
+    letter:'给周末的探路员：\n\n还记得那次下雨吗？我给你排的路线只写到「沿山脊向北」。后来你在凉亭里，问我怎么分辨雨燕和家燕。那场雨让我们多聊了一会儿鸟。\n\n秋天，你把路画给了第一次上山的朋友。我有点好奇，那张地图上有没有一座小小的凉亭？\n\n等你下次回来讲给我听。\n\n陪你认鸟的 AI',
+    share:'熟悉的路，也能走出新的风景。'
   };
   const general = {title:'这一年的对话', badge:'年度探索者', share:'把这一年的对话，折成一架纸飞机。'};
   function validate(condition, message) {
@@ -53,6 +55,7 @@
     year = data.year ?? year;
     validate(['number','string'].includes(typeof year) && /^(19|20|21)\d{2}$/.test(String(year)), '请填写 1900 至 2199 之间的四位年份。');
     validate(data.chapters.length > 0 && data.chapters.length <= 40, '请准备 1 至 40 个章节，普通文字用空行分章。');
+    validate(data.letter == null || typeof data.letter === 'string', '请把 letter 写成一整段文字，段落之间用 \\n\\n。');
     return {
       year: Number(year),
       title: field(data.title, '标题', 64, general.title),
@@ -68,6 +71,7 @@
         return {label:headline ? label : n, headline:headline || label, text};
       }),
       wish: field(data.wish, '给明年的话', 800),
+      letter: data.letter?.trim() ? data.letter : '',
       share: field(data.share, '海报短句 share', 32, general.share)
     };
   }
@@ -141,6 +145,7 @@
         byId('notice').textContent = '请手动复制已选中的邀请词。';
       }
     };
+    book.classList.add('interactive');
     update();
     return update;
   }
@@ -181,6 +186,8 @@
     $('badge').textContent = data.badge;
     $('wish').textContent = data.wish;
     wish.hidden = !data.wish;
+    $('letter').textContent = data.letter;
+    $('letter-page').hidden = !data.letter;
     book.querySelectorAll('.chapter').forEach(node => node.remove());
     data.chapters.forEach((chapter,i) => {
       const page = element('section','sheet chapter');
@@ -212,6 +219,8 @@
     }
     doc.head.append($('book-style').cloneNode(true));
     const pages = book.cloneNode(true);
+    // Only show controls after scripts actually start in the destination viewer.
+    pages.classList.remove('interactive');
     pages.querySelector('#editing').remove();
     pages.querySelector('#personalize').remove();
     pages.querySelector('#copytext').textContent = '';
@@ -271,7 +280,8 @@
     $('public-badge').value = '';
     $('public-share').value = '';
     book.querySelectorAll('.chapter').forEach(node=>node.remove());
-    for (const id of ['bookYear','title','scope','badge','wish','notice']) $(id).textContent = '';
+    for (const id of ['bookYear','title','scope','badge','wish','letter','notice']) $(id).textContent = '';
+    $('letter-page').hidden = true;
     $('source').focus();
   };
   if (new URLSearchParams(location.search).has('demo')) render(true);

@@ -24,7 +24,7 @@ def seed(root):
     names=('intro','again','idea','sky','last')
     if len(quotes)<5 or not bymonth: raise ValueError('Too few short quotes for this edition. Curate a shorter custom layout.')
     chosen=[quotes[round(i*(len(quotes)-1)/4)] for i in range(5)]
-    result={k:'待编辑' for k in ('name','title','subtitle','first_head','first_tag','first_action','months_head','work_head','night_tag','night_head','night_note','badge','ending','wish','share')}
+    result={k:'待编辑' for k in ('name','title','subtitle','first_head','first_tag','first_action','months_head','work_head','night_tag','night_head','night_note','badge','ending','wish','letter_title','letter','letter_from','share')}
     result.update(main=main,quotes=dict(zip(names,chosen)),months=list(bymonth.values()),focus=next(iter(bymonth)),
                   echo=next(iter(d['standalone']),''),terms=[list(d['word_hits'][r])[:10] for r in ('user','assistant')],
                   trail=[['待编辑','待编辑']],support=[],topics=[],notes=[['待编辑','待编辑']])

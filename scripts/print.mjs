@@ -5,12 +5,10 @@
  * PW_MODULE_PATH may point to a Playwright package. CHROME_PATH may name a binary.
  * The browser has an ephemeral profile and no network access.
  */
-import { createRequire } from 'node:module';
+import {startBrowser} from './browser.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { extname, isAbsolute, join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 
-const require = createRequire(import.meta.url);
 const [input, dest, flag, scratch, ...extra] = process.argv.slice(2);
 if (!input || !dest || !/^\.html?$/i.test(extname(input)) ||
     (flag && (flag !== '--qa' || !scratch)) || extra.length) {
@@ -20,32 +18,7 @@ const source = await readFile(input, 'utf8');
 if (!/<meta\b(?=[^>]*\bname=["']generator["'])(?=[^>]*\bcontent=["']ai-wrapped["'])[^>]*>/i.test(source)) {
   throw Error('Expected a trusted AI Wrapped HTML with <meta name="generator" content="ai-wrapped">');
 }
-const { PW_MODULE_PATH, CHROME_PATH } = process.env;
-if (PW_MODULE_PATH && !isAbsolute(PW_MODULE_PATH)) throw Error('PW_MODULE_PATH must be absolute');
-const bundled = join(homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime',
-                     'dependencies', 'node', 'node_modules', 'playwright');
-let chromium;
-for (const name of PW_MODULE_PATH ? [PW_MODULE_PATH] : ['playwright', 'playwright-core', bundled]) {
-  try {
-    chromium = require(name).chromium;
-    if (chromium) break;
-  } catch (e) {
-    if (e.code !== 'MODULE_NOT_FOUND') throw e;
-  }
-}
-if (!chromium) throw Error('Provide PW_MODULE_PATH pointing to an installed Playwright package');
-const args = ['--disable-background-networking', '--disable-component-update', '--no-first-run',
-              '--host-resolver-rules=MAP * ~NOTFOUND', '--disable-sync'];
-let browser;
-for (const opt of CHROME_PATH ? [{executablePath: CHROME_PATH}] : [{channel: 'chrome'}, {}]) {
-  try {
-    browser = await chromium.launch({headless: true, args, ...opt});
-    break;
-  } catch (e) {
-    if (CHROME_PATH || !opt.channel) throw e;
-  }
-}
-
+const browser=await startBrowser();
 const out = resolve(dest);
 const qaDir = scratch && resolve(scratch);
 const errors = [];
@@ -183,8 +156,11 @@ try {
   const png = await poster.screenshot({animations:'disabled', scale:'device'});
   summary.posterPixels = [png.readUInt32BE(16),png.readUInt32BE(20)];
   if (summary.posterPixels.join('x') !== '1080x1920') throw Error('Unexpected PNG dimensions');
-  const share = await card.locator('.send.drawn #shareCanvas').evaluate(canvas =>
-    canvas.toDataURL('image/png').split(',')[1]);
+  const share = await card.locator('#shareImage').evaluate(image => {
+    if (!image.src.startsWith('data:image/png;base64,') || image.naturalWidth!==1080 || image.naturalHeight!==1920)
+      throw Error('The share image must be embedded before PDF export');
+    return image.src.split(',')[1];
+  });
   const postcard = Buffer.from(share, 'base64');
   summary.sharePixels = [postcard.readUInt32BE(16),postcard.readUInt32BE(20)];
   if (summary.sharePixels.join('x') !== '1080x1920') throw Error('Unexpected Share.png dimensions');

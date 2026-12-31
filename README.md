@@ -2,7 +2,7 @@
   <a href="https://rikka314.github.io/ai-wrapped/"><img src="docs/media/cover.png" alt="AI Wrapped 纸飞机特刊 · 这一年，你问了什么？" width="100%"></a>
 </p>
 <p align="center">
-  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 11 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">排版室</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
+  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 12 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">排版室</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
 </p>
 
 # AI Wrapped　纸飞机特刊
@@ -31,9 +31,10 @@ https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt
 ## 在这本小书里
 
 <p align="center">
-  <a href="https://rikka314.github.io/ai-wrapped/demo/"><img src="docs/media/seed.png" width="32%" alt="从一颗种子的提问开始"></a>
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="32%" alt="猜发言最多的小时，抽回忆盲盒"></a>
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/card.png" width="32%" alt="寄出一张年度明信片"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/"><img src="docs/media/seed.png" width="24%" alt="从一颗种子的提问开始"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="24%" alt="猜发言最多的小时，抽回忆盲盒"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/letter.png" width="24%" alt="给下一年留一封信"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s12"><img src="docs/media/card.png" width="24%" alt="寄出一张年度明信片"></a>
 </p>
 
 [《一颗籽，两次春天。》](https://rikka314.github.io/ai-wrapped/demo/) 是一份虚构年报。种番茄的人给果实写了日记，做了网页，最后想把网页印成书。滑动或用方向键翻页，试着点亮夜空。
@@ -42,7 +43,8 @@ https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt
 - **你说，AI 回**　切换双方词云。展开话题轨迹，看每一季最常出现的主题。
 - **猜一个小时**　先选你觉得最常发言的时段，揭晓后逐小时查询。
 - **抽一张回忆**　找最长的一来一回、重返旧话题的跨度和双设备活跃日。每轮不会抽到重复卡。
-- **寄给下一位**　独立分享图写上年度称号、短句和公开入口。二维码只含生成指南的网址。
+- **[拆开一封信](https://rikka314.github.io/ai-wrapped/demo/#s11)**　把今年的一个小问题寄给明年的自己。旧信可以原文保留。手机静态预览和 PDF 会直接展开信纸。
+- **寄给下一位**　独立分享图写上年度称号、短句和公开入口。二维码只含生成指南的网址。分享图直接嵌入年报，即使预览器关掉了脚本，也能看到完整的明信片。
 
 不同 AI 的权限和输出能力各异。聊天版以文字与排版为主，完整统计互动由 Codex 模板实现。[读一读 8 份年度报告带来的灵感](references/inspiration.md)
 
