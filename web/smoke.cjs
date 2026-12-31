@@ -3,6 +3,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs');
 const url='https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt';
+const home='https://rikka314.github.io/ai-wrapped/';
 const root=process.argv[2] || 'http://127.0.0.1:8643/';
 const dir=process.argv[3];
 if(dir)fs.mkdirSync(dir,{recursive:true});
@@ -34,30 +35,64 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
       }
     }
     await go('');
-    assert.equal(await copy('[data-copy="url"]'),url);
+    const full=await copy('[data-copy="full"]');
+    assert.equal(full,fs.readFileSync(path.join(__dirname,'guide.txt'),'utf8').trim());
+    assert(full.includes('chapters') && full.includes('私人信') && full.includes(home));
+    const sample=JSON.parse(full.trim().split('\n').pop());
+    assert.equal(await page.inputValue('#message'),full);
+    await page.click('[data-mode="short"]');
+    const short=await copy('[data-copy="message"]');
+    assert(short.includes(url) && short.includes('Skill') && short.includes('打不开链接'));
+    assert.equal(await copy('[data-copy="full"]'),full);
     for(const agent of ['chatgpt','codex','deepseek','doubao','other']){
       await page.click('[data-agent="'+agent+'"]');
-      let text=await copy('[data-copy="message"]');
-      assert(text.includes(agent==='codex'?'$ai-wrapped':agent==='chatgpt'?url:'chapters'));
+      assert.equal(await copy('[data-copy="message"]'),full);
+      if(agent==='codex'){
+        await page.click('[data-mode="codex"]');
+        assert((await copy('[data-copy="message"]')).includes('$ai-wrapped'));
+      }
     }
     await page.click('[data-guess="1"]');
     assert.match(await page.innerText('#answer'),/猜中了/);
     await shot('games');
     await page.click('[data-agent="chatgpt"]');
     await shot('letter');
-    await page.click('[data-mode="full"]');
-    const full=await copy('[data-copy="message"]');
     await go('ai/');
-    assert.equal(await copy('[data-copy="guide"]'),full);
-    assert(full.includes('chapters') && full.includes('rikka314/ai-wrapped'));
-    const sample=JSON.parse(full.trim().split('\n').pop());
+    assert.equal(await copy('[data-copy="full"]'),full);
+    assert.equal(await copy('[data-copy="short"]'),short);
     await go('share/');
-    assert.equal(await copy('[data-copy="url"]'),url);
+    assert.equal(await copy('[data-copy="home"]'),home);
+    // Verify the long-press fallback on narrow screens, with and without <dialog>.
+    const mobile=await ctx.newPage();
+    mobile.on('pageerror',e=>errors.push(e.message));
+    await mobile.setViewportSize({width:320,height:568});
+    await mobile.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+    await mobile.goto(root);
+    await mobile.click('[data-copy="full"]');
+    assert.equal(await mobile.evaluate(()=>document.querySelector('#manual').hasAttribute('open')),false);
+    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),full);
+    await mobile.evaluate(()=>{document.execCommand=()=>false});
+    for(const native of [true,false]){
+      if(!native)await mobile.locator('#manual').evaluate(el=>{el.showModal=null;el.close=null});
+      await mobile.click('[data-copy="full"]');
+      const text=mobile.locator('#manual textarea');
+      assert(await text.isVisible());
+      assert.equal(await text.inputValue(),full);
+      await text.evaluate(t=>t.setSelectionRange(0,0));
+      await mobile.click('#select-all');
+      assert.deepEqual(await text.evaluate(t=>[t.selectionStart,t.selectionEnd]),[0,full.length]);
+      assert(await mobile.locator('#manual').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      if(dir&&native)await mobile.screenshot({path:path.join(dir,'manual.png')});
+      await mobile.click('#dismiss');
+      assert(await text.isHidden());
+    }
+    await mobile.close();
     await go('studio/');
     await page.fill('#source',JSON.stringify(sample));
     await page.click('#composer [type="submit"]');
     await page.waitForSelector('#book:not([hidden])');
     await page.click('#jump');
+    assert.equal(await copy('#copy'),home);
     assert(await page.isDisabled('#png'));
     await page.check('#consent');
     const [download]=await Promise.all([page.waitForEvent('download'),page.click('#png')]);
@@ -72,12 +107,13 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
     await still.setContent(fs.readFileSync(await html.path(),'utf8'));
     assert(await still.locator('#letter-page').isVisible());
     assert.equal(await still.locator('#letter').textContent(),sample.letter);
+    assert.equal(await still.locator('#invite').getAttribute('href'),home);
     const image=still.locator('#sheets > section:last-child img#poster');
     assert(await image.isVisible());
     assert(await image.getAttribute('src')==='data:image/png;base64,'+png.toString('base64'));
     assert((await image.boundingBox()).width>=269);
     if(dir)await still.locator('#sheets > section:last-child').screenshot({path:path.join(dir,'studio-static.png')});
     assert.deepEqual(errors,[]);
-    console.log('PASS: 30 responsive views, 5 AI choices, copy, quiz, guide schema, share consent, PNG, offline HTML.');
+    console.log('PASS: 30 responsive views, 5 AI choices, full/short/home copy, manual clipboard fallback, quiz, guide schema, share consent, PNG, offline HTML.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

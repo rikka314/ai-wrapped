@@ -1,0 +1,12 @@
+{
+  "description": "AI Wrapped · 纸飞机特刊",
+  "projectname": "ai-wrapped",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "src/",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "minified": true
+  }
+}

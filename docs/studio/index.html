@@ -160,8 +160,8 @@ button:disabled {opacity:.48; cursor:default}
 }
 </style>
 <link rel="stylesheet" href="style.css">
-<script src="../share.js" defer></script>
-<script src="app.js" defer></script>
+<script src="../share.js?v=4" defer></script>
+<script src="app.js?v=4" defer></script>
 </head>
 <body>
 <div id="studio">
@@ -211,7 +211,7 @@ button:disabled {opacity:.48; cursor:default}
       <p id="error" role="alert"></p>
       <details>
         <summary>怎么准备内容？</summary>
-        <p>请先把<a href="../ai/">年报提示词</a>发给你的 AI，再把它生成的 JSON 粘贴过来。整段粘贴时，优先读取最后一个标为 json 的代码块及其中的年份。只需年报正文，别粘贴完整聊天记录。</p>
+        <p>请先把<a href="../ai/">完整年报指令</a>发给你的 AI，再把它生成的 JSON 粘贴过来。整段粘贴时，优先读取最后一个标为 json 的代码块及其中的年份。只需年报正文，别粘贴完整聊天记录。</p>
         <p>普通文字可用「# 标题」开头。后面用空行隔开各章，第一行写标题，再另起一行写正文。分享图默认使用通用称号和寄语。</p>
         <p>要保留 AI 写给你的信，请将信件全文放在 JSON 的 letter 字段，分段用 <code>\n\n</code>。信会独立排在寄语与分享页之间，只保存在私人年报里。</p>
         <p>JSON 中的 badge 和 share 会印在海报上，请先去掉姓名、地点、项目名或原话。完整网页会保留各章正文，适合自己收藏。</p>
@@ -246,7 +246,7 @@ button:disabled {opacity:.48; cursor:default}
       <div class="sendtitle">
         <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; 分享这一年</p>
         <h2>寄一张明信片。</h2>
-        <p>把图片或链接发给自己的 AI，<br>说「也给我做一份年度报告」。</p>
+        <p>微信扫码打开年报首页，<br>让朋友也写下自己的这一年。</p>
       </div>
       <figure><img id="poster" width="1080" height="1920" alt="年度分享海报" hidden></figure>
       <div class="sendactions">
@@ -259,10 +259,10 @@ button:disabled {opacity:.48; cursor:default}
           <p id="edit-error" role="alert"></p>
         </details>
         <label><input id="consent" type="checkbox" autocomplete="off">我已检查海报，确认称号和短句可以公开。</label>
-        <div class="row"><button id="png" class="primary" disabled>保存分享 PNG</button><button id="copy">复制邀请词</button></div>
-        <textarea hidden id="copytext" aria-label="邀请词" readonly rows="4"></textarea>
+        <div class="row"><button id="png" class="primary" disabled>保存分享 PNG</button><button id="copy">复制首页网址</button></div>
+        <textarea hidden id="copytext" aria-label="年报首页网址" readonly rows="2"></textarea>
         <p id="notice" role="status"></p>
-        <p class="links"><a id="invite" href="https://rikka314.github.io/ai-wrapped/ai/" target="_blank" rel="noreferrer">https://rikka314.github.io/ai-wrapped/ai/</a><a href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a></p>
+        <p class="links"><a id="invite" href="https://rikka314.github.io/ai-wrapped/" target="_blank" rel="noreferrer">https://rikka314.github.io/ai-wrapped/</a><a href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a></p>
       </div>
     </section>
   </div>

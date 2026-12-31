@@ -16,9 +16,12 @@ class StaticCardTests(unittest.TestCase):
         self.assertEqual(root.attrib['viewBox'], '0 0 1080 1920')
         self.assertEqual((root.attrib['width'], root.attrib['height']), ('1080', '1920'))
         text = ''.join(root.itertext())
-        for expected in ('2026', '阳台守望员', '今年种了两朵花。', '也给我做一份',
-                         'https://rikka314.github.io/ai-wrapped/ai/', 'rikka314/ai-wrapped'):
+        for expected in ('2026', '阳台守望员', '今年种了两朵花。', '微信扫一扫',
+                         '制作你的 AI 年报', 'rikka314/ai-wrapped'):
             self.assertIn(expected, text)
+        self.assertNotIn('https://', text)
+        self.assertNotIn('发给', text)
+        self.assertEqual(len(root.findall(".//{*}g[@shape-rendering='crispEdges']")), 1)
         qr = root.find(".//{*}g[@shape-rendering='crispEdges']")
         self.assertGreater(qr.find('{*}path').get('d').count('M'), 100)
         self.assertEqual(render(2025, '另一个人', '另一年。').split('shape-rendering="crispEdges"')[1],

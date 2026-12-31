@@ -1,6 +1,6 @@
-/* AI Wrapped. The QR contains the public guide address only. No network requests. */
+/* AI Wrapped. The QR contains the public homepage address only. No network requests. */
 (() => {
-  const url='https://rikka314.github.io/ai-wrapped/ai/';
+  const url='__HOMEPAGE__';
   const repo='https://github.com/rikka314/ai-wrapped';
   const qr=__QR_MATRIX__;
   const compact=(v,max,fallback)=>{
@@ -69,18 +69,14 @@
     for(let i=0;i<116000;i++){const x=rnd()*1080,y=rnd()*1440;box(x,y,1.3,1.3,rnd()>.5?'#0823450d':'#fffbed16')}
     box(0,1440,1080,480,cream);
     for(let x=0;x<1100;x+=30)box(x,1439,15,3,'#8195b0');
-    text('把这张图发给你的 AI',68,1536,52,sans,655,navy,'800');
-    text('说「也给我做一份」',65,1606,54,serif,665,red,'900');
-    text('用我的对话与记忆，生成我的年度回顾。',70,1667,33,sans,647,navy,'500');
-    text('附上年度称号、趣味竞猜和分享卡。',70,1717,33,sans,647,navy,'500');
-    text('https://rikka314.github.io/ai-wrapped/ai/',70,1781,33,sans,662,navy,'600');
-    const step=Math.floor(291/qr.length);
-    const left=Math.round(878-(step*qr.length/2)),top=Math.round(1647-(step*qr.length/2));
+    text('微信扫一扫',70,1601,54,sans,560,red,'800');
+    text('制作你的 AI 年报',66,1714,75,serif,554,navy,'900');
+    path('M71 1778H595',navy,2);
+    text('GITHUB    /    rikka314/ai-wrapped',70,1846,31,sans,535,navy,'600');
+    const step=Math.floor(370/qr.length);
+    const left=Math.round(831-(step*qr.length/2)),top=Math.round(1680-(step*qr.length/2));
     box(left,top,step*qr.length,step*qr.length,'#fff');
     qr.forEach((row,y)=>Array.from(row).forEach((v,x)=>{if(v==='1')box(left+x*step,top+y*step,step,step,'#071e3c')}));
-    path('M72 1824H1008',navy,2);
-    text('GITHUB    /    rikka314/ai-wrapped',70,1883,29,sans,730);
-    text('↗',957,1885,44,sans,64);
     return canvas
   }
   window.WrappedShare=Object.freeze({draw,url,repo})

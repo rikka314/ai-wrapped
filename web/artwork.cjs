@@ -1,12 +1,13 @@
 /** Export only public illustrations in a clean browser, with no access to personal input. */
-const {chromium}=require('playwright');
+
 const path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const dir=path.resolve(__dirname,'../docs');
 (async()=>{
   let browser;
   try{
-    browser=await chromium.launch({channel:'chrome'});
+    const {startBrowser}=await import('../scripts/browser.mjs');
+    browser=await startBrowser();
     const page=await browser.newPage({viewport:{width:1400,height:760},reducedMotion:'reduce'});
     await page.route('http*/**', r=>r.abort());
     await page.goto(pathToFileURL(path.join(dir,'index.html')).href);

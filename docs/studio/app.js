@@ -130,19 +130,18 @@
       byId('notice').textContent = '如果浏览器没有下载，请长按或右键保存海报。';
     };
     byId('copy').onclick = async () => {
-      const text = '请打开 ' + 'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt' + ' 按 AI Wrapped 模板，用你实际可见的对话和记忆给我做一份 ' +
-        byId('bookYear').textContent + ' 年报。说明样本范围，不要推算全年总量。打不开链接请告诉我。';
+      const text = byId('invite').href;
       const box = byId('copytext');
       try {
         await navigator.clipboard.writeText(text);
         box.hidden = true;
-        byId('notice').textContent = '邀请词已复制，不含你的年报内容。';
+        byId('notice').textContent = '首页网址已复制，可以发给朋友。';
       } catch {
         box.hidden = false;
         box.value = text;
         box.focus();
         box.select();
-        byId('notice').textContent = '请手动复制已选中的邀请词。';
+        byId('notice').textContent = '请长按复制首页网址。';
       }
     };
     book.classList.add('interactive');
@@ -168,7 +167,7 @@
     const png = canvas.toDataURL('image/png');
     $('poster').src = png;
     $('poster').hidden = false;
-    $('poster').alt = data.year + ' 年度分享海报 · ' + data.badge + ' · ' + data.share;
+    $('poster').alt = data.year + ' 年度分享海报 · ' + data.badge + ' · ' + data.share + ' · 微信扫码打开年报首页';
     $('consent').checked = false;
     $('png').disabled = true;
     $('public-badge').value = data.badge;

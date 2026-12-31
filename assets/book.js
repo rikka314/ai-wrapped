@@ -204,7 +204,7 @@
         selection.removeAllRanges();selection.addRange(range);
       }
     }
-    announce(copied?'已复制 GitHub 纯文字指南链接。':'请长按或选中下方链接复制。');
+    announce(copied?'已复制年报首页网址。':'请长按或选中下方链接复制。');
   };
   update();
 })();

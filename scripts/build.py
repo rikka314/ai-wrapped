@@ -146,15 +146,15 @@ def share_page(yr,s,number):
     uri=embedded_card(yr,s)
     badge=esc(vet(s['badge']))
     share=esc(vet(s['share']))
-    guide='https://rikka314.github.io/ai-wrapped/ai/'
+    guide='https://rikka314.github.io/ai-wrapped/'
     repo='https://github.com/rikka314/ai-wrapped'
     return f'''<div class="split sendgrid">
       <div class="sendtitle"><div class="kicker">{number:02}　 /　分享这一年</div><h2>寄一张明信片。</h2>
-      <p class="caption">把图片或链接发给自己的 AI，<br>说「也给我做一份年度报告」。</p></div>
+      <p class="caption">微信扫一扫，<br>制作你的 AI 年报。</p></div>
       <div class="postcard">
-      <img id="shareImage" width="1080" height="1920" src="{uri}" alt="{yr} 年度明信片，{badge}。{share} 把图片发给你的 AI，说「也给我做一份」。"></div>
+      <img id="shareImage" width="1080" height="1920" src="{uri}" alt="{yr} 年度明信片，{badge}。{share} 微信扫一扫，制作你的 AI 年报。"></div>
       <div class="sendactions">
-        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt">复制链接</button></div>
+        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="{guide}">复制网址</button></div>
         <p class="fine" id="shareStatus" role="status">长按可保存明信片。完整报告请留给自己。</p>
         <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">{guide}</a>
         <a id="repo" href="{repo}" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>

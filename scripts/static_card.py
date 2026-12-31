@@ -8,7 +8,7 @@ from unicodedata import normalize
 
 import art
 
-_GUIDE = 'https://rikka314.github.io/ai-wrapped/ai/'
+_HOME = 'https://rikka314.github.io/ai-wrapped/'
 _PRIVATE = re.compile(r'@|https?:|www\.|\d{7}|sk-|[a-z0-9]{23}|[a-z]:[\\/]|/(?:Users|home)/', re.I)
 _UNSAFE = re.compile(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]')
 
@@ -24,8 +24,8 @@ def _qr():
     """Read only the shipped JSON literal. No JS execution or network access."""
     src = (Path(__file__).resolve().parents[1] / 'docs/share.js').read_text(encoding='utf-8')
     match = re.search(r'\bconst\s+qr\s*=\s*(\[[01",\s]+\])\s*;', src)
-    if not match or _GUIDE not in src:
-        raise ValueError('Expected the public guide matrix in docs/share.js')
+    if not match or f"const url='{_HOME}';" not in src:
+        raise ValueError('Expected the public homepage matrix in docs/share.js')
     matrix = json.loads(match[1])
     n = len(matrix)
     if not 29 <= n <= 185 or any(not isinstance(r, str) or len(r) != n for r in matrix):
@@ -33,8 +33,8 @@ def _qr():
     # One path segment per horizontal run, with the quiet zone kept intact.
     path = ''.join(f'M{bit.start()} {y}h{len(bit[0])}v1H{bit.start()}Z'
                    for y, row in enumerate(matrix) for bit in re.finditer('1+', row))
-    scale = 291 // n
-    return (f'<g transform="translate({878 - scale*n//2} {1647 - scale*n//2}) scale({scale})" '
+    scale = 370 // n
+    return (f'<g transform="translate({831 - scale*n//2} {1680 - scale*n//2}) scale({scale})" '
             f'shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/>'
             f'<path fill="#071e3c" d="{path}"/></g>')
 
@@ -63,7 +63,7 @@ def render(year, badge, share):
 <path d="M73 96L134 75 112 129 101 108 118 92 94 105Z"/>
 <text x="152" y="117" font-size="40" font-weight="900">AI WRAPPED</text>
 <text x="717" y="115" font-size="31">ANNUAL　/　{year}</text>
-<path d="M75 165H1005M72 1824H1008" stroke="#092343" stroke-width="2"/>
+<path d="M75 165H1005M71 1778H595" stroke="#092343" stroke-width="2"/>
 <text x="72" y="365" font-family="Georgia,serif" font-size="197" font-style="italic" fill="#d83719">{year}</text>
 <text x="666" y="351" font-size="49">我的 AI 年报</text>
 <text x="65" y="524" font-family="{serif}" font-size="{min(126, 932//len(badge))}" font-weight="900">{escape(badge)}</text>
@@ -78,14 +78,8 @@ def render(year, badge, share):
 <g transform="translate(0 940) scale(.675 1)">{_art(art.landscape())}</g>
 <g fill="#fff9e9"><text x="74" y="1388" font-size="31">AIR MAIL</text><text x="841" y="1388" font-size="33">01　/　01</text></g>
 <path d="M0 1440H1080" stroke="#8195b0" stroke-dasharray="15 15" stroke-width="3"/>
-<text x="68" y="1536" font-size="52" font-weight="800">把这张图发给你的 AI</text>
-<text x="65" y="1606" font-size="54" font-weight="900" font-family="{serif}" fill="#d83719">说「也给我做一份」</text>
-<g font-size="33" font-weight="500">
- <text x="70" y="1667">用我的对话与记忆，生成我的年度回顾。</text>
- <text x="70" y="1717">附上年度称号、趣味竞猜和分享卡。</text>
- <text x="70" y="1781" textLength="638" lengthAdjust="spacingAndGlyphs" font-weight="600">{_GUIDE}</text>
-</g>
+<text x="70" y="1601" font-size="54" font-weight="800" fill="#d83719">微信扫一扫</text>
+<text x="66" y="1714" font-size="75" textLength="554" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">制作你的 AI 年报</text>
+<text x="70" y="1846" font-size="31" font-weight="600">GITHUB　 /　 rikka314/ai-wrapped</text>
 {_qr()}
-<text x="70" y="1883" font-size="29">GITHUB　 /　 rikka314/ai-wrapped</text>
-<text x="957" y="1885" font-size="44">↗</text>
 </svg>'''

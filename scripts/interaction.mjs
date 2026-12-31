@@ -74,14 +74,15 @@ try{
    await tap('#unseal');await tap('.mailtools [data-jump]');
  }
  await wait('.send.active');
+ assert.match(await l('#shareImage').getAttribute('alt'),/微信扫一扫/);
  await tap('#shareImage');await wait('#preview[open] img');
  assert.equal(await l('#preview img').evaluate(i=>i.naturalWidth),1080);
  await tap('#preview [data-close]');
  assert.equal(await l('#repo').getAttribute('href'),'https://github.com/rikka314/ai-wrapped');
- const url='https://rikka314.github.io/ai-wrapped/ai/';
+ const url='https://rikka314.github.io/ai-wrapped/';
  assert.equal(await l('#guide').getAttribute('href'),url);
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}));
- await tap('#copyURL');assert.equal(await page.evaluate(()=>window.copied),'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt');
+ await tap('#copyURL');assert.equal(await page.evaluate(()=>window.copied),url);
  const [download]=await Promise.all([page.waitForEvent('download'),tap('#savePNG')]);
  assert.equal(download.suggestedFilename(),'Share.png');
  const chunks=[];

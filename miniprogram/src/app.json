@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "AI Wrapped · 纸飞机特刊",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#faf4e5",
+    "backgroundColor": "#faf4e5"
+  },
+  "sitemapLocation": "sitemap.json"
+}

@@ -22,16 +22,18 @@
 | [多邻国 Year in Review](https://blog.duolingo.com/year-in-review-behind-the-scenes/) · 学习风格 | **年度称号**。有人沿一个问题连续追问，有人隔几周回来接着聊。让两人各有一枚徽章。 | 从实际追问或重访中选一例，在私人页解释称号。没有人群数据就不写「超过多少人」。 |
 | [Google 相册 Recap](https://blog.google/products-and-platforms/products/photos/google-photos-2024-recap/) · 年度色彩 | **十二个月，十二格颜色**。按每月最常出现的话题着色，点开色块看当月片段。 | 固定话题与颜色的对应关系，配上文字图例。缺记录的月份留白并标「未知」。分享前可参照 [隐藏后重新生成](https://blog.google/products-and-platforms/products/photos/google-photos-2025-recap/) 的做法。 |
 | [YouTube Recap](https://blog.youtube/culture-and-trends/unpacking-youtube-recap-2025-personality/) · 角色动作 | **同一架纸飞机，不同航线**。连续追问画成盘旋，重访旧话题画成折返。 | 沿用同一轮廓、字体与署名。减少动效时保留静态航线和文字，截图也能看懂。 |
-| [PlayStation Wrap-Up](https://blog.playstation.com/2024/12/10/celebrate-30-years-of-playstation-with-playstation-2024-wrap-up-launching-today/) · 完读纪念卡 | **把最后一页送给朋友**。单独输出一张有年度称号、公开入口与仓库署名的卡片。 | 默认隐藏姓名、原话、设备、项目和私人链接。卡上用可识别的文字说明下一步，二维码只作补充。 |
+| [PlayStation Wrap-Up](https://blog.playstation.com/2024/12/10/celebrate-30-years-of-playstation-with-playstation-2024-wrap-up-launching-today/) · 完读纪念卡 | **把最后一页送给朋友**。单独输出一张有年度称号、公开入口与仓库署名的卡片。 | 默认隐藏姓名、原话、设备、项目和私人链接。卡上只留一个扫码入口。 |
 
-## 一张图怎样接力
+## 从明信片到年报
 
-> 把这张图发给你的 AI，对它说「请用你能看到的我的对话，做一份同款年度回顾。图里的数字属于分享者。资料不够时，先问我三个问题。」
+> 微信扫一扫，制作你的 AI 年报。
+
+首页提供完整年报指令。接收者可以自己决定用哪个 AI，以及愿意提供哪些材料。
 
 **交付前的三条底线**
 
 - **范围写在数字旁。** 标明来源、年份、截止日期与缺口。只有几段节选，就写「在这几段对话里」。记忆摘要可帮助找线索，不计入消息总数。
 - **比较用同一把尺。** 区分用户消息、会话和活跃日。不同月份的采样密度相差太大时，改选片段。首末消息的时间差无法证明使用时长。
-- **分享前看一遍最终图片。** 只保留愿意公开的内容。网址和二维码都指向公开项目，避免携带个人参数。接收方的 AI 只能使用其实际可见、获准使用的资料。
+- **分享前看一遍最终图片。** 只保留愿意公开的内容。二维码指向公开首页，避免携带个人参数。接收方的 AI 只能使用其实际可见、获准使用的资料。
 
 [设备与统计口径](workflow.md) · [撰稿与交付](story.md)

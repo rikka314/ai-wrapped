@@ -17,7 +17,7 @@ nav{gap:clamp(20px,3.2vw,56px);font-size:.98rem;font-weight:650}
 .git{gap:6px}
 .arrow,.icon{width:1.22em;height:1.22em;flex:none}
 .hero{position:relative;isolation:isolate;display:flex;min-height:max(668px,calc(100svh - 92px));overflow:hidden;background:linear-gradient(180deg,#faf4e500 25%,#f7ebd6 70%,#ffc18c)}
-.hero-wrap{padding:clamp(55px,8.2vh,145px) 0 max(202px,27vh);position:relative}
+.hero-wrap{padding:clamp(55px,7.1vh,145px) 0 max(202px,25vh);position:relative}
 .eyebrow,.horizon,figcaption,.quiz-top{font-size:.85rem;letter-spacing:.1em;font-weight:700}
 .eyebrow{gap:13px;margin-bottom:28px}
 .eyebrow i{width:12px;height:12px;background:#f04320;border-radius:50%}
@@ -81,7 +81,12 @@ footer{border-top:1px solid #0a22444f;justify-content:space-between;flex-wrap:wr
 footer .brand{font-size:1.03rem}footer .brand svg{width:28px}
 #feedback{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);z-index:10;pointer-events:none;text-align:center}
 #feedback:not(:empty){color:white;background:var(--ink);border:1px solid #fff8de;padding:14px 23px;min-width:min(320px,92vw);border-radius:24px;box-shadow:0 7px 25px #0a224433;font-weight:550}
-dialog{background:var(--cream);color:inherit;border:none;width:min(90vw,510px);padding:30px}dialog::backdrop{background:#08193791}dialog h2{font-size:2rem}
+#manual:not([open]){display:none}
+#manual[open]{display:block;position:fixed;z-index:20;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto;width:min(90vw,510px);padding:clamp(18px,5vw,30px);background:var(--cream);color:inherit;border:1px solid var(--ink);border-radius:10px;box-shadow:0 12px 48px #0923484d}
+#manual::backdrop{background:#08193791}
+#manual h2{font-size:1.8rem}
+#manual p,#manual .actions{margin-top:14px}
+#manual textarea{height:28vh;min-height:88px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .guide{max-width:824px;padding-top:78px}.guide h1,.sharepage h1{font-size:clamp(3.5rem,6vw,6rem)}
 .guide .dek{max-width:36em}
 .prose{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:50px;font-size:1.08rem;line-height:1.96;padding-block:34px;border-block:1px solid #0923485e}
