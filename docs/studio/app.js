@@ -167,7 +167,7 @@
     const png = canvas.toDataURL('image/png');
     $('poster').src = png;
     $('poster').hidden = false;
-    $('poster').alt = data.year + ' 年度分享海报 · ' + data.badge + ' · ' + data.share + ' · 微信扫码打开年报首页';
+    $('poster').alt = data.year + ' 年度分享海报 · ' + data.badge + ' · ' + data.share + ' · 展示页网址与二维码均指向 ' + window.WrappedShare.url;
     $('consent').checked = false;
     $('png').disabled = true;
     $('public-badge').value = data.badge;

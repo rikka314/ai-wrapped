@@ -19,7 +19,8 @@ class StaticCardTests(unittest.TestCase):
         for expected in ('2026', '阳台守望员', '今年种了两朵花。', '微信扫一扫',
                          '制作你的 AI 年报', 'rikka314/ai-wrapped'):
             self.assertIn(expected, text)
-        self.assertNotIn('https://', text)
+        self.assertEqual(text.count('https://'), 1)
+        self.assertIn('https://rikka314.github.io/ai-wrapped/', text)
         self.assertNotIn('发给', text)
         self.assertEqual(len(root.findall(".//{*}g[@shape-rendering='crispEdges']")), 1)
         qr = root.find(".//{*}g[@shape-rendering='crispEdges']")

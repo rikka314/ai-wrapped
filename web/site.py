@@ -19,7 +19,7 @@ def render(sub,title,description,body):
     base='../' if sub else './'
     nav=f'''<header class="wrap mast"><a href="{base}" data-home="{URL}" class="brand">{mark} AI WRAPPED</a><nav aria-label="网站导航"><a href="{base}#start" class="hide-small">怎么用</a><a href="{base}studio/">排版室</a><a href="{base}share/">分享</a><a class="git" href="{REPO}">GitHub {git}</a></nav></header>'''
     footer=f'''<footer class="wrap"><a class="brand" href="{base}">{mark} AI WRAPPED</a><a href="{base}ai/">AI 指南</a><a href="{base}studio/">排版室</a><a href="{base}share/">分享卡</a><a href="{REPO}">rikka314/ai-wrapped {git}</a></footer>'''
-    image=URL+'media/'+('share.png' if sub=='share/' else 'cover.png')
+    image=URL+'media/'+('share.png?v=6' if sub=='share/' else 'cover.png')
     place=DOCS/sub
     place.mkdir(exist_ok=True)
     content=f'''<!doctype html>
@@ -30,7 +30,7 @@ def render(sub,title,description,body):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="{URL}{sub}"><link rel="icon" href="{base}media/mark.svg">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{image}"><meta property="og:url" content="{URL}{sub}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{base}style.css?v=4"><script defer src="{base}site.js?v=4"></script>
+<link rel="stylesheet" href="{base}style.css?v=6"><script defer src="{base}site.js?v=6"></script>
 </head><body>{nav}<main>{body}</main>{footer}
 <div id="feedback" role="status" aria-live="polite"></div>
 <dialog id="manual" aria-labelledby="manual-title"><h2 id="manual-title">请手动复制</h2>

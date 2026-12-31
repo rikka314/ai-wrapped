@@ -7,7 +7,7 @@
     home: $('[data-home]').dataset.home,
     full: field ? field.defaultValue : $('#guide')?.textContent,
     short: $('#short')?.content.textContent,
-    codex: '用 $ai-wrapped 做我的 AI 年度回顾。检查本机、我已授权的其他个人设备、ChatGPT 对话和独立记忆。不等导出，标明资料缺口，不编造。生成含私人信的离线互动年报和纸飞机分享卡，卡上仅留微信扫码入口。'
+    codex: '用 $ai-wrapped 做我的 AI 年度回顾。检查本机、我已授权的其他个人设备、ChatGPT 对话和独立记忆。不等导出，标明资料缺口，不编造。生成含私人信的离线互动年报和纸飞机分享卡，卡上印出展示页网址，并保留指向同一页的二维码。'
   };
   let timer;
   function flash(message){

@@ -65,7 +65,10 @@
       poly([...pts,[1080,1460],[0,1460]],color);
       if(color==='#adbfd8')poly([[477,1071],[559,1010],[634,1064],[590,1053],[592,1069],[558,1035],[530,1076],[533,1042]],cream)
     }
-    text('AIR MAIL',74,1388,31,sans,320,cream,'800');text('01   /   01',841,1388,33,sans,167,cream);
+    c.save();
+    c.textAlign='center';
+    text(url,540,1385,54,sans,944,cream,'600');
+    c.restore();
     for(let i=0;i<116000;i++){const x=rnd()*1080,y=rnd()*1440;box(x,y,1.3,1.3,rnd()>.5?'#0823450d':'#fffbed16')}
     box(0,1440,1080,480,cream);
     for(let x=0;x<1100;x+=30)box(x,1439,15,3,'#8195b0');

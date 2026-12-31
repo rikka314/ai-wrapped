@@ -61,6 +61,9 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
     assert.equal(await copy('[data-copy="full"]'),full);
     assert.equal(await copy('[data-copy="short"]'),short);
     await go('share/');
+    assert.equal(await page.innerText('.showcase'),home);
+    assert.equal(await page.getAttribute('.showcase','href'),home);
+    assert.equal(await page.getAttribute('.sharepage .note a:first-of-type','href'),'../demo/');
     assert.equal(await copy('[data-copy="home"]'),home);
     // Verify the long-press fallback on narrow screens, with and without <dialog>.
     const mobile=await ctx.newPage();

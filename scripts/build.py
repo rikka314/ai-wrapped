@@ -152,11 +152,11 @@ def share_page(yr,s,number):
       <div class="sendtitle"><div class="kicker">{number:02}　 /　分享这一年</div><h2>寄一张明信片。</h2>
       <p class="caption">微信扫一扫，<br>制作你的 AI 年报。</p></div>
       <div class="postcard">
-      <img id="shareImage" width="1080" height="1920" src="{uri}" alt="{yr} 年度明信片，{badge}。{share} 微信扫一扫，制作你的 AI 年报。"></div>
+      <img id="shareImage" width="1080" height="1920" src="{uri}" alt="{yr} 年度明信片，{badge}。{share} 微信扫一扫，制作你的 AI 年报。展示页 {guide}"></div>
       <div class="sendactions">
         <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL" data-url="{guide}">复制网址</button></div>
         <p class="fine" id="shareStatus" role="status">长按可保存明信片。完整报告请留给自己。</p>
-        <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">{guide}</a>
+        <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">打开年报展示页 ↗</a>
         <a id="repo" href="{repo}" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>
       </div></div>'''
 

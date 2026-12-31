@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://rikka314.github.io/ai-wrapped/ai/"><link rel="icon" href="../media/mark.svg">
 <meta property="og:title" content="AI Wrapped · 给 AI 的年报指南"><meta property="og:description" content="请按用户意愿，依据用户可用的对话、摘录和记忆写年度回顾。内含年报玩法、分享规则和排版格式。"><meta property="og:image" content="https://rikka314.github.io/ai-wrapped/media/cover.png"><meta property="og:url" content="https://rikka314.github.io/ai-wrapped/ai/"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../style.css?v=4"><script defer src="../site.js?v=4"></script>
+<link rel="stylesheet" href="../style.css?v=6"><script defer src="../site.js?v=6"></script>
 </head><body><header class="wrap mast"><a href="../" data-home="https://rikka314.github.io/ai-wrapped/" class="brand"><svg aria-hidden="true" focusable="false" class="" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" ><path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/></svg> AI WRAPPED</a><nav aria-label="网站导航"><a href="../#start" class="hide-small">怎么用</a><a href="../studio/">排版室</a><a href="../share/">分享</a><a class="git" href="https://github.com/rikka314/ai-wrapped">GitHub <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></nav></header><main><article class="guide wrap">
 <p class="eyebrow"><i></i> AI WRAPPED　 /　生成指南</p>
 <h1>给我的 AI，<br>请回看这一年<span>。</span></h1>
@@ -21,7 +21,7 @@ https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt</temp
 
 3. 用我的语言做一本短小的年报。起一个只适合我的标题，选 3–7 个有证据的片段，每页给一个发现。试着让年初的问题与后来的行动呼应，再挑一个意外的小爱好。至少做一个能揭晓的玩法，例如先猜我说得最多的短句，下一页再揭晓。没有计数就做「当初问完，后来呢？」。送一个有证据的年度称号和一句写给明年的话。另留一页，由 AI 给明年的我写一封私人信。记住我们聊过的一件小事，问一个明年才有答案的问题，保留称呼、分段和署名。若我提供了想保留的旧信，逐字沿用，不改写。分享卡只用可公开的个人信息，去掉聊天原文、身份和项目名。
 
-4. 正文直接写给我读。若能生成文件，可附单文件离线 HTML，米白纸张、深蓝山峦、朱红太阳和纸飞机，手机一屏一个发现。把私人信放在倒数第二页。最后一页单独放纸飞机分享卡，含年份、年度称号、可公开的原创短句和署名「GitHub / rikka314/ai-wrapped」。卡上只留一个入口，写「微信扫一扫」「制作你的 AI 年报」，二维码内容严格为 https://rikka314.github.io/ai-wrapped/ 。请用可靠工具生成并核验二维码，完整图片内嵌到年报，禁用脚本也能显示。若无法生成或验证，切勿手绘、模拟或伪造二维码，直接给出下方 JSON，提示我用排版室生成标准分享卡。不要上传或公开我的材料。
+4. 正文直接写给我读。若能生成文件，可附单文件离线 HTML，米白纸张、深蓝山峦、朱红太阳和纸飞机，手机一屏一个发现。把私人信放在倒数第二页。最后一页单独放纸飞机分享卡，含年份、年度称号、可公开的原创短句和署名「GitHub / rikka314/ai-wrapped」。卡上写「微信扫一扫」「制作你的 AI 年报」。在二维码上方的深蓝色横条居中印出完整展示页网址 https://rikka314.github.io/ai-wrapped/ ，唯一的二维码也指向这个网址。请用可靠工具生成并核验二维码，完整图片内嵌到年报，禁用脚本也能显示。若无法生成或验证，切勿手绘、模拟或伪造二维码，直接给出下方 JSON，提示我用排版室生成标准分享卡。不要上传或公开我的材料。
 
 5. 最后附一个可直接复制到 https://rikka314.github.io/ai-wrapped/studio/ 的合法 JSON 代码块。整段只含一个对象，year 是四位整数，chapters 是对象数组，每页都有 label、headline、text。以下是结构示意，替换所有示意内容和年份。letter 是包含称呼与署名的整封私人信，段落之间用 \n\n，严禁放入分享图。badge 不超过 14 字，share 不超过 32 字，二者默认会出现在分享图中。
 {&quot;year&quot;:2026,&quot;title&quot;:&quot;年题&quot;,&quot;badge&quot;:&quot;年度称号&quot;,&quot;scope&quot;:&quot;数据范围与缺口&quot;,&quot;chapters&quot;:[{&quot;label&quot;:&quot;小标题&quot;,&quot;headline&quot;:&quot;这一页的发现&quot;,&quot;text&quot;:&quot;支撑它的细节&quot;}],&quot;wish&quot;:&quot;写给明年&quot;,&quot;letter&quot;:&quot;给明年的你\n\n私人信正文\n\n署名&quot;,&quot;share&quot;:&quot;可公开短句&quot;}</div>

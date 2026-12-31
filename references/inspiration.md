@@ -22,7 +22,7 @@
 | [多邻国 Year in Review](https://blog.duolingo.com/year-in-review-behind-the-scenes/) · 学习风格 | **年度称号**。有人沿一个问题连续追问，有人隔几周回来接着聊。让两人各有一枚徽章。 | 从实际追问或重访中选一例，在私人页解释称号。没有人群数据就不写「超过多少人」。 |
 | [Google 相册 Recap](https://blog.google/products-and-platforms/products/photos/google-photos-2024-recap/) · 年度色彩 | **十二个月，十二格颜色**。按每月最常出现的话题着色，点开色块看当月片段。 | 固定话题与颜色的对应关系，配上文字图例。缺记录的月份留白并标「未知」。分享前可参照 [隐藏后重新生成](https://blog.google/products-and-platforms/products/photos/google-photos-2025-recap/) 的做法。 |
 | [YouTube Recap](https://blog.youtube/culture-and-trends/unpacking-youtube-recap-2025-personality/) · 角色动作 | **同一架纸飞机，不同航线**。连续追问画成盘旋，重访旧话题画成折返。 | 沿用同一轮廓、字体与署名。减少动效时保留静态航线和文字，截图也能看懂。 |
-| [PlayStation Wrap-Up](https://blog.playstation.com/2024/12/10/celebrate-30-years-of-playstation-with-playstation-2024-wrap-up-launching-today/) · 完读纪念卡 | **把最后一页送给朋友**。单独输出一张有年度称号、公开入口与仓库署名的卡片。 | 默认隐藏姓名、原话、设备、项目和私人链接。卡上只留一个扫码入口。 |
+| [PlayStation Wrap-Up](https://blog.playstation.com/2024/12/10/celebrate-30-years-of-playstation-with-playstation-2024-wrap-up-launching-today/) · 完读纪念卡 | **把最后一页送给朋友**。单独输出一张有年度称号、公开入口与仓库署名的卡片。 | 默认隐藏姓名、原话、设备、项目和私人链接。印出完整的展示页网址，保留一个指向同一页的二维码。 |
 
 ## 从明信片到年报
 

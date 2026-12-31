@@ -76,7 +76,7 @@ def render(year, badge, share):
 <path fill="#fff9e9" d="M533 943l5 25 18 5-18 5-5 25-5-25-18-5 18-5Z"/>
 <g transform="translate(649 712) rotate(-8) scale(1.17)">{_art(art.plane())}</g>
 <g transform="translate(0 940) scale(.675 1)">{_art(art.landscape())}</g>
-<g fill="#fff9e9"><text x="74" y="1388" font-size="31">AIR MAIL</text><text x="841" y="1388" font-size="33">01　/　01</text></g>
+<text x="540" y="1385" text-anchor="middle" fill="#fff9e9" font-size="54" font-weight="600" textLength="{min(944, 25 * len(_HOME))}" lengthAdjust="spacingAndGlyphs">{escape(_HOME)}</text>
 <path d="M0 1440H1080" stroke="#8195b0" stroke-dasharray="15 15" stroke-width="3"/>
 <text x="70" y="1601" font-size="54" font-weight="800" fill="#d83719">微信扫一扫</text>
 <text x="66" y="1714" font-size="71" textLength="518" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">制作你的 AI 年报</text>

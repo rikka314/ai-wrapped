@@ -392,8 +392,10 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .game .pagebody,.send .pagebody{padding:32px 36px}
  .clock,.postcard{grid-column:1;grid-row:2}
  .postcard{width:420px;box-shadow:none}
- .send .pagebody{padding:0}.send .sendtitle,.send .sendactions{display:none}
- .send .sendgrid{display:block}.send{break-after:auto;background:#fff9e9}
+ .send .pagebody{padding:0}.send .sendtitle,.send #repo{display:none}
+ .send .sendgrid{position:relative;display:block}.send{break-after:auto;background:#fff9e9}
+ /* Keep the printed address on the 1080 × 1920 postcard clickable in PDF. */
+ .send #guide{position:absolute;inset:68.75% 6% 26.25%;width:auto;color:transparent;text-decoration:none}
  .sendtitle .caption{font-size:15px;margin-top:8px}
  .sendtitle h2,.question h2{font-size:31px}
  .sendtitle .kicker,.question .kicker{margin-bottom:11px}
