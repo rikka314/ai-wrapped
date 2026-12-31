@@ -1,7 +1,7 @@
 interface:
   display_name: "AI Wrapped · 年度回顾"
   short_description: "跨设备整理 Codex 与 ChatGPT 的对话、记忆和作品，创作私人互动年报"
-  default_prompt: "用 $ai-wrapped 回顾我这一年的 ChatGPT 和 Codex 记录。先核对两边的记忆和其他已连接的个人设备，再生成简短、能在手机上看的年度报告。"
+  default_prompt: "用 $ai-wrapped 回顾我这一年的 ChatGPT 和 Codex 记录。先核对两边的记忆和其他已连接的个人设备，无需等待全量导出。注明样本范围，生成可互动的手机年报和独立分享卡。"
   brand_color: "#1946B6"
 policy:
   allow_implicit_invocation: true

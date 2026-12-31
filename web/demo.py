@@ -1,0 +1,68 @@
+"""Generate the public example using only the fictional garden below. No file inputs."""
+from datetime import datetime
+import json,sys,tempfile
+from pathlib import Path
+root=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(root/'scripts'))
+from analyze import analyze
+from build import render
+
+seasons=[
+('一颗籽','窗台上捡到一颗番茄籽，能种吗？','把纸杯放进一个搪瓷盘。'),
+('画花盆','帮我画一张花盆设计图。','阳台只有半米宽，留两个位置。'),
+('等一等','为什么每天都像昨天一样？','我想给它做一份生长日记。'),
+('冒芽了','发芽了！','第一片叶子有点像问号。'),
+('做网站','帮我写一段生成日历的代码。','我把第一张发芽照片放到网站上了。'),
+('去量身','番茄长到尺子外面了。','把数据换成一排小图标吧。'),
+('数花朵','为什么花要低着头开？','现在数到第七朵花了。'),
+('看夜空','番茄旁边那一颗，是星星吗？','夜里拍出一张有星星的照片。'),
+('分果子','收了两颗，正好一人一颗。','拿一颗换了邻居的薄荷。'),
+('去收集','能把叶子的轮廓做成书签吗？','我把第三张书签夹进了菜谱。'),
+('画封面','我想把网站印成一本小书。','封面设计就用那张夜景吧。'),
+('留种子','翻到四月那张照片，真小啊。','给明年留了两颗籽。')]
+rows=[]
+def add(m,d,h,minute,text,device='书桌',role='user'):
+    identifier='garden-'+str(len(rows))
+    stamp=datetime(2026,m,d,h,minute)
+    rows.append(dict(id=identifier,role=role,device=device,source='codex',time=stamp.isoformat()+'+08:00',
+                     text=text,conversation='garden-%d'%m))
+    return dict(id=identifier,quote=text)
+months=[]
+for m,(label,a,b) in enumerate(seasons,1):
+    first=add(m,4,8,5,a)
+    add(m,4,8,6,'可以先记下番茄的变化，日历里留一张照片。',role='assistant')
+    second=add(m,4,8,13,b)
+    add(m,4,8,14,'这一天也值得记在日记里。',role='assistant')
+    if m==1:intro=first; again=add(1,4,8,21,'如果明年春天还能种，算它一岁还是两岁？')
+    if m==3:idea=second
+    if m==8:sky=first
+    if m==12:last=second
+    months.append(dict(second if m in (1,8) else first,label=label))
+    add(m,5,18,25,'今天的阳台照片也拍好了。','窗边')
+    if m<=3:
+        for day in range(5,9):
+            add(m,day,21,7,'能活吗？')
+            add(m,day,21,8,'看一看花盆里有没有新叶子。',role='assistant')
+    if m in (4,5,6,8,11):
+        add(m,4,20,30,'再等等？','窗边')
+for i in range(6,24):add(4,i,7+i%3,21,'日记里的第 %d 张照片。'%i)
+for i in [2,7,15,23]:add(8,i,0,33,'这张夜空照片里还有星星。','窗边')
+terms=['日历','叶子','日记','记下','花盆','可以','照片','明年','设计','番茄','书签','变化','星星','网站','为什么','能活吗？','阳台','夜空','先','一天','问号']
+story=dict(name='小满（虚构示例）',title='一颗籽，\n两次春天。',subtitle='从窗台上的小问号，到明年的两颗种子。',main='codex',
+    quotes=dict(intro=intro,again=again,idea=idea,sky=sky,last=last),
+    first_head='故事开头，\n只有一颗籽。',first_tag='虚构对话',first_action='还没发芽，就问到了明年',
+    months_head='一扇窗的四季。',focus=4,months=months,echo='能活吗？',terms=[terms[:16],terms],
+    topics=[dict(name='小小菜园',terms=['番茄','花盆','叶子']),dict(name='把日子留下来',terms=['日历','日记','照片','网站'])],
+    work_head='给番茄，\n写一份日记。',trail=[['04 月','拍下发芽的样子。'],['05 月','把第一张照片放上网站。'],['11 月','想把网站印成一本书。']],
+    night_tag='08.04　·　虚构故事',night_head='夜里，\n窗外多了盏灯。',night_note='十一月，给小书挑封面时，\n你又想起了这张夜景。',
+    badge='阳台守望员',ending='一月的那个问题，有了一份装在纸袋里的答案。',wish='明年，两扇窗台都能有春天。',share='一年里最甜的答案，长在窗台上。',
+    notes=[['虚构示例','这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。']])
+with tempfile.TemporaryDirectory() as tmp:
+    p=Path(tmp)/'garden.jsonl'
+    p.write_text(''.join(json.dumps(x)+'\n' for x in rows),encoding='utf8')
+    summary,records=analyze([p],2026,'Asia/Shanghai','2027-01-01T00:00:00+08:00',terms)
+    book=render(summary,records,story,None)
+    assert '虚构示例' in book
+    dest=root/'docs/demo/index.html'
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(book,encoding='utf8')

@@ -63,7 +63,7 @@
     const idx=Number(picker.value)-1, val=picker.dataset.values.split(',')[idx];
     $('#result').textContent=(idx+1)+' 月　'+Number(val).toLocaleString('en-US')+' 条';
     picker.setAttribute('aria-valuetext',$('#result').textContent);
-    all('.bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
+    all('.numbers .bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
   }; picker.oninput();
   for(const [prefix,item] of [['month','memory'],['side','cloud']]){
     const controls=all('[data-'+prefix+']');
@@ -79,6 +79,102 @@
     $('.reveal').setAttribute('aria-hidden',String(!on));
   };
   $('.reveal').setAttribute('aria-hidden','true');
+
+  // The dial masks activity until the guess. Every tied hour wins.
+  const hour=$('#hour'), counts=hour.dataset.values.split(',').map(Number);
+  const peak=Math.max(...counts), game=$('.game'), guess=$('#guess');
+  function paintHour(print=false){
+    const value=print?counts.indexOf(peak):Number(hour.value);
+    const time=String(value).padStart(2,'0')+':00';
+    const note=print||game.classList.contains('answered')?counts[value].toLocaleString('en-US')+' 条':'我的猜测';
+    $('.dialtime').textContent=time;
+    $('.dialnote').textContent=note;
+    $('#needle').setAttribute('transform','rotate('+15*value+' 150 150)');
+    hour.setAttribute('aria-valuetext',time+'，'+note);
+  }
+  hour.oninput=()=>paintHour();
+  guess.onclick=()=>{
+    const answered=game.classList.toggle('answered');
+    const hit=counts[Number(hour.value)]===peak;
+    $('#verdict').textContent=answered?(hit?'猜中了！':'这次没猜中。'):'';
+    guess.textContent=answered?'再猜一次':'揭晓答案';
+    if(!answered)hour.value='12';
+    paintHour();
+    hour.focus({preventScroll:true});
+  };
+  paintHour(matchMedia('print').matches);
+  addEventListener('beforeprint',()=>paintHour(true));
+  addEventListener('afterprint',()=>paintHour());
+
+  // Shuffle once per reading. Opening the box after the last draw shows a recap.
+  const cards=all('.factlist article'), deck=cards.slice(), blind=$('#blind');
+  const another=$('#another'), draw=$('#draw');
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  function drawCard(){
+    const card=deck.pop();
+    if(card){
+      $('#prize').replaceChildren(card.cloneNode(true));
+      $('#drawCount').textContent=(cards.length-deck.length)+' / '+cards.length;
+    }else{
+      $('#prize').replaceChildren(...cards.map(c=>c.cloneNode(true)));
+      $('#drawCount').textContent='全部回忆';
+    }
+    if(!deck.length){
+      draw.textContent='查看全部回忆';
+      another.textContent='收好回忆';
+    }
+    blind.scrollTop=0;
+  }
+  draw.onclick=()=>{drawCard();openDialog(blind)};
+  another.onclick=()=>{if(deck.length)drawCard();else blind.close()};
+
+  const canvas=$('#shareCanvas'), status=$('#shareStatus'), guide=$('#guide');
+  if(window.WrappedShare && canvas.getContext('2d')){
+    const {year,badge,share}=canvas.dataset;
+    WrappedShare.draw(canvas,{year,badge,share});
+    $('.send').classList.add('drawn');
+    const preview=$('#preview'), png=canvas.toDataURL('image/png');
+    const image=new Image();
+    image.alt=canvas.getAttribute('aria-label');
+    image.src=png;
+    preview.append(image);
+    canvas.setAttribute('role','button');
+    canvas.setAttribute('aria-label','放大预览，'+image.alt);
+    canvas.setAttribute('aria-haspopup','dialog');
+    canvas.tabIndex=0;
+    canvas.onclick=()=>openDialog(preview);
+    canvas.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();canvas.click()}
+    };
+    status.textContent='点图可放大，完整报告请留给自己。';
+    $('#savePNG').onclick=()=>{
+      const a=document.createElement('a');
+      a.download='Share.png';
+      a.href=png;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      status.textContent='若未下载，点开明信片，长按图片保存。';
+    };
+  }
+  $('#copyURL').onclick=async()=>{
+    let copied=false;
+    try{
+      await navigator.clipboard.writeText(guide.href);
+      copied=true;
+    }catch{
+      // Some offline viewers lack the Clipboard API. Keep the plain URL selectable.
+      const selection=getSelection(), range=document.createRange();
+      range.selectNodeContents(guide);
+      selection.removeAllRanges();selection.addRange(range);
+      try{copied=document.execCommand('copy')}catch{}
+      if(copied)selection.removeAllRanges();
+    }
+    status.textContent=copied?'已复制公开链接，发给自己的 AI 即可。':'请长按或选中下方链接复制。';
+  };
   update();
 })();
 if(typeof ResizeObserver!=='undefined' && !matchMedia('print').matches){

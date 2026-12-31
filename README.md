@@ -1,0 +1,110 @@
+<p align="center">
+  <a href="https://rikka314.github.io/ai-wrapped/"><img src="docs/media/cover.png" alt="AI Wrapped 纸飞机特刊 · 这一年，你问了什么？" width="100%"></a>
+</p>
+<p align="center">
+  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 11 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">排版室</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
+</p>
+
+# AI Wrapped　纸飞机特刊
+
+年初随手问过的那个问题，后来有下文了吗？
+
+把一年的对话翻成一本小书。可以从三段摘录开始，也能用 Codex 核对两台电脑的历史，看看哪一个小时最爱提问，哪一句口头禅陪你走得最远。
+
+## 只发一条链接
+
+复制下面这行，发给平常和你聊天的 AI。
+
+```text
+https://rikka314.github.io/ai-wrapped/ai/
+```
+
+如果它只介绍网页，可以加一句「**请按这份指南，用你能看到的我的对话和记忆，给我做一份今年的年报。**」
+
+| 使用场景 | 试试这样做 |
+| --- | --- |
+| ChatGPT、DeepSeek、豆包或其他聊天窗口 | 能读链接就发链接。不能读外链就复制[完整提示词](https://rikka314.github.io/ai-wrapped/prompt.txt)。看不到历史时，挑三段自己愿意提供的聊天。 |
+| AI 只返回文字 | 把回答或末尾的 JSON 粘到[排版室](https://rikka314.github.io/ai-wrapped/studio/)，生成离线网页和分享卡。[试读排版示例](https://rikka314.github.io/ai-wrapped/studio/?demo) |
+| 想把玩法传给朋友 | 发一张[纸飞机邀请卡](https://rikka314.github.io/ai-wrapped/share/)。朋友把图片交给自己的 AI，说「也给我做一份」。 |
+| Codex 本机或多台个人电脑 | 安装下方 Skill，分别核实对话、记忆与授权设备。现有材料先出样本版，官方导出可后补。 |
+
+## 在这本小书里
+
+<p align="center">
+  <a href="https://rikka314.github.io/ai-wrapped/demo/"><img src="docs/media/seed.png" width="32%" alt="从一颗种子的提问开始"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="32%" alt="猜发言最多的小时，抽回忆盲盒"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/card.png" width="32%" alt="寄出一张年度明信片"></a>
+</p>
+
+[《一颗籽，两次春天。》](https://rikka314.github.io/ai-wrapped/demo/) 是一份虚构年报。种番茄的人给果实写了日记，做了网页，最后想把网页印成书。滑动或用方向键翻页，试着点亮夜空。
+
+- **翻到某个月**　从当时说过的一句话，看到一个念头的来处。
+- **你说，AI 回**　切换双方词云。展开话题轨迹，看每一季最常出现的主题。
+- **猜一个小时**　先选你觉得最常发言的时段，揭晓后逐小时查询。
+- **抽一张回忆**　找最长的一来一回、重返旧话题的跨度和双设备活跃日。每轮不会抽到重复卡。
+- **寄给下一位**　独立分享图写上年度称号、短句和公开入口。二维码只含生成指南的网址。
+
+不同 AI 的权限和输出能力各异。聊天版以文字与排版为主，完整统计互动由 Codex 模板实现。[读一读 8 份年度报告带来的灵感](references/inspiration.md)
+
+## Codex
+
+把下面这段发给 Codex 安装。
+
+```text
+请从 https://github.com/rikka314/ai-wrapped 安装仓库根目录的 ai-wrapped Skill 到我的用户技能目录。检查 SKILL.md 以及 scripts、assets、references、agents、docs/share.js 和 docs/prompt.txt 是否齐全，并验证可发现。
+```
+
+安装后，在希望存放私人年报的工作区发出请求。
+
+```text
+用 $ai-wrapped 给我做一份今年的个人年报。
+检查我本机的 Codex、已授权的其他个人电脑、ChatGPT 可见的聊天和独立记忆。
+不用等官方导出，标明来源和缺口。生成离线互动网页、PDF 和独立分享卡。
+```
+
+<details>
+<summary><b>手动安装与本地验证</b></summary>
+
+在 macOS 或 Linux 中，首次安装可使用以下命令。已有同名 Skill 时先核实原目录和本地修改。
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+git clone https://github.com/rikka314/ai-wrapped.git "$HOME/.agents/skills/ai-wrapped"
+cd "$HOME/.agents/skills/ai-wrapped"
+python3 -B -m unittest discover -s tests
+```
+
+常规分析使用 Python 3.10 或更高版本。压缩归档建议 Python 3.14。导出 PDF、PNG 和交互测试使用 Node.js、Playwright 与 Chrome 或 Chromium。Python 仅读取和生成 HTML 时无需浏览器依赖。
+
+</details>
+
+<details>
+<summary><b>开发与维护网站</b></summary>
+
+Pages 从 main 分支的 docs 目录发布，线上无构建步骤。静态网页不需要 API 密钥或后端服务。改动后按需运行以下命令。
+
+```sh
+python3 -B web/site.py
+python3 -B web/demo.py
+python3 -m http.server 8643 --bind 127.0.0.1 --directory docs
+```
+
+另开终端，在可加载 Playwright 和本机 Chrome 的环境里运行。
+
+```sh
+node web/artwork.cjs
+node web/smoke.cjs http://127.0.0.1:8643/
+node scripts/interaction.mjs docs/demo/index.html
+```
+
+分享卡源码位于 web/share.source.js。改动后先在隔离环境安装 Python 的 qrcode 包，运行 `python3 -B web/qr.py`，再重建示例和插图。公开示例只读取 [内置的虚构园艺故事](web/demo.py)，不要替换为私人输入。
+
+</details>
+
+## 哪些资料会被看见
+
+网站公开的是指南、示例和工具。打开网页时浏览器会请求静态资源，排版室在浏览器本地处理正文，不把粘贴内容发送给项目。你另行发给 AI 的材料由所选服务处理。链接或图片无法赋予 AI 账号访问权。
+
+**完整 HTML、PDF 和统计文件请留给自己。** 原文、记忆、导出包和临时证据始终保存在代码仓库之外。想公开分享时，先检查 PNG 中的称号和短句，也可以改用[没有个性化内容的邀请卡](https://rikka314.github.io/ai-wrapped/media/share.png)。
+
+[Skill 说明](SKILL.md)　·　[账号与记忆](references/chatgpt.md)　·　[设备与统计](references/workflow.md)　·　[撰稿与验收](references/story.md)　·　[纯文字指南](docs/prompt.txt)

@@ -266,3 +266,140 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
 }
 @media screen and (max-width:760px){.end .letter p{font-size:1rem}.serial{display:none}}
 @media screen and (max-height:530px) and (orientation:landscape){html[data-cover=true] footer{background:#081d40ed;bottom:0;padding:0 var(--edge);left:0;right:0}}
+
+/* Hourly activity and the deck of memories */
+.game{background:radial-gradient(ellipse at 80% 20%,#285dd0,transparent 65%),#103ba2}
+.playgrid,.sendgrid{grid-template-rows:auto auto;row-gap:22px}
+.question,.sendtitle{align-self:end}
+.quizbody,.sendactions{align-self:start}
+.clock,.postcard{grid-column:2;grid-row:1/3;justify-self:center}
+.clock{width:min(100%,54svh,555px)}
+.clock svg{width:100%;display:block;overflow:visible}
+.clock text{font:600 13px var(--digits);fill:var(--light);letter-spacing:1px}
+.clock .dialtime{font:700 36px var(--digits);letter-spacing:-.02em}
+.clock .dialnote{font:500 12px var(--sans);fill:var(--yellow)}
+.clock .track,.clock .reading{fill:none;stroke:var(--sky);stroke-width:9;stroke-linecap:round}
+.clock .track{opacity:.24}
+.clock .tick{stroke:var(--light);stroke-width:1.4}
+.clock .hot{stroke:var(--yellow)}
+#needle{fill:var(--coral)}
+#hour{display:block;min-height:46px;margin:10px auto 0;width:92%;accent-color:var(--yellow);direction:ltr}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.actions button,#another{padding:.52em 1.3em;border:1px solid;border-radius:32px;font-weight:600;line-height:1.4}
+#guess{background:var(--yellow);color:var(--ink);border-color:transparent}
+.answer{font-size:clamp(1rem,1.4vw,1.4rem);line-height:1.6;margin-bottom:22px}
+#verdict{color:var(--yellow);padding-right:.4em}
+.quizbody .fine{margin-top:20px}
+#blind{background:linear-gradient(165deg,var(--paper) 50%,#ffdbad)}
+#blind .dialoghead{z-index:1}
+#drawCount{font:italic 600 1.2rem Georgia,var(--serif);color:var(--strong)}
+#prize article{display:grid;gap:10px;padding:16px 0 28px;line-height:1.7}
+#prize article+article{border-top:1px dashed}
+#prize article b{font:900 1.7rem var(--serif)}
+#prize strong{color:var(--strong);font:700 4.3rem/1.2 var(--digits)}
+#prize small{font:600 1.1rem var(--sans);margin-left:.3em}
+#another,#savePNG{background:var(--ink);color:var(--light)}
+.factlist article{border-top:1px dashed;padding:12px 0;line-height:1.7}
+.factlist strong{margin-left:12px;color:var(--yellow)}
+.factlist{margin-top:18px}
+.hint,html:not(.js) :is(.actions,#hour),.send:not(.drawn) :is(canvas,#savePNG),.drawn .cardtext{display:none}
+@media screen{
+ .js .game:not(.answered) .hint{display:block}
+ .js .game:not(.answered) :is(.solution,.reading),.js .factlist{display:none}
+}
+.seasons ol{list-style:none;padding:0;margin:14px 0;display:grid;gap:12px}
+.seasons li{display:flex;align-items:baseline;gap:16px}
+.seasons i{font:italic 600 1.4rem Georgia;color:var(--cobalt)}
+.seasons small{display:block;font-variant-numeric:tabular-nums}
+.seasons summary{display:flex;align-items:center;font-weight:600;color:var(--cobalt);text-decoration:underline;text-underline-offset:4px}
+.seasons details p{font-size:.875rem;line-height:1.75}
+#interests .dialoghead{z-index:1}
+.staticTopics{padding:8%}
+.staticTopics .bars{display:none}
+
+/* A separate, deliberately limited public postcard */
+.send{background:linear-gradient(148deg,var(--paper) 58%,#ffdab1)}
+.sendtitle h2{font-size:clamp(2rem,4.45vw,5rem)}
+.postcard{width:min(100%,36svh,424px);background:var(--light);box-shadow:0 16px 42px #4624122b,0 1px 3px #46241226;transform:rotate(2.5deg)}
+#shareCanvas{display:block;width:100%;height:auto}
+#shareCanvas[role=button]{cursor:zoom-in}
+#shareCanvas:focus-visible{outline:3px solid var(--cobalt);outline-offset:5px}
+#preview{padding:0 12px 12px;width:min(94vw,calc((94svh - 92px)*.5625 + 24px));max-height:94svh}
+#preview img{display:block;width:100%}
+.cardtext{padding:1.75em;line-height:1.7}
+.sendactions a{display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;color:var(--ink);overflow-wrap:anywhere;font-size:.92rem;text-underline-offset:4px}
+#repo{text-decoration:none;font-weight:600}
+#shareStatus{margin:14px 0 4px}
+@media(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:531px){
+ .playgrid,.sendgrid{grid-template-rows:auto auto auto;row-gap:16px}
+ .clock,.postcard{grid-column:1;grid-row:2}
+ .clock{width:min(84%,32svh)}
+ .clock input{margin-top:0}
+ .question .kicker,.sendtitle .kicker{margin-bottom:12px}
+ .question h2{font-size:clamp(2rem,9vw,3.2rem)}
+ .answer{margin:0 0 14px}
+ .actions{gap:10px}
+ .actions button{padding-inline:1em}
+ .quizbody .fine{margin-top:12px}
+ .sendtitle .caption{margin-top:.7em}
+ .postcard{width:min(58%,21svh)}
+ .sendactions a{font-size:.83rem}
+ #shareStatus{margin:10px 0 0}
+}
+@media screen and (max-height:730px){
+ .postcard{width:min(100%,30svh)}
+ .playgrid,.sendgrid{row-gap:12px}
+ .actions{gap:8px}
+ .actions button{font-size:.9rem;padding-inline:.95em}
+ .sendtitle .caption{margin-top:.6em}
+ .sendactions a{font-size:.81rem}
+ .answer{margin-bottom:12px}
+ .quizbody .fine,#shareStatus{margin-top:8px}
+}
+@media screen and (max-height:730px) and (orientation:portrait){
+ .game .pagebody,.send .pagebody{padding-top:72px;padding-bottom:66px}
+ .postcard{width:min(50%,16.3svh)}
+ .clock{width:min(80%,29svh)}
+ #hour{margin-top:0}
+ .question h2,.sendtitle h2{font-size:1.75rem}
+ .question .kicker,.sendtitle .kicker{margin-bottom:6px}
+ .sendtitle .caption,.answer{font-size:.92rem}
+ .sendactions a,.quizbody .fine{font-size:.76rem}
+}
+@media screen and (max-height:530px) and (orientation:landscape){
+ .send .pagebody,.game .pagebody{padding-top:23px;padding-bottom:64px}
+ .question h2,.sendtitle h2{font-size:1.85rem}
+ .clock{width:min(100%,59svh)}
+ .quizbody .fine,.sendactions a,#shareStatus{font-size:.8rem}
+ .postcard{width:min(100%,38svh)}
+ .sendtitle .caption{font-size:.95rem}
+ .sendtitle .kicker{display:none}
+}
+@media screen and (max-height:600px) and (orientation:portrait){
+ .game .pagebody,.send .pagebody{padding-top:64px;padding-bottom:60px}
+ .playgrid,.sendgrid{row-gap:7px}
+ .sendtitle .kicker{display:none}
+ .sendtitle .caption{line-height:1.5;margin-top:.5em}
+ .answer{margin-bottom:8px}
+}
+@media screen{
+ .bigText .actions button{border-radius:1.35em}
+ .bigText .sendactions a{display:block;padding:.4em 0}
+ .bigText .playgrid,.bigText .sendgrid{overflow-wrap:anywhere}
+}
+@media print{
+ .actions,#hour,.hint,#verdict,#shareStatus,.staticTopics{display:none!important}
+ .sendgrid,.playgrid{grid-template-columns:100%;grid-template-rows:auto auto auto;row-gap:16px}
+ .game .pagebody,.send .pagebody{padding:32px 36px}
+ .clock,.postcard{grid-column:1;grid-row:2}
+ .postcard{width:245px;transform:none}
+ .sendtitle .caption{font-size:15px;margin-top:8px}
+ .sendtitle h2,.question h2{font-size:31px}
+ .sendtitle .kicker,.question .kicker{margin-bottom:11px}
+ .sendactions a{font-size:13px;min-height:21px}
+ .clock{width:259px}
+ .answer{margin:0;font-size:17px}
+ .quizbody .fine{margin-top:6px;font-size:12px}
+ .factlist article{font-size:14px;padding:9px 0}
+ .factlist article:nth-child(n+3){display:none}
+}

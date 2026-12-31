@@ -19,3 +19,13 @@ node_modules/
 **/selection.json
 **/read-status.json
 **/browser-*.json
+**/play.json
+**/Report.html
+**/Report.pdf
+**/Metrics.json
+**/Poster.png
+**/Share.png
+**/qa.json
+.env*
+*.pem
+!/docs/media/share.png

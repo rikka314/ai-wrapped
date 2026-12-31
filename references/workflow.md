@@ -15,7 +15,19 @@ python3 -B scripts/devices.py --host "$PERSONAL_HOST" --python python --device P
 
 查看返回的数量和日志。远端脚本通过标准输入执行，不安装软件。若远端无 zstd 且日志有 missing，保留第一次结果，用相同主机及起止条件运行第二次，去掉 --missing，改用全新的输出路径和 --recover-from "$PRIVATE/pc.log"。恢复模式会临时取回清单内指定的压缩会话，使用本机解压。两个结果都作为 --input。已挂载电脑可用 --mounted-home "/Volumes/.../.codex" 代替 --host 与 --python。--inventory 只列本机显式 SSH 别名，不能证明连通性。记录成功、离线、未授权、无数据和读取失败。
 
-## 主流程
+## 快速制作
+
+没有全量导出也可以直接开始。先按 [账号采样](chatgpt.md) 读取可核对的聊天和记忆。保留手边实际存在的数据参数。用选定的年份和时区执行一轮。
+
+```sh
+python3 -B scripts/run.py prepare --year "$YEAR" --tz "$TZ_NAME" --private "$PRIVATE/run1" \
+  --local Mac --input "$PRIVATE/pc.jsonl" --browser "$PRIVATE/browser"
+python3 -B scripts/play.py --private "$PRIVATE/run1" --out "$PRIVATE/play.json"
+```
+
+第二条命令可选，用来核对候选卡片。主数据源仅有 ChatGPT 时，在第二条命令末尾加 `--source chatgpt`。没有可靠时刻，或只够做三段小故事时，照 [通用指南](../docs/prompt.txt) 生成 JSON，在 [排版室](https://rikka314.github.io/ai-wrapped/studio/) 本地排版。不要把账号原始档案粘进网页。
+
+## 合并已有导出
 
 ```sh
 python3 -B scripts/run.py prepare --year "$YEAR" --tz "$TZ_NAME" --until "$CUTOFF" \

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="把 AI 给你的年度报告排成一本可离线翻阅的小书。支持 JSON 或普通文字，附独立的分享海报。">
+<title>年报排版室 · AI Wrapped</title>
+<!-- Keep the complete book style inline so downloads work even from file://. -->
+<style id="book-style">
+:root {
+  --paper:#faf4e5; --ink:#0a2244; --red:#eb4323; --strong:#ae321a; --cobalt:#1846ba;
+  --serif:'Songti SC','Source Han Serif SC','STSong','Noto Serif CJK SC',serif;
+  --sans:'Avenir Next','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --edge:clamp(18px,5vw,88px);
+  font-family:var(--sans); color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,figure {margin:0}
+h1,h2 {font:900 1em/1.18 var(--serif); letter-spacing:-.045em; text-wrap:balance}
+a,button,summary {color:inherit; cursor:pointer; font:inherit; touch-action:manipulation}
+a {text-decoration-thickness:1px; text-underline-offset:4px}
+button,.btn {display:inline-flex; justify-content:center; align-items:center; min-height:46px; padding:0 1.25em; border:1px solid; border-radius:40px; background:none; text-decoration:none; font-weight:650; transition:background .16s,color .16s}
+button:enabled:hover,.btn:hover,.primary {background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.primary:enabled:hover {background:var(--cobalt); border-color:var(--cobalt)}
+button:disabled {opacity:.48; cursor:default}
+:focus-visible {outline:3px solid #ee7a12; outline-offset:4px}
+[hidden] {display:none!important}
+::selection {background:#ffdc72; color:var(--ink)}
+.row,.mast,.reader,.bar,.pager {display:flex; align-items:center; gap:10px}
+.row {flex-wrap:wrap}
+.mast {font-size:.96rem; font-weight:800; letter-spacing:.03em; text-decoration:none; white-space:nowrap}
+.mast::before {content:''; width:1.7em; height:1.36em; background:var(--red); clip-path:polygon(100% 0,70% 100%,40% 68%,90% 10%,28% 58%,0% 44%)}
+.reader,.bar {position:fixed; z-index:5; left:0; right:0; justify-content:space-between; background:var(--paper); padding:7px var(--edge); font-size:.89rem}
+.reader {top:0; padding-top:calc(7px + env(safe-area-inset-top)); border-bottom:1px solid #0a224423}
+.reader .mast {min-height:46px}
+.bar {bottom:0; padding-bottom:calc(7px + env(safe-area-inset-bottom)); border-top:1px solid #0a224423}
+.bar button {min-width:46px; padding:0 12px}
+#position {font-variant-numeric:tabular-nums; letter-spacing:.07em; white-space:nowrap}
+#track {height:3px; background:#0a224421; flex:1; margin-right:auto}
+#track i {display:block; width:100%; height:100%; background:var(--red); transform-origin:left; transition:transform .3s}
+#prev,#next {font-size:1.35rem; line-height:1}
+.sheet {
+  position:relative; isolation:isolate; display:grid; align-content:center; width:100%;
+  min-height:100vh; min-height:100svh; padding:calc(106px + env(safe-area-inset-top)) 8% calc(100px + env(safe-area-inset-bottom));
+  overflow-wrap:anywhere; white-space:normal;
+}
+.sheet:focus {outline:none}
+.sheet h1 {font-size:clamp(3.6rem,7.3vw,8.8rem); max-width:10em}
+.sheet h2 {font-size:clamp(2.7rem,5.8vw,6.8rem); max-width:13em}
+.sheet .long {font-size:clamp(2.1rem,4.1vw,5.1rem)}
+.sheet .caption {margin-top:1.2em; max-width:36em; font-size:clamp(1.1rem,1.58vw,1.9rem); line-height:1.74; white-space:pre-wrap}
+.overline {font-size:.85rem; font-weight:700; letter-spacing:.09em; line-height:1.6; margin-bottom:2em}
+.knot {display:inline-block; margin-right:12px; background:var(--red); width:.7em; height:.7em; border-radius:50%}
+.landscape {display:block; width:100%; height:auto; pointer-events:none}
+.cover {background:linear-gradient(170deg,#eef0e1,var(--paper) 48%,#ffdab1); padding-bottom:max(160px,29svh)}
+.cover .overline {font-size:clamp(1rem,1.3vw,1.4rem); margin-bottom:1em}
+.year {color:var(--strong); font:italic bold 1.6em/1 Georgia,serif; letter-spacing:-.03em}
+.lead {width:52%}
+#scope {margin-top:1rem; max-width:38em; font-size:.9rem; line-height:1.65}
+.cover .landscape {position:absolute; z-index:-1; right:0; bottom:0; width:55%; overflow:visible}
+.cover {overflow:clip; padding-bottom:max(160px,16vw,29svh)}
+.intro .horizon {display:none}
+.chapter {display:grid; grid-template-columns:minmax(0,1fr) 26%; align-items:center; gap:6vw; background:var(--ink); color:#fffbee}
+.chapter:nth-child(3n) {background:#ff906c; color:var(--ink)}
+.chapter:nth-child(3n+1) {background:var(--cobalt); color:#fffbee}
+.chapter .overline {border-top:1px solid; padding-top:16px; width:fit-content}
+.stamp {display:grid; place-items:center; position:relative; transform:rotate(9deg); aspect-ratio:1; border:2px solid; border-radius:50%; color:#ffdc72; text-align:center}
+.stamp::before {content:''; position:absolute; inset:5%; border:1px dashed; border-radius:50%}
+.chapter:nth-child(3n) .stamp {color:var(--ink)}
+.stamp b {font:italic 700 11vw/1 Georgia,serif; letter-spacing:-.08em; padding-right:.08em}
+.wish {background:#ffdc72; text-align:center; justify-items:center}
+.wish h2 {font-size:clamp(2rem,4.2vw,5rem); line-height:1.42; max-width:18em; white-space:pre-wrap}
+.wish .mast {margin:0 auto 28px; font-size:2.1rem}
+.share {grid-template-columns:minmax(0,1fr) 37%; align-items:center; gap:6vw}
+.share h2 {font-size:clamp(2.7rem,5vw,5.8rem)}
+.share p {line-height:1.7; margin-top:1em; max-width:34em}
+.share .links {font-size:.89rem; display:flex; flex-wrap:wrap; gap:0 18px; margin-top:1em}
+.links a {min-height:44px; display:inline-flex; align-items:center; max-width:100%}
+#poster {display:block; width:auto; max-width:100%; max-height:calc(100svh - 200px); margin:auto; background:var(--paper); box-shadow:0 8px 34px #0a224430}
+.share label {display:flex; align-items:center; gap:10px; margin:14px 0 10px; line-height:1.5; cursor:pointer; min-height:46px; font-size:.93rem}
+.share input[type=checkbox] {width:21px; height:21px; accent-color:var(--cobalt); flex-shrink:0; margin:0}
+#notice {font-size:.87rem; min-height:1.5em; color:var(--strong)}
+#copytext {display:block; resize:vertical; width:100%; padding:12px; margin-top:14px; font:1rem/1.6 var(--sans)}
+@media(max-width:760px) {
+  .reader,.bar {gap:7px; font-size:.8rem}
+  .reader button {padding:0 .85em}
+  .reader .row {gap:6px}
+  .reader .mast {font-size:.84rem; gap:6px}
+  .sheet {padding-inline:7%}
+  .lead {width:100%}
+  .cover {padding-bottom:clamp(220px,65vw,53svh)}
+  .cover .landscape {width:min(100vw,75svh)}
+  .chapter,.share {grid-template-columns:100%; gap:32px}
+  .stamp {grid-row:1; justify-self:end; width:26vw}
+  .stamp b {font-size:13vw}
+  .share {padding-top:calc(75px + env(safe-area-inset-top)); padding-bottom:calc(72px + env(safe-area-inset-bottom)); gap:20px}
+  .share .overline {margin:0 0 8px; font-size:.74rem}
+  .share h2 {font-size:clamp(1.68rem,7.1vw,2.5rem)}
+  .share h2 br {display:none}
+  .share p {font-size:.93rem; margin:8px 0 0}
+  .share .links {font-size:.78rem; margin:0; gap:0 10px}
+  .share label {margin:0 0 4px; font-size:.85rem}
+  #notice:empty {display:none}
+  .share figure {grid-row:1}
+  #poster {max-height:clamp(270px,45svh,580px)}
+  .share .row button {font-size:.91rem}
+  .pager {gap:6px}
+  .sheet .caption {font-size:1.1rem}
+}
+@media(max-width:375px) {
+  .reader .mast::before {display:none}
+  .reader button {padding:0 .6em}
+  .bar button {padding:0 8px}
+  .share .row button {padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+@media print {
+  @page {margin:0}
+  .reader,.bar,.share .row,.share label,#notice,#copytext {display:none!important}
+  .sheet {page-break-before:always; padding:6%; min-height:98vh; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .cover {page-break-before:auto; padding-bottom:25vh}
+  .share {grid-template-columns:1fr}
+  .share figure {grid-row:1}
+  #poster {height:56vh}
+}
+</style>
+<link rel="stylesheet" href="style.css">
+<script src="../share.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="studio">
+  <header class="top">
+    <a class="mast" href="../">AI Wrapped</a>
+    <nav class="row"><a href="../ai/">给 AI 的提示词</a><a href="https://github.com/rikka314/ai-wrapped" rel="noreferrer">GitHub ↗</a></nav>
+  </header>
+  <main class="desk">
+    <div class="intro">
+      <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; STUDIO</p>
+      <h1>年报排版室</h1>
+      <p>粘贴 AI 写好的年报，带走一本能翻页的小书，<br>还有一张适合分享的海报。</p>
+      <svg class="landscape" viewBox="0 0 640 425" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="397" cy="218" r="153" fill="#eb4323"/>
+        <path d="M244 229h306m-305 9h304m-302 11h299m-296 11h294m-291 12h286m-278 14h271m-265 13h256" stroke="#ffcd8e" stroke-opacity=".66" stroke-width="2"/>
+        <path d="M2 234C109 265 201 229 183 181C160 131 70 194 140 213C201 229 282 152 390 87" stroke="#0a2244" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 10"/>
+        <g stroke="#0a2244" stroke-width="3" stroke-linejoin="round">
+          <path d="M327 54L532 6 402 89Z" fill="#fffbee"/>
+          <path d="M402 89L394 137 532 6Z" fill="#86a6f9"/>
+          <path d="M394 137L417 84 456 109Z" fill="#0a2244"/>
+          <path d="M417 84L532 6 479 146Z" fill="#fffbee"/>
+          <path d="M464 118l13 12 12-43M364 57l39 19" stroke-width="1.2"/>
+        </g>
+        <path d="M0 336l82-67 23 4 42-25 73 43 46-6 58 18 39-26 20-1 39-33 45 20 46-12 88 25 39-16v165H0Z" fill="#96b4fc"/>
+        <path d="M0 374l148-46 44 1 80-61 38-38 31 14 63 54 56 7 46 29 134-61v152H0Z" fill="#1846ba"/>
+        <path d="M188 333l86-65 36-38 31 14-18 1-15 18-5-9-39 39-8-4Z" fill="#fff4cf"/>
+        <path class="horizon" fill="#0a2244" d="M-1350 425V200l620 33 194 24 73 26 16-5 111 49 37-14 84 32 88-21 45 4 84-33 18 35v95Z"/>
+        <path d="M0 295l24-2 59 33 36-3 90 39 29-7 84 34 57-34 31-8 28-24 29 4 57-28 14 2 102-84v208H0Z" fill="#0a2244"/>
+        <path d="M638 242L528 327l-8-2-92 38m208-87-58 42m16-22-21 14m-442 32 46 25 38 6m-161-48 39 18m-39-5 30 14" stroke="#6681c2" stroke-width="2"/>
+        <path d="M168 419c64-17 68-21 123-21s90-6 141-28c-48 33-88 39-120 49" fill="#faf4e5"/>
+      </svg>
+    </div>
+    <form id="composer" autocomplete="off" novalidate>
+      <div class="line">
+        <label for="source">粘贴年报</label>
+        <button type="button" class="text-action" id="demo">试读虚构示例 ↗</button>
+      </div>
+      <textarea id="source" placeholder="粘贴 JSON 或普通文字。&#10;&#10;普通文字用空行分章，每段首行作小标题。" aria-describedby="help error" rows="8" spellcheck="false" autocomplete="off"></textarea>
+      <div class="line details">
+        <p id="help">只在本页排版，不上传或保存粘贴内容。</p>
+        <button type="button" class="text-action" id="reset">清空</button>
+      </div>
+      <div class="line">
+        <label class="year-field" for="year">年份 <input id="year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
+        <button type="submit" class="primary">生成年报 &nbsp; →</button>
+      </div>
+      <p id="error" role="alert"></p>
+      <details>
+        <summary>怎么准备内容？</summary>
+        <p>请先把<a href="../ai/">年报提示词</a>发给你的 AI，再把它生成的 JSON 粘贴过来。整段粘贴时，优先读取最后一个标为 json 的代码块及其中的年份。只需年报正文，别粘贴完整聊天记录。</p>
+        <p>普通文字可用「# 标题」开头。后面用空行隔开各章，第一行写标题，再另起一行写正文。分享图默认使用通用称号和寄语。</p>
+        <p>JSON 中的 badge 和 share 会印在海报上，请先去掉姓名、地点、项目名或原话。完整网页会保留各章正文，适合自己收藏。</p>
+      </details>
+    </form>
+    <noscript>请在浏览器里启用 JavaScript，以便在本地排版和保存文件。</noscript>
+  </main>
+</div>
+<main id="book" hidden>
+  <header class="reader">
+    <a class="mast" href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">AI Wrapped</a>
+    <div class="row" id="editing"><button id="back">修改</button><button id="download" class="primary">下载离线网页</button></div>
+  </header>
+  <div id="sheets">
+    <section class="sheet cover" tabindex="-1">
+      <div class="lead">
+        <p class="overline"><span class="year" id="bookYear"></span> &nbsp; / &nbsp; AI 年报</p>
+        <h1 id="title"></h1><p class="caption" id="badge"></p><p id="scope"></p>
+      </div>
+    </section>
+    <section class="sheet wish" tabindex="-1">
+      <i class="mast" aria-hidden="true"></i><p class="overline">写给明年的我</p><h2 id="wish"></h2>
+    </section>
+    <section class="sheet share" tabindex="-1">
+      <div>
+        <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; 分享页</p>
+        <h2>下一本，<br>轮到你了。</h2>
+        <p>把图发给自己的 AI，说「也给我做一份年报」。如果它读不了图片，就发邀请词。</p>
+        <p class="links"><a id="invite" href="https://rikka314.github.io/ai-wrapped/ai/" target="_blank" rel="noreferrer">https://rikka314.github.io/ai-wrapped/ai/</a><a href="https://github.com/rikka314/ai-wrapped" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a></p>
+        <details id="personalize">
+          <summary>修改海报上的文字</summary>
+          <label>称号<input id="public-badge" type="text" autocomplete="off" placeholder="不超过 14 字" spellcheck="false"></label>
+          <label>短句<input id="public-share" type="text" autocomplete="off" placeholder="不超过 32 字" spellcheck="false"></label>
+          <div class="row"><button id="apply">更新海报</button><button id="anonymize">改用通用文案</button></div>
+          <p id="edit-error" role="alert"></p>
+        </details>
+        <label><input id="consent" type="checkbox" autocomplete="off">我已检查海报，确认称号和短句可以公开。</label>
+        <div class="row"><button id="png" class="primary" disabled>保存分享 PNG</button><button id="copy">复制邀请词</button></div>
+        <textarea hidden id="copytext" aria-label="邀请词" readonly rows="4"></textarea>
+        <p id="notice" role="status"></p>
+      </div>
+      <figure><img id="poster" alt="年度分享海报" hidden></figure>
+    </section>
+  </div>
+  <nav class="bar" aria-label="翻页">
+    <span id="position"></span><span id="track" aria-hidden="true"><i></i></span>
+    <div class="pager"><button id="jump">分享页</button><button id="prev" aria-label="上一页">↑</button><button id="next" aria-label="下一页">↓</button></div>
+  </nav>
+</main>
+</body>
+</html>

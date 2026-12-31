@@ -5,6 +5,7 @@ from pathlib import Path
 from string import Template
 from analyze import put
 import art
+import play
 
 ASSETS=Path(__file__).resolve().parent.parent/'assets'
 def esc(t):
@@ -66,6 +67,84 @@ def cloud(d,role,terms):
     biggest=max([n for _,n in data] or [1])
     return ''.join(f'<span style="--s:{.43+.57*(n/biggest)**.65:.3f}">{esc(t)}<small>{num(n)}</small></span>' for t,n in data)
 
+def seasons(game,label):
+    rows=[]
+    for quarter in game['quarters']:
+        total,leader=quarter['total'],quarter['leader']
+        best=max(quarter['topics'],key=lambda topic:topic['count'])
+        value=f'{best["share"]}% · {num(best["count"])} / {num(total)} 条' if leader else (
+            f'{num(total)} 条均未命中' if total else '没有可统计的发言')
+        rows.append(f'<li><i>Q{quarter["quarter"]}</i><span>{esc(leader or "—")}<small>{value}</small></span></li>')
+    terms=''.join(f'<p><strong>{esc(name)}</strong>　{esc("、".join(group))}</p>'
+                  for name,group in game['method']['topics'].items())
+    return f'''<div class="seasons"><b>季度话题冠军　·　{label}</b>
+    <ol>{"".join(rows)}</ol>
+    <p class="fine">每季用命中某组关键词的消息数，除以该季可归年的个人发言数。多组并列时，各组占比相同。没有命中就留空。</p>
+    <details><summary>查看季度词表</summary>{terms}
+    <p>去掉网址和围栏代码块后匹配。各组可以重叠，占比只反映这批记录里的提及频率。下面的逐月图使用各自标注的词表。</p></details></div>'''
+
+def game_page(game,label):
+    hours=game['clock']['hours']
+    peak=max(hours)
+    if not peak:
+        raise ValueError('Need a verified timestamp for the activity clock')
+    winners=[i for i,n in enumerate(hours) if n==peak]
+    times='、'.join(f'{i:02}' for i in winners)
+    result=f'{times} 时{"并列第一，各" if len(winners)>1 else "最多，"}{num(peak)} 条。'
+    if len(winners)==24: result=f'全天每个小时都是 {num(peak)} 条。'
+    spokes=[]
+    for i,n in enumerate(hours):
+        spokes.append(f'''<g transform="rotate({15*i} 150 150)">
+          <path d="M150 85V41" class="track"/>
+          <path d="M150 85V{85-44*n/peak:.2f}" class="reading {'hot' if n==peak else ''}"/>
+          <path d="M150 29V{17 if i%3==0 else 24}" class="tick"/></g>''')
+    # Reserve the hour chart for the quiz. Very small samples may have no other facts.
+    cards=[card for card in game['boxes'] if card['kind']!='peak']
+    if not cards:
+        cards=[dict(kind='dates',title='留下文字的日子',value=game['totals']['dates'],unit='天',
+                    caption='这些日子里，你至少发来过一条文字消息。')]
+    facts=''.join(f'''<article data-fact="{esc(c["kind"])}"><b>{esc(c["title"])}</b>
+       <strong>{num(c["value"])}<small>{esc(c["unit"])}</small></strong><p>{esc(c["caption"])}</p></article>''' for c in cards)
+    return f'''<div class="split playgrid">
+      <div class="question"><div class="kicker">08　 /　{label} · 24 小时竞猜</div><h2>哪一个小时，<br>你发言最多？</h2></div>
+      <div class="clock">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <circle cx="150" cy="150" r="121" fill="none" stroke="currentColor" opacity=".3"/>
+          {''.join(spokes)}
+          <g text-anchor="middle"><text x="150" y="13">00</text><text x="289" y="155">06</text>
+          <text x="150" y="298">12</text><text x="11" y="155">18</text>
+          <text x="150" y="151" class="dialtime">{winners[0]:02}:00</text>
+          <text x="150" y="176" class="dialnote">{num(peak)} 条</text></g>
+          <path id="needle" transform="rotate({15*winners[0]} 150 150)" d="M143 94L150 83L157 94Z"/></svg>
+        <input id="hour" aria-label="选择小时" type="range" min="0" max="23" value="12" data-values="{','.join(map(str,hours))}">
+      </div>
+      <div class="quizbody">
+        <div role="status" class="answer"><p class="hint">拖动滑块选一个小时，看看你猜对了没。</p>
+        <p class="solution"><b id="verdict"></b>{result}</p></div>
+        <div class="actions"><button id="guess">揭晓答案</button><button id="draw" aria-haspopup="dialog">抽回忆盲盒 ✦</button></div>
+        <p class="fine">{num(sum(hours))} 条有时刻的发言 · {esc(game['method']['timezone'])}</p>
+        <div class="factlist">{facts}</div>
+      </div></div>'''
+
+def share_page(yr,s):
+    badge=esc(vet(s['badge']))
+    share=esc(vet(s['share']))
+    guide='https://rikka314.github.io/ai-wrapped/ai/'
+    repo='https://github.com/rikka314/ai-wrapped'
+    return f'''<div class="split sendgrid">
+      <div class="sendtitle"><div class="kicker">10　 /　分享这一年</div><h2>寄一张明信片。</h2>
+      <p class="caption">把图片或链接发给自己的 AI，<br>说「也给我做一份年度报告」。</p></div>
+      <div class="postcard">
+      <canvas id="shareCanvas" width="1080" height="1920" data-year="{yr}" data-badge="{badge}" data-share="{share}"
+       role="img" aria-label="{yr} 年度明信片，{badge}。{share}"></canvas>
+      <div class="cardtext"><b>{yr}　/　{badge}</b><p>{share}</p></div></div>
+      <div class="sendactions">
+        <div class="actions"><button id="savePNG">保存图片 ↓</button><button id="copyURL">复制链接</button></div>
+        <p class="fine" id="shareStatus" role="status">分享前先看图，完整报告请留给自己。</p>
+        <a id="guide" href="{guide}" target="_blank" rel="noopener noreferrer">{guide}</a>
+        <a id="repo" href="{repo}" target="_blank" rel="noopener noreferrer">GitHub　/　rikka314/ai-wrapped ↗</a>
+      </div></div>'''
+
 def render(stats,records,s,music):
     if '待编辑' in json.dumps(s,ensure_ascii=False): raise ValueError('Review every placeholder before generating')
     q,months=verified(s,records)
@@ -80,7 +159,8 @@ def render(stats,records,s,music):
     people=d['user']; day=d['active_days']
     hours=d['hours']; h=hours.index(max(hours))
     mon=d['months']; m=mon.index(max(mon))+1
-    detail=''
+    game=play.derive(records,stats,main)
+    detail=seasons(game,label)
     for item in s.get('topics',[]):
         terms=[vet(term) for term in item['terms'] if term.strip()]
         if not terms: continue
@@ -164,9 +244,11 @@ def render(stats,records,s,music):
     section('night ink','抬头以后',f'''<div class="split"><div><div class="kicker">07　 /　{esc(s['night_tag'])}</div>
     <h2>{lines(s['night_head'])}</h2><blockquote>{quote('sky')}</blockquote>
     <p class="reveal">{lines(s['night_note'])}</p></div><button class="look" aria-label="点亮星图，揭开下一段故事" aria-pressed="false">{art.stars()}<span>轻点星光</span></button></div>''')
-    section('end paper','写给明年',f'''{scene}<div class="letter"><div class="kicker">08　 /　{stamp('last')}　·　{esc(vet(s['badge']))}</div>
+    section('game blue','时钟竞猜与回忆盲盒',game_page(game,label))
+    section('end paper','写给明年',f'''{scene}<div class="letter"><div class="kicker">09　 /　{stamp('last')}　·　{esc(vet(s['badge']))}</div>
     <h2>{quote('last')}</h2><p>{lines(s['ending'])}</p><p class="signed">{lines(s['wish'])}</p>
-    <div class="endnav"><button data-jump="1">回到封面 ↑</button><button data-note>数据说明 ↗</button></div></div>''')
+    <div class="endnav"><button data-jump="11">分享明信片 ↓</button><button data-note>数据说明 ↗</button></div></div>''')
+    section('send paper','分享明信片',share_page(yr,s))
     notes=[]
     notes.append(('统计截止',stats['until_exclusive'][:16].replace('T',' ')+' 前，'+stats['timezone']+'。按消息时间归年。缺时间的原文只计入阅读样本。'))
     notes.append((label+' · 文本','你写下 '+num(d['characters']['user'])+' 个非空白字符，含粘贴材料。助手 '+num(d['assistant'])+' 段文字，含 '+num(d['characters']['assistant'])+' 个非空白字符。'))
@@ -196,6 +278,7 @@ def render(stats,records,s,music):
     if selected not in months: raise ValueError('Initial month is unavailable')
     return Template((ASSETS/'book.html').read_text(encoding='utf-8')).substitute(
         title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=(ASSETS/'book.css').read_text(encoding='utf-8'),
+        sharejs=(ASSETS.parent/'docs'/'share.js').read_text(encoding='utf-8'),
         js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap),brand=top,
         poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr)
 

@@ -183,9 +183,15 @@ try {
   const png = await poster.screenshot({animations:'disabled', scale:'device'});
   summary.posterPixels = [png.readUInt32BE(16),png.readUInt32BE(20)];
   if (summary.posterPixels.join('x') !== '1080x1920') throw Error('Unexpected PNG dimensions');
+  const share = await card.locator('.send.drawn #shareCanvas').evaluate(canvas =>
+    canvas.toDataURL('image/png').split(',')[1]);
+  const postcard = Buffer.from(share, 'base64');
+  summary.sharePixels = [postcard.readUInt32BE(16),postcard.readUInt32BE(20)];
+  if (summary.sharePixels.join('x') !== '1080x1920') throw Error('Unexpected Share.png dimensions');
   await card.context().close();
   await save(join(out, 'Report.pdf'),pdf);
   await save(join(out, 'Poster.png'),png);
+  await save(join(out, 'Share.png'),postcard);
   if (qaDir) {
     for (const size of views) await audit(...size);
     await save(join(qaDir, 'qa.json'), JSON.stringify(summary,null,2)+'\n');
