@@ -1,78 +1,98 @@
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
-  const sample = {
-    year: 2026, title: '小小的山，慢慢地爬', badge: '周末探路员',
-    scope: '虚构示例 · 仅取三段虚构对话，数字只描述这些片段。',
-    chapters: [
-      {label:'春 · 第一次出发', headline:'从家门口的坡开始', text:'“附近有没有一座走半小时就能登顶的山？”\n三月的第一个周六，你穿着旧帆布鞋，去看山顶那棵开白花的树。'},
-      {label:'夏 · 计划之外', headline:'雨天也有新路线', text:'路线表上写着“沿山脊向北”，你却在凉亭里躲了整场雨。再打开对话，你问的第一件事，变成了怎么分辨雨燕和家燕。'},
-      {label:'秋 · 年度彩蛋', headline:'同一座山，三种走法', text:'第一次只想找到路，第二次记住了鸟的名字。第三次你把路线画在纸上，留给第一次来爬山的朋友。'}
-    ],
-    wish:'明年，带上那张手绘地图，再去看一次白花。',
-    letter:'给周末的探路员：\n\n还记得那次下雨吗？我给你排的路线只写到「沿山脊向北」。后来你在凉亭里，问我怎么分辨雨燕和家燕。那场雨让我们多聊了一会儿鸟。\n\n秋天，你把路画给了第一次上山的朋友。我有点好奇，那张地图上有没有一座小小的凉亭？\n\n等你下次回来讲给我听。\n\n陪你认鸟的 AI',
-    share:'熟悉的路，也能走出新的风景。'
-  };
-  const general = {title:'这一年的对话', badge:'年度探索者', share:'把这一年的对话，折成一架纸飞机。'};
-  function validate(condition, message) {
-    if (!condition) throw new Error(message);
-  }
-  function isObject(value) {
-    return !!value && typeof value === 'object' && !Array.isArray(value);
-  }
-  function field(value, name, limit, fallback = '') {
-    if (value == null || value === '') return fallback;
-    validate(typeof value === 'string' || typeof value === 'number', name + '请使用文字或数字。');
-    const s = String(value).trim();
-    validate(Array.from(s).length <= limit, name + '请控制在 ' + limit + ' 个字以内。');
-    return s || fallback;
-  }
-  function parse(raw, year) {
-    validate(raw.length <= 64000, '年报超过 64,000 个字符，请先精简。');
-    const input = raw.replace(/\r\n?/g, '\n').trim();
-    validate(input, '请先粘贴年报，或试读虚构示例。');
-    // Copying an entire response may include prose before the final JSON block.
-    const jsonBlock = Array.from(input.matchAll(/^```json[ \t]*\n([\s\S]+?)\n```[ \t]*$/gim)).pop();
-    const fence = jsonBlock || input.match(/^```(?:txt|text|markdown)?[ \t]*\n([\s\S]+?)\n```$/i);
-    const s = (fence ? fence[1] : input).trim();
-    let data;
-    if (jsonBlock || /^(?:\{|\[\s*\{)/.test(s) || /^```json/i.test(input)) {
-      try { data = JSON.parse(s); }
-      catch { throw new Error('JSON 格式有误。请复制完整的花括号和内容，检查引号、逗号及换行。'); }
-      validate(isObject(data) && Array.isArray(data.chapters), '请使用包含 chapters 数组的年报 JSON 对象。');
-    } else {
-      const blocks = s.split(/\n[ \t]*\n+/).map(t => t.trim()).filter(Boolean);
-      const title = blocks.length > 1 && /^# +[^\n]+$/.test(blocks[0]) ? blocks.shift().slice(2).trim() : general.title;
-      const chapters = blocks.map((block, i) => {
-        const [first, ...rest] = block.split('\n');
-        const heading = first.replace(/^#{1,6}\s+/, '').trim();
-        const caption = rest.join('\n').trim();
-        const asTitle = heading && Array.from(heading).length <= (caption ? 90 : 26);
-        return {label:'摘录 ' + String(i+1).padStart(2,'0'), headline:asTitle ? heading : '第 ' + (i+1) + ' 段回忆', text:asTitle ? caption : block};
-      });
-      data = {title, chapters, scope:'文字摘录 · 仅按粘贴的材料排版，未核验全年覆盖。'};
+  // Web servers resolve index.html, local previews need the explicit filename.
+  if(location.protocol==='file:'){
+    for(const a of document.querySelectorAll('a[href^="."]')){
+      if(a.pathname.endsWith('/'))a.pathname+='index.html';
     }
-    year = data.year ?? year;
-    validate(['number','string'].includes(typeof year) && /^(19|20|21)\d{2}$/.test(String(year)), '请填写 1900 至 2199 之间的四位年份。');
-    validate(data.chapters.length > 0 && data.chapters.length <= 40, '请准备 1 至 40 个章节，普通文字用空行分章。');
-    validate(data.letter == null || typeof data.letter === 'string', '请把 letter 写成一整段文字，段落之间用 \\n\\n。');
+  }
+  const $ = id => document.getElementById(id);
+  const general = {badge:'年度探索者', share:'把这一年的对话，折成一架纸飞机。'};
+  const source = $('source');
+  const maxSize = 64000;
+  const repairText = [
+    '请修正你上一条回复的年报格式。保留原有事实、私人信内容和分享文案，禁止补造数字、身份和经历。',
+    '只输出一个能被 JSON.parse 直接解析的对象，无注释、解释、Markdown 或 HTML。键名和字符串用英文双引号，引号和换行按 JSON 转义，末项不要逗号。',
+    'year 为四位年份数字，title、scope、badge、wish、letter、share 为非空字符串，分别不超过 30、200、14、100、600、32 字。letter 包含称呼、署名和分段，badge 与 share 只放可公开的文字。',
+    'chapters 是 3–7 项的数组，每项包含非空字符串 label、headline、text，分别不超过 14、26、160 字。可选 quiz 对象包含 question、answer 两个非空字符串，分别不超过 50、100 字。提交前自行验证 JSON 和所有字段。',
+    '若资料不足，返回 {"status":"need_input","message":"请补充能代表这一年的聊天片段。"}'
+  ].join('\n');
+
+  function check(condition, message, repair = true) {
+    if (!condition) throw Object.assign(new Error(message), {repair});
+  }
+  const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  function field(value, name, limit, fallback) {
+    if (fallback && !String(value ?? '').trim()) return fallback;
+    check(typeof value === 'string' && value.trim(), name + ' 缺失或为空，请让 AI 提供完整文字。');
+    check(Array.from(value.trim()).length <= limit, name + ' 请控制在 ' + limit + ' 字以内。');
+    return value.trim();
+  }
+
+  // Ignore Markdown fences and surrounding commentary. Discard trailing commas
+  // only between JSON tokens. Quoted text, including the user's letter, is verbatim.
+  function readObject(raw) {
+    const text = raw.trim().replace(/\r\n?/g, '\n');
+    check(text, '请粘贴 AI 返回的年报 JSON，或选择一个 JSON 文件。', false);
+    check(text.length <= maxSize, '内容过长。请只复制年报 JSON，长度不超过 64,000 个字符。', false);
+    const blocks = Array.from(text.matchAll(/^`{3}(?:json)?[ \t]*\n([\s\S]*?)\n[ \t]*`{3}[ \t]*$/gim));
+    const input = (blocks.length ? blocks[blocks.length-1][1] : text).trim();
+    check(!/^\[\s*(?:\{|\]|$)/.test(input), '这里需要年报 JSON 对象。请先将导出的记录交给 AI 整理。');
+    const start = input.indexOf('{'), end = input.lastIndexOf('}');
+    check(start >= 0, '没有找到年报 JSON。请复制 AI 返回的完整代码。');
+    check(end > start, '这段 JSON 看起来被截断了。请检查末尾的右花括号。');
+    let clean = '', quote = false, escape = false;
+    for (let i = start; i <= end; i++) {
+      const c = input[i];
+      if (!quote && c === ',') {
+        let j = i + 1;
+        while (j <= end && /\s/.test(input[j])) j++;
+        if (input[j] === '}' || input[j] === ']') continue;
+      }
+      if (escape) escape = false;
+      else if (c === '"') quote = !quote;
+      else if (quote && c === '\\') escape = true;
+      // A few chat clients turn an escaped line break back into a literal one.
+      if (quote && c === '\n') clean += '\\n';
+      else if (quote && c === '\t') clean += '\\t';
+      else clean += c;
+    }
+    try { return JSON.parse(clean); }
+    catch { check(false, 'JSON 格式不完整。请检查双引号、逗号与换行，或让 AI 修复后重试。'); }
+  }
+
+  function parse(raw) {
+    const data = readObject(raw);
+    check(object(data), '请复制一个完整的 JSON 对象。');
+    check(data.status !== 'need_input', 'AI 还需要一些资料。请回到原对话补充这一年的聊天片段，再粘贴新回复。', false);
+    check(!('messages' in data || 'mapping' in data || 'conversations' in data),
+      '这是聊天记录。请先让 AI 生成用于排版的年报 JSON。', false);
+    check(!(data.title === '年报标题' && data.badge === '年度称号' && data.share === '可公开的短句'),
+      'AI 原样返回了格式示例。请让它根据实际记录填写各项内容。');
+    check(Array.isArray(data.chapters), '缺少章节数组 chapters。请确认复制的是 AI 返回的年报 JSON。');
+    check(data.chapters.length > 0 && data.chapters.length <= 40, 'chapters 需要包含 1 至 40 个章节。');
+    check(['number','string'].includes(typeof data.year) && /^(19|20|21)\d{2}$/.test(String(data.year)),
+      'year 需要是 1900 至 2199 之间的四位年份。');
+    let quiz;
+    if (data.quiz != null) {
+      check(object(data.quiz), 'quiz 需包含问题 question 与答案 answer。');
+      quiz = {question:field(data.quiz.question,'问题 quiz.question',100),answer:field(data.quiz.answer,'答案 quiz.answer',250)};
+    }
+    field(data.letter, '私人信 letter', maxSize);
     return {
-      year: Number(year),
-      title: field(data.title, '标题', 64, general.title),
-      badge: field(data.badge, '年度称号 badge', 14, general.badge),
-      scope: field(data.scope, '范围说明', 800, '对话样本 · 仅依据导入内容，全年覆盖情况未知。'),
+      year: Number(data.year),
+      title: field(data.title, '标题 title', 64),
+      scope: field(data.scope, '范围说明 scope', 800),
+      badge: field(data.badge, '年度称号 badge', 14),
       chapters: data.chapters.map((item, i) => {
-        const n = '第 ' + (i+1) + ' 章';
-        validate(isObject(item), n + '请提供 label、headline 和 text。');
-        const label = field(item.label, n + '小标题', 70, n);
-        const headline = field(item.headline, n + '标题', 90);
-        const text = field(item.text, n + '正文', 6000);
-        validate(headline || text, n + '缺少标题和正文。');
-        return {label:headline ? label : n, headline:headline || label, text};
+        const n = '第 ' + (i+1) + ' 章的';
+        check(object(item), '请检查第 ' + (i+1) + ' 章，需包含 label、headline 和 text。');
+        return {label:field(item.label,n+'小标题 label',70),headline:field(item.headline,n+'标题 headline',90),text:field(item.text,n+'正文 text',6000)};
       }),
-      wish: field(data.wish, '给明年的话', 800),
-      letter: data.letter?.trim() ? data.letter : '',
-      share: field(data.share, '海报短句 share', 32, general.share)
+      quiz,
+      wish: field(data.wish, '给明年的话 wish', 800),
+      letter: data.letter,
+      share: field(data.share, '海报短句 share', 32)
     };
   }
 
@@ -162,7 +182,7 @@
   cover.append(document.querySelector('.intro .landscape').cloneNode(true));
   function drawPoster(data) {
     const canvas = document.createElement('canvas');
-    validate(window.WrappedShare?.draw, '没有载入海报组件，请确认 share.js 与排版室一起打开后重试。');
+    check(window.WrappedShare?.draw, '未加载海报组件。请保留年报 JSON，刷新页面后重试。', false);
     window.WrappedShare.draw(canvas, {year:data.year, badge:data.badge, share:data.share});
     const png = canvas.toDataURL('image/png');
     $('poster').src = png;
@@ -187,6 +207,10 @@
     wish.hidden = !data.wish;
     $('letter').textContent = data.letter;
     $('letter-page').hidden = !data.letter;
+    $('quiz-page').hidden = !data.quiz;
+    $('question').textContent = data.quiz?.question || '';
+    $('answer').textContent = data.quiz?.answer || '';
+    $('reveal').open = false;
     book.querySelectorAll('.chapter').forEach(node => node.remove());
     data.chapters.forEach((chapter,i) => {
       const page = element('section','sheet chapter');
@@ -199,7 +223,7 @@
       stamp.setAttribute('aria-hidden','true');
       stamp.append(element('b','',String(i+1).padStart(2,'0')));
       page.append(copy,stamp);
-      wish.before(page);
+      $('quiz-page').before(page);
     });
     $('copytext').hidden = true;
     $('studio').hidden = true;
@@ -221,6 +245,7 @@
     // Only show controls after scripts actually start in the destination viewer.
     pages.classList.remove('interactive');
     pages.querySelector('#editing').remove();
+    pages.querySelector('#reveal').open = false;
     pages.querySelector('#personalize').remove();
     pages.querySelector('#copytext').textContent = '';
     pages.querySelector('#copytext').hidden = true;
@@ -237,19 +262,77 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  function render(demo) {
+  function clearError() {
     $('error').textContent = '';
-    try {
-      const source = demo ? JSON.stringify(sample,null,2) : $('source').value;
-      if (demo && !$('source').value.trim()) $('source').value = source;
-      show(parse(source, $('year').value.trim()));
-    } catch (error) {
-      $('error').textContent = error.message;
-      $('source').focus();
-    }
+    $('copy-status').textContent = '';
+    $('problem').hidden = true;
+    source.removeAttribute('aria-invalid');
   }
-  $('year').value = new Date().getFullYear();
-  $('composer').onsubmit = event => { event.preventDefault(); render(false); };
+  function fail(message, repair = false) {
+    $('error').textContent = message;
+    $('repair').hidden = !repair;
+    $('problem').hidden = false;
+    source.setAttribute('aria-invalid','true');
+    $('error').focus();
+  }
+  function render() {
+    clearError();
+    try { show(parse(source.value)); }
+    catch (error) { fail(error.message, error.repair); }
+  }
+
+  let revision = 0, pasting = false;
+  source.addEventListener('input', event => {
+    clearError();
+    revision++;
+    const pasted = pasting || event.inputType === 'insertFromPaste';
+    pasting = false;
+    if (pasted) render();
+  });
+  // Some mobile browsers omit inputType on a paste.
+  source.addEventListener('paste', () => {
+    const before = source.value;
+    pasting = true;
+    setTimeout(() => {
+      if (pasting && before !== source.value && book.hidden) render();
+      pasting = false;
+    }, 0);
+  });
+  $('pick').onclick = () => $('file').click();
+  $('file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    const current = ++revision;
+    clearError();
+    if (!/\.json$/i.test(file.name)) return fail('请选择扩展名为 .json 的年报文件。');
+    if (file.size > maxSize * 4) return fail('文件过大。请只选择 AI 生成的年报 JSON。');
+    try {
+      const text = await file.text();
+      if (current !== revision) return;
+      source.value = text;
+      render();
+    } catch {
+      if (current === revision) fail('无法读取文件，请直接复制 JSON 到输入框。');
+    }
+  };
+  $('repair').onclick = async () => {
+    let copied = false;
+    try { await navigator.clipboard.writeText(repairText); copied = true; }
+    catch {
+      const box = document.createElement('textarea');
+      box.className = 'clipboard';
+      box.readOnly = true;
+      box.value = repairText;
+      document.body.append(box);
+      box.select();
+      try { copied = document.execCommand('copy'); } catch {}
+      box.remove();
+      $('repair').focus();
+    }
+    $('copy-status').textContent = copied ? '已复制。粘贴到刚才的 AI 对话中，再把修好的 JSON 带回来。' : '浏览器不允许复制。可在系统浏览器重试，或直接请 AI 修复上面的错误。';
+  };
+  $('composer').onsubmit = event => { event.preventDefault(); revision++; render(); };
   $('download').onclick = offline;
   $('apply').onclick = () => {
     try {
@@ -264,24 +347,22 @@
   $('back').onclick = () => {
     book.hidden = true;
     $('studio').hidden = false;
-    $('source').focus();
-    if (location.search.includes('demo')) {
-      try { history.replaceState(null, '', location.pathname); } catch { /* file:// */ }
-    }
+    source.focus();
+    source.select();
   };
-  $('demo').onclick = () => render(true);
   $('reset').onclick = () => {
-    $('source').value = '';
-    $('error').textContent = '';
-    $('year').value = new Date().getFullYear();
+    revision++;
+    source.value = '';
+    $('file').value = '';
+    clearError();
     $('poster').removeAttribute('src');
     $('poster').alt = '年度分享海报';
     $('public-badge').value = '';
     $('public-share').value = '';
     book.querySelectorAll('.chapter').forEach(node=>node.remove());
-    for (const id of ['bookYear','title','scope','badge','wish','letter','notice']) $(id).textContent = '';
+    for (const id of ['bookYear','title','scope','badge','question','answer','wish','letter','notice']) $(id).textContent = '';
     $('letter-page').hidden = true;
-    $('source').focus();
+    $('quiz-page').hidden = true;
+    source.focus();
   };
-  if (new URLSearchParams(location.search).has('demo')) render(true);
 })();

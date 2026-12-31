@@ -25,7 +25,7 @@ python3 -B scripts/run.py prepare --year "$YEAR" --tz "$TZ_NAME" --private "$PRI
 python3 -B scripts/play.py --private "$PRIVATE/run1" --out "$PRIVATE/play.json"
 ```
 
-第二条命令可选，用来核对候选卡片。主数据源仅有 ChatGPT 时，在第二条命令末尾加 `--source chatgpt`。没有可靠时刻，或只够做三段小故事时，照 [通用指南](../docs/prompt.txt) 生成 JSON，在 [排版室](https://rikka314.github.io/ai-wrapped/studio/) 本地排版。不要把账号原始档案粘进网页。
+第二条命令可选，用来核对候选卡片。主数据源仅有 ChatGPT 时，在第二条命令末尾加 `--source chatgpt`。没有可靠时刻，或只够做三段小故事时，照 [JSON 生成说明](../web/guide.txt) 生成 JSON，在 [粘贴 JSON 页面](https://rikka314.github.io/ai-wrapped/studio/) 本地排版。不要把账号原始档案粘进网页。
 
 ## 合并已有导出
 

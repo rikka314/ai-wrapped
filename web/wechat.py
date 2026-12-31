@@ -9,7 +9,6 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = 'https://rikka314.github.io/ai-wrapped/'
-GUIDE = 'https://raw.githubusercontent.com/rikka314/ai-wrapped/main/docs/prompt.txt'
 
 
 def address(value):
@@ -29,7 +28,7 @@ def build(home, dest):
     # Use an explicit asset list. Never carry over local keys, reports or verification files.
     files = [
         'SKILL.md', 'README.md', 'agents/openai.yaml', 'docs/.nojekyll',
-        'docs/media/mark.svg', 'docs/site.js', 'docs/style.css',
+        'docs/media/mark.svg', 'docs/style.css',
         'docs/studio/index.html', 'docs/studio/app.js', 'docs/studio/style.css',
         'miniprogram/.gitignore', 'miniprogram/README.md', 'miniprogram/verify.cjs',
         'miniprogram/project.config.json', 'miniprogram/src/app.js', 'miniprogram/src/app.json',
@@ -49,7 +48,7 @@ def build(home, dest):
                 shutil.copyfile(src, target)
             else:
                 text = src.read_text(encoding='utf8')
-                text = text.replace(HOME, home).replace(GUIDE, home + 'prompt.txt')
+                text = text.replace(HOME, home)
                 target.write_text(text, encoding='utf8')
         (out / 'docs/media').mkdir(exist_ok=True)
         for task in ('web/qr.py', 'web/site.py', 'web/demo.py'):

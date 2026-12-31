@@ -19,7 +19,7 @@ const dir=path.resolve(__dirname,'../docs');
       document.querySelector('.dek').textContent='把你和 AI 的对话，折成一份年度回顾。';
       document.querySelector('.horizon span:last-child').textContent='AI WRAPPED　 /　年 度 回 顾';
       document.querySelector('.actions').remove();
-      document.querySelector('.sub').remove();
+
 
     });
     await page.screenshot({path:path.join(dir,'media/cover.png')});

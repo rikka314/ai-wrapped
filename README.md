@@ -2,7 +2,7 @@
   <a href="https://rikka314.github.io/ai-wrapped/"><img src="docs/media/cover.png" alt="AI Wrapped 纸飞机特刊 · 这一年，你问了什么？" width="100%"></a>
 </p>
 <p align="center">
-  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 12 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">排版室</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
+  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 12 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">粘贴 JSON</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
 </p>
 
 # AI Wrapped　纸飞机特刊
@@ -13,14 +13,18 @@
 
 ## 从微信扫一扫开始
 
-用微信扫海报上的二维码，或在聊天里长按识别。打开年报展示页 [https://rikka314.github.io/ai-wrapped/](https://rikka314.github.io/ai-wrapped/)，复制完整指令，粘贴到平常和你聊天的 AI 里。指令已经包含年报的写法和排版要求，AI 无法打开外链时也能用。
+打开 [AI Wrapped](https://rikka314.github.io/ai-wrapped/)，点「生成我的年报」选择平时使用的 AI 和要回顾的年份。按页面说明复制指令，发到对应的聊天窗口。
 
-| 使用场景 | 试试这样做 |
+**已经拿到 AI 回复？** [直接粘贴 JSON 生成年报](https://rikka314.github.io/ai-wrapped/studio/)。也可以选择 AI 生成的 .json 文件。网页会在浏览器里排版，生成问答、私人信和分享卡，支持下载离线版本。
+
+| 平台 | 准备记录 |
 | --- | --- |
-| ChatGPT、DeepSeek、豆包或其他聊天窗口 | 优先使用[完整指令](https://rikka314.github.io/ai-wrapped/prompt.txt)。支持读网页的 AI 也可以用首页的链接口令。看不到历史时，挑三段自己愿意提供的聊天。 |
-| AI 只返回文字 | 把回答或末尾的 JSON 粘到[排版室](https://rikka314.github.io/ai-wrapped/studio/)，生成离线网页和分享卡。[试读排版示例](https://rikka314.github.io/ai-wrapped/studio/?demo) |
-| 想把玩法传给朋友 | 发一张[纸飞机邀请卡](https://rikka314.github.io/ai-wrapped/share/)。朋友用微信扫一扫或长按识别即可打开首页。 |
-| Codex 本机或多台个人电脑 | 安装下方 Skill，分别核实对话、记忆与授权设备。现有材料先出样本版，官方导出可后补。 |
+| ChatGPT | 能引用旧对话时可直接开始。想覆盖更多记录时，从「设置 → 数据控制」[导出个人账号数据](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)。 |
+| Gemini | 账号能参考过往聊天时可直接开始。导出时按 [Google 指南](https://support.google.com/gemini/answer/16920332?hl=zh-Hans) 选择「我的活动记录」里的「Gemini 应用」。 |
+| DeepSeek | 先在「设置 → 数据管理」[导出所有历史对话](https://cdn.deepseek.com/policies/zh-CN/deepseek-privacy-policy.html)。 |
+| 其他 AI | 需要支持导出对话，并能读取你提供的记录。 |
+
+走导出流程时，先解压，挑出目标年份愿意使用的记录，删去敏感信息。把记录和指令一起发到新的 AI 对话中。网站只接收 AI 整理的年报 JSON。若模型提示资料不足，补充材料后再生成。格式有误时可复制修复指令，回原对话请 AI 修正。
 
 ### 可选的微信小程序
 
@@ -44,14 +48,14 @@
 - **[拆开一封信](https://rikka314.github.io/ai-wrapped/demo/#s11)**　把今年的一个小问题寄给明年的自己。旧信可以原文保留。手机静态预览和 PDF 会直接展开信纸。
 - **寄给下一位**　独立分享图写上年度称号、短句和公开入口。图上印有展示页的完整网址，微信扫码可打开同一页。分享图直接嵌入年报，即使预览器关掉了脚本，也能看到完整的明信片。
 
-不同 AI 的权限和输出能力各异。聊天版以文字与排版为主，完整统计互动由 Codex 模板实现。[读一读 8 份年度报告带来的灵感](references/inspiration.md)
+不同 AI 的权限和输出能力各异。聊天版由模型生成 JSON，再由网页排版。更多统计互动可通过本地 Codex 模板制作。[读一读 8 份年度报告带来的灵感](references/inspiration.md)
 
 ## Codex
 
 把下面这段发给 Codex 安装。
 
 ```text
-请从 https://github.com/rikka314/ai-wrapped 安装仓库根目录的 ai-wrapped Skill 到我的用户技能目录。检查 SKILL.md 以及 scripts、assets、references、agents、docs/share.js 和 docs/prompt.txt 是否齐全，并验证可发现。
+请从 https://github.com/rikka314/ai-wrapped 安装仓库根目录的 ai-wrapped Skill 到我的用户技能目录。检查 SKILL.md 以及 scripts、assets、references、agents、docs/share.js 和 web/guide.txt 是否齐全，并验证可发现。
 ```
 
 安装后，在希望存放私人年报的工作区发出请求。
@@ -97,14 +101,14 @@ node web/smoke.cjs http://127.0.0.1:8643/
 node scripts/interaction.mjs docs/demo/index.html
 ```
 
-分享卡源码位于 web/share.source.js。改动后先在隔离环境安装 Python 的 qrcode 包，运行 `python3 -B web/qr.py`，再重建示例和插图。公开示例只读取 [内置的虚构园艺故事](web/demo.py)，不要替换为私人输入。
+修改指令请编辑 web/guide.txt，选择流程逻辑位于 web/site.source.js。运行 web/site.py 生成发布文件。分享卡源码位于 web/share.source.js。改动后先在隔离环境安装 Python 的 qrcode 包，运行 `python3 -B web/qr.py`，再重建示例和插图。公开示例只读取 [内置的虚构园艺故事](web/demo.py)，不要替换为私人输入。
 
 </details>
 
 ## 哪些资料会被看见
 
-网站公开的是指南、示例和工具。打开网页时浏览器会请求静态资源，排版室在浏览器本地处理正文，不把粘贴内容发送给项目。你另行发给 AI 的材料由所选服务处理。复制指令不会授予 AI 账号访问权。
+网站公开的是指南、示例和工具。打开网页时浏览器会请求静态资源，网站在浏览器本地处理年报 JSON，不把粘贴内容发送给项目。你另行发给 AI 的材料由所选服务处理。复制指令不会授予 AI 账号访问权。
 
 **完整 HTML、PDF 和统计文件请留给自己。** 原文、记忆、导出包和临时证据始终保存在代码仓库之外。想公开分享时，先检查 PNG 中的称号和短句，也可以改用[没有个性化内容的邀请卡](https://rikka314.github.io/ai-wrapped/media/share.png)。
 
-[Skill 说明](SKILL.md)　·　[账号与记忆](references/chatgpt.md)　·　[设备与统计](references/workflow.md)　·　[撰稿与验收](references/story.md)　·　[纯文字指南](docs/prompt.txt)
+[Skill 说明](SKILL.md)　·　[账号与记忆](references/chatgpt.md)　·　[设备与统计](references/workflow.md)　·　[撰稿与验收](references/story.md)　·　[粘贴 JSON](https://rikka314.github.io/ai-wrapped/studio/)

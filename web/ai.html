@@ -1,9 +1,38 @@
-<article class="guide wrap">
-<p class="eyebrow"><i></i> AI WRAPPED　 /　生成指南</p>
-<h1>给我的 AI，<br>请回看这一年<span>。</span></h1>
-<p class="dek">把下面的完整指令粘贴到聊天框，AI 就能按「纸飞机」的步骤写年报。用链接口令时，请先确认你的 AI 能打开网页。</p>
-<div class="actions"><button class="btn" data-copy="full">@copy 复制完整年报指令</button><button class="btn clear" data-copy="short">复制链接口令</button><template id="short">@short</template><a href="../prompt.txt">纯文字版</a></div>
-<div id="guide" class="prose">@guide</div>
-<div class="actions"><a href="../studio/" class="btn">把回答排成小书 @arrow</a><a class="btn clear" href="../share/">保存邀请卡 @arrow</a></div>
-<p class="note">已经安装 Codex Skill 时，可直接说「用 $ai-wrapped 做我的年度报告」。<a href="@repo">打开 GitHub 仓库</a></p>
-</article>
+<section class="launch" id="start" aria-labelledby="step-title" tabindex="-1">
+  <div class="wrap workflow">
+    <div class="lead">
+      <p class="eyebrow"><i></i><span id="step">01　 /　选择平台</span></p>
+      <h2 id="step-title">你平时用哪个 AI<span>？</span></h2>
+      <p class="context" id="context" hidden></p>
+    </div>
+    <div class="letter">
+      <div class="stamp" aria-hidden="true">AIR MAIL <span>✦</span></div>
+      <div id="choose" role="group" aria-label="选择常用的 AI">
+        <button type="button" data-agent="chatgpt"><small>01</small> ChatGPT <span aria-hidden="true">→</span></button>
+        <button type="button" data-agent="gemini"><small>02</small> Gemini <span aria-hidden="true">→</span></button>
+        <button type="button" data-agent="deepseek"><small>03</small> DeepSeek <span aria-hidden="true">→</span></button>
+        <button type="button" data-agent="other"><small>04</small> 其他可导出记录的 AI <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="route" hidden>
+        <div class="top-row">
+          <button id="change" type="button">← 重选 AI</button>
+          <label for="year">年份 <select id="year"></select></label>
+        </div>
+        <div id="method" role="group" aria-label="选择记录来源" hidden>
+          <button type="button" data-mode="direct">直接生成</button>
+          <button type="button" data-mode="export">使用导出记录</button>
+        </div>
+        <div id="steps" aria-live="polite"></div>
+        <label id="confirm" hidden><input id="ready" type="checkbox"><span>我已导出记录，并在新对话中放入了要用的内容。</span></label>
+        <button id="copy" type="button" class="btn fill">@copy <span>复制年报指令</span></button>
+        <p id="result" role="status" hidden></p>
+        <button id="save-file" type="button" hidden>下载指令文件 (.txt) ↓</button>
+        <div class="handoff">
+          <p>收到 AI 回复后，复制整段 JSON。</p>
+          <a class="btn fill" href="@baseStudio/">粘贴 JSON，生成年报 @arrow</a>
+        </div>
+      </div>
+      <noscript>请在浏览器中启用 JavaScript 后选择平台，或直接进入<a href="@baseStudio/">粘贴 JSON</a>。</noscript>
+    </div>
+  </div>
+</section>

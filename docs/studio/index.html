@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="把 AI 给你的年度报告排成一本可离线翻阅的小书。支持 JSON 或普通文字，附独立的分享海报。">
-<title>年报排版室 · AI Wrapped</title>
+<meta name="description" content="粘贴 AI 生成的 JSON，自动排成一本可离线翻阅的年报，附私人信和独立分享海报。">
+<title>粘贴 JSON 生成年报 · AI Wrapped</title>
 <!-- Keep the complete book style inline so downloads work even from file://. -->
 <style id="book-style">
 :root {
@@ -70,6 +70,15 @@ button:disabled {opacity:.48; cursor:default}
 .stamp::before {content:''; position:absolute; inset:5%; border:1px dashed; border-radius:50%}
 .chapter:nth-child(3n) .stamp {color:var(--ink)}
 .stamp b {font:italic 700 11vw/1 Georgia,serif; letter-spacing:-.08em; padding-right:.08em}
+.quiz {background:linear-gradient(150deg,#faf4e5 45%,#ffddb5);justify-items:center;text-align:center}
+.quiz > div {min-width:0;width:min(100%,52rem)}
+.quiz h2 {margin:auto;font-size:clamp(2rem,4.9vw,4.5rem);line-height:1.35}
+#reveal {margin-top:clamp(24px,5svh,64px)}
+#reveal summary {display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:48px;border-radius:40px;background:var(--ink);color:var(--paper);padding:12px 24px;list-style:none;font-weight:650}
+#reveal summary::-webkit-details-marker {display:none}
+#reveal summary::after {content:'↓'}
+#reveal[open] summary::after {content:'↑'}
+#answer {margin-inline:auto;max-width:31em}
 .wish {background:#ffdc72; text-align:center; justify-items:center}
 .wish h2 {font-size:clamp(2rem,4.2vw,5rem); line-height:1.42; max-width:18em; white-space:pre-wrap}
 .wish .mast {margin:0 auto 28px; font-size:2.1rem}
@@ -159,21 +168,21 @@ button:disabled {opacity:.48; cursor:default}
   #poster,#book:not(.interactive) #poster {max-width:min(100%,54vh);box-shadow:none}
 }
 </style>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 <script src="../share.js?v=6" defer></script>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </head>
 <body>
 <div id="studio">
   <header class="top">
-    <a class="mast" href="../">AI Wrapped</a>
-    <nav class="row"><a href="../ai/">给 AI 的提示词</a><a href="https://github.com/rikka314/ai-wrapped" rel="noreferrer">GitHub ↗</a></nav>
+    <a class="mast" href="../">AI WRAPPED</a>
+    <nav class="row" aria-label="返回"><a href="../#start">← 重新选择 AI</a></nav>
   </header>
   <main class="desk">
     <div class="intro">
-      <p class="overline"><i class="knot"></i>AI WRAPPED &nbsp; / &nbsp; STUDIO</p>
-      <h1>年报排版室</h1>
-      <p>粘贴 AI 写好的年报，带走一本能翻页的小书，<br>还有一张适合分享的海报。</p>
+      <p class="overline"><i class="knot"></i>03 &nbsp; / &nbsp; 装订成册</p>
+      <h1>粘贴 JSON，<br>生成年报<span>。</span></h1>
+      <p>复制 AI 的回复，粘贴后自动排版。</p>
       <svg class="landscape" viewBox="0 0 640 425" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <circle cx="397" cy="218" r="153" fill="#eb4323"/>
         <path d="M244 229h306m-305 9h304m-302 11h299m-296 11h294m-291 12h286m-278 14h271m-265 13h256" stroke="#ffcd8e" stroke-opacity=".66" stroke-width="2"/>
@@ -196,26 +205,22 @@ button:disabled {opacity:.48; cursor:default}
     </div>
     <form id="composer" autocomplete="off" novalidate>
       <div class="line">
-        <label for="source">粘贴年报</label>
-        <button type="button" class="text-action" id="demo">试读虚构示例 ↗</button>
+        <label for="source">年报 JSON</label>
+        <button type="button" class="text-action" id="pick"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v13h18V7H3m0 0V4h7l2 3m0 4v6m-3-3 3-3 3 3"/></svg>选择文件</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
       </div>
-      <textarea id="source" placeholder="粘贴 JSON 或普通文字。&#10;&#10;普通文字用空行分章，每段首行作小标题。" aria-describedby="help error" rows="8" spellcheck="false" autocomplete="off"></textarea>
+      <textarea id="source" placeholder="在这里粘贴 AI 返回的 JSON&#10;也可以直接粘贴整段回复" aria-describedby="help error" rows="8" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off"></textarea>
       <div class="line details">
-        <p id="help">只在本页排版，不上传或保存粘贴内容。</p>
+        <p id="help">本地排版，请勿导入聊天原文。</p>
         <button type="button" class="text-action" id="reset">清空</button>
       </div>
-      <div class="line">
-        <label class="year-field" for="year">年份 <input id="year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
-        <button type="submit" class="primary">生成年报 &nbsp; →</button>
+      <div id="problem" hidden>
+        <p id="error" role="alert" tabindex="-1"></p>
+        <button type="button" class="text-action" id="repair">复制修复指令</button>
+        <p id="copy-status" role="status"></p>
       </div>
-      <p id="error" role="alert"></p>
-      <details>
-        <summary>怎么准备内容？</summary>
-        <p>请先把<a href="../ai/">完整年报指令</a>发给你的 AI，再把它生成的 JSON 粘贴过来。整段粘贴时，优先读取最后一个标为 json 的代码块及其中的年份。只需年报正文，别粘贴完整聊天记录。</p>
-        <p>普通文字可用「# 标题」开头。后面用空行隔开各章，第一行写标题，再另起一行写正文。分享图默认使用通用称号和寄语。</p>
-        <p>要保留 AI 写给你的信，请将信件全文放在 JSON 的 letter 字段，分段用 <code>\n\n</code>。信会独立排在寄语与分享页之间，只保存在私人年报里。</p>
-        <p>JSON 中的 badge 和 share 会印在海报上，请先去掉姓名、地点、项目名或原话。完整网页会保留各章正文，适合自己收藏。</p>
-      </details>
+      <button type="submit" class="primary">生成年报 &nbsp; →</button>
+      <p class="more">还没有 JSON？<a href="../#start">选择 AI 获取指令</a></p>
     </form>
     <noscript>请在浏览器里启用 JavaScript，以便在本地排版和保存文件。</noscript>
   </main>
@@ -230,6 +235,16 @@ button:disabled {opacity:.48; cursor:default}
       <div class="lead">
         <p class="overline"><span class="year" id="bookYear"></span> &nbsp; / &nbsp; AI 年报</p>
         <h1 id="title"></h1><p class="caption" id="badge"></p><p id="scope"></p>
+      </div>
+    </section>
+    <section class="sheet quiz" id="quiz-page" aria-labelledby="question" tabindex="-1" hidden>
+      <div>
+        <p class="overline"><i class="knot"></i>记忆问答</p>
+        <h2 id="question"></h2>
+        <details id="reveal">
+          <summary>揭晓答案</summary>
+          <p id="answer" class="caption"></p>
+        </details>
       </div>
     </section>
     <section class="sheet wish" tabindex="-1">
