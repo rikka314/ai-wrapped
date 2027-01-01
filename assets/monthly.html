@@ -1,0 +1,16 @@
+<div class="split ledger$current" id="ledger-$source" role="group" aria-label="$label 的文字消息">
+  <div>
+    <div class="kicker">02　 /　$label · 你的文字消息</div>
+    <h2 class="display" data-count="$count" aria-label="$label，$total 条文字消息">$total</h2>
+    <p class="bigline">$caption</p>
+    <div class="pair">$facts</div>
+  </div>
+  <div class="figure">
+    <div class="chartitle"><span>$label　/　每月消息</span><span>单位 · 条</span></div>
+    <div class="bars" role="img" aria-label="$label，$summary">$bars</div>
+    <label class="slider">
+      <output id="${prefix}result" for="${prefix}month">$month 月　$amount 条</output>
+      <input id="${prefix}month" aria-label="查询 $label 各月消息数" type="range" min="1" max="12" value="$month" data-values="$values">
+    </label>
+  </div>
+</div>

@@ -5,6 +5,7 @@ import sys, unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from analyze import analyze
 from build import verified, vet
+from play import derive
 
 def row(i, text='继续', t='2024-01-01T16:03:00Z', device='A', source='codex', role='user', cid='thread', **kw):
     return dict(id=str(i),text=text,time=t,source=source,device=device,role=role,conversation=cid,**kw)
@@ -37,6 +38,43 @@ class AnalysisTest(unittest.TestCase):
             self.assertEqual(s['sources']['chatgpt']['user'],2)
             self.assertEqual(s['sources']['chatgpt/dated']['user'],1)
             self.assertEqual(s['sources']['chatgpt/export']['user'],1)
+    def test_shared_turns_count_once_but_keep_each_thread(self):
+        def message(key,thread,role='user'):
+            return row(key,source='chatgpt',origin='export',cid=thread,role=role)
+        batch=[message(1,'a'),message(1,'b'),message(1,'c'),message(2,'c'),message(3,'b','assistant'),
+               message(3,'c','assistant'),row(4,source='chatgpt',origin='browser',cid='c')]
+        stats,records=self.stats(batch)
+        self.assertEqual((stats,records),self.stats(batch[::-1]))
+        data=stats['sources']['chatgpt/dated']
+        self.assertEqual((data['user'],data['assistant'],data['conversations'],data['max_messages']),(2,1,3,2))
+        self.assertEqual(stats['excluded'],{'overlapping_browser':1,'shared_user':2,'shared_assistant':1})
+        game=derive(records,stats,'chatgpt')
+        self.assertEqual(game['totals']['messages'],2)
+        self.assertEqual(game['dialogue']['max_user_turns'],2)
+        for identifier in ('1','old-browser-id'):
+            item={'id':identifier,'conversation':'b','quote':'继续'}
+            self.assertEqual(verified({'quotes':{'x':item}},records)[0]['x']['quote'],'继续')
+        with self.assertRaises(ValueError):
+            verified({'quotes':{'x':dict(item,conversation='absent')}},records)
+
+    def test_shared_id_without_matching_time_role_or_text_is_insufficient(self):
+        common=dict(source='chatgpt',origin='export')
+        batch=[row(1,cid='a',**common),row(1,cid='b',t='2024-01-01T16:03:01Z',**common),
+               row(1,cid='c',role='assistant',**common),row(1,cid='d',text='下一句',**common),
+               row(1,cid='e',t=None,**common),row(1,cid='f',t=None,**common),
+               row(2,cid='g',**common),row(2,cid='h',t='2024-01-02T00:03:00+08:00',**common)]
+        stats,records=self.stats(batch)
+        self.assertEqual((stats,records),self.stats(batch[::-1]))
+        self.assertEqual(stats['sources']['chatgpt']['user'],6)
+        self.assertEqual(stats['sources']['chatgpt/dated']['user'],4)
+        self.assertEqual(stats['excluded'],{'shared_user':1,'reused_export_ids':1})
+        self.assertEqual(len({r['id'] for r in records}),7)
+        self.assertEqual(len(records),7)
+
+    def test_untrusted_membership_is_not_reused(self):
+        _,records=self.stats([row('a',source='chatgpt',origin='export',also_in=['invented'])])
+        with self.assertRaises(ValueError):
+            verified({'quotes':{'x':{'id':'a','conversation':'invented','quote':'继续'}}},records)
     def test_rebind(self):
         s={'quotes':{'intro':{'id':'browser','conversation':'thread','quote':'继续'}},'months':[]}
         new=row('different',source='chatgpt',origin='export')

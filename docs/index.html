@@ -113,15 +113,16 @@
       <details id="manual">
         <summary>手动安装与模板说明</summary>
         <p>下载并解压，把 <code>ai-wrapped</code> 文件夹放进 Codex 的用户技能目录 <code>~/.agents/skills/</code>。已有同名目录时先备份。其他 Agent 需支持 <code>SKILL.md</code> 和本地脚本。</p>
-        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
+        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、月度图、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
         <a class="textlink" href="https://developers.openai.com/codex/skills/">Codex 安装说明 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
         <a class="textlink" href="https://github.com/rikka314/ai-wrapped/tree/main/assets">查看模板源文件 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <small>纸飞机　 /　98ac5393a1604adc　·　ZIP 101 KB</small>
+        <small>纸飞机　 /　9c1ce642ee018fee　·　ZIP 105 KB</small>
       </details>
       <details>
         <summary>Agent 能读到哪些记录？</summary>
         <p>只处理你授权且实际可读的内容。Agent 会分别核对 Codex、ChatGPT 对话、保存的记忆和已连接的个人设备。看不到的来源会在年报里标明。</p>
-        <p>有三段可核实的原话就能做短篇。有足够的日期和时间记录时，还能玩时钟竞猜、抽回忆盲盒。随时可以追加导出记录，做一个新版本。</p>
+        <p>有三段可核实的原话就能做短篇。记录有日期时，可以在月度图里切换 Codex 和 ChatGPT，看看哪些日子两边都聊过。收到新的导出后，可以再做一版。</p>
+        <a class="textlink" href="./demo/#s3">试试切换月度图 <svg aria-hidden="true" focusable="false" class="arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
       </details>
       <p class="note">本站只提供公开模板与样刊，不接收聊天记录。<br>完整年报和信留给自己，分享前先看明信片。</p>
     </div>
@@ -164,6 +165,23 @@ $sound
 <pre data-file="cover.html">$scene&lt;div class="lead"&gt;&lt;div class="edition"&gt;&lt;span&gt;$name&lt;/span&gt; 的 AI 年度回顾&lt;small&gt;$year　/　$primary&lt;/small&gt;&lt;/div&gt;$heading$subtitle&lt;/div&gt;
     &lt;button type="button" class="start" data-jump="2"&gt;出发 &lt;span aria-hidden="true"&gt;↓&lt;/span&gt;&lt;/button&gt;
     &lt;span class="serial"&gt;VOL. $volume　 /　 $primary&lt;/span&gt;
+</pre>
+<pre data-file="monthly.html">&lt;div class="split ledger$current" id="ledger-$source" role="group" aria-label="$label 的文字消息"&gt;
+  &lt;div&gt;
+    &lt;div class="kicker"&gt;02　 /　$label · 你的文字消息&lt;/div&gt;
+    &lt;h2 class="display" data-count="$count" aria-label="$label，$total 条文字消息"&gt;$total&lt;/h2&gt;
+    &lt;p class="bigline"&gt;$caption&lt;/p&gt;
+    &lt;div class="pair"&gt;$facts&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="figure"&gt;
+    &lt;div class="chartitle"&gt;&lt;span&gt;$label　/　每月消息&lt;/span&gt;&lt;span&gt;单位 · 条&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="bars" role="img" aria-label="$label，$summary"&gt;$bars&lt;/div&gt;
+    &lt;label class="slider"&gt;
+      &lt;output id="${prefix}result" for="${prefix}month"&gt;$month 月　$amount 条&lt;/output&gt;
+      &lt;input id="${prefix}month" aria-label="查询 $label 各月消息数" type="range" min="1" max="12" value="$month" data-values="$values"&gt;
+    &lt;/label&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
 </pre>
 <pre data-file="letter.html">&lt;div class="mailwrap"&gt;
     &lt;div class="mailhead"&gt;&lt;span&gt;$number　 /　AI 写给你的一封信&lt;/span&gt;&lt;span&gt;$year → $next_year&lt;/span&gt;&lt;/div&gt;
@@ -275,6 +293,71 @@ h1{font-size:clamp(4.8rem,min(8.4vw,14.4vh),10.6rem);line-height:1.08;letter-spa
 .bars .peak b{background:var(--yellow)}.bars .peak small{color:var(--yellow)}
 .slider{gap:1.4em;justify-content:space-between;flex-wrap:wrap}.slider output{font-size:1.02rem;min-width:7em}
 .slider input{min-height:46px;flex:1;accent-color:var(--yellow);min-width:90px;margin:0}
+.ledgers{min-width:0;width:100%;max-width:1540px;margin:auto}
+.sourceTabs{display:none}
+.ledger .pair{flex-wrap:wrap;row-gap:10px}
+.ledger .pair div{max-width:100%;overflow-wrap:anywhere}
+.overlap{border-top:1px solid #ffffff66;margin-top:clamp(20px,4vh,56px);padding-top:16px}
+.overlap strong{color:var(--yellow);font-weight:800;white-space:nowrap}
+.overlap span{display:inline-block}
+.bars .zero b{min-height:0}
+html:not(.js) .ledger+.ledger{border-top:1px solid #ffffff66;margin-top:40px;padding-top:40px}
+@media screen{
+ .js .sourceTabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:clamp(22px,4vh,56px)}
+ .sourceTabs .kicker{margin:0 auto 0 0;min-height:0}
+ .sourceTabs button{border:1px solid #ffffffa6;border-radius:99px;font:700 .94rem/1.3 var(--sans);padding:6px 1.25em}
+ .sourceTabs button[aria-pressed=true]{background:var(--light);color:var(--cobalt);border-color:var(--light)}
+ .sourceTabs button:focus-visible{outline-color:var(--yellow)}
+ .js .ledgers .ledger:not(.current),.js .ledgers .ledger .kicker{display:none}
+ .js .ledgers .ledger .chartitle{gap:8px;flex-wrap:wrap}
+}
+@media screen and (max-width:760px) and (orientation:portrait){
+ .ledgers{max-width:520px}
+ .js .sourceTabs{margin-bottom:clamp(12px,2.1vh,24px)}
+ .sourceTabs button{font-size:.875rem;padding-inline:.8em}
+ .js .ledgers .ledger{gap:clamp(16px,3vh,30px)}
+ .js .ledgers .pair{margin-top:2vh;column-gap:20px}
+ .js .ledgers .bars{height:min(20svh,185px);margin-top:12px}
+ .js .overlap{margin-top:1.3vh;padding-top:12px}
+}
+@media screen and (max-width:365px){
+ .sourceTabs .kicker{font-size:.74rem;letter-spacing:0}
+ .sourceTabs button{font-size:.83rem;padding-inline:.65em}
+ .js .ledgers .display{font-size:12svh}
+ .js .ledgers .bigline{margin-top:.36em;font-size:1.18rem}
+ .js .ledgers .pair{column-gap:12px}
+ .js .ledgers .pair strong{font-size:1.35rem}
+ .js .ledgers .bars{height:15svh}
+ .js .ledgers .overlap{padding-top:7px;letter-spacing:0}
+}
+@media screen and (max-height:620px) and (orientation:portrait){
+ .js .numbers .pagebody{padding-top:calc(66px + env(safe-area-inset-top))}
+ .js .ledgers .ledger{gap:10px}
+ .js .ledgers .bars{margin-block:9px 24px;height:14svh}
+ .js .ledgers .pair{margin-top:8px}
+}
+@media screen and (max-height:530px) and (orientation:landscape){
+ .js .numbers .pagebody{padding-top:24px}
+ .js .ledgers .bars{height:20vh;margin-block:10px 26px}
+ .js .ledgers .display{font-size:min(10vw,22svh)}
+ .js .ledgers .bigline,.js .ledgers .pair{margin-top:8px}
+ .js .ledgers .pair{gap:14px}
+ .js .ledgers .pair strong{font-size:1.5rem}
+ .js .sourceTabs{margin-bottom:8px}
+ .js .ledgers .overlap{padding-top:7px;margin-top:4px}
+}
+@media print{
+ .numbers .ledgers .ledger{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ledgers .ledger+.ledger,html:not(.js) .ledgers .ledger+.ledger{border-top:1px solid #ffffff66;margin-top:24px;padding-top:24px}
+ .ledgers .ledger .kicker{margin-bottom:6px}
+ .ledgers .ledger .display{font-size:58px}
+ .ledgers .ledger .bigline{font-size:17px;margin-top:6px}
+ .ledgers .ledger .pair{margin-top:8px;gap:22px}
+ .ledgers .ledger .pair strong{font-size:20px}
+ .ledgers .ledger .bars{height:72px;margin:8px 0 24px}
+ .ledgers .overlap{margin-top:23px;padding-top:12px}
+ .ledgers .overlap span{display:none}
+}
 .rhythm h2 em{font:italic bold 1.65em/.97 Georgia,serif;color:var(--strong);letter-spacing:-.065em}
 .dates{gap:1.5em}.dates i{background:currentColor;flex:1;height:1px}
 .streak{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(5px,.65vw,14px);margin:26px 0}
@@ -443,6 +526,9 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .bigText header{top:0}.bigText footer{bottom:0}
  .bigText .cloud span{white-space:normal;overflow-wrap:anywhere}
  .bigText .bars small{font-size:.82rem!important}
+ .bigText .bars i:nth-child(even) small{visibility:hidden}
+ .bigText .bars i.peak small{visibility:visible}
+ .bigText .bars i:has(+i:nth-child(even).peak) small,.bigText .bars i:nth-child(even).peak+i small{visibility:hidden}
  .bigText .dates{gap:8px;flex-wrap:wrap}
  .bigText .bars{margin-bottom:45px}
  .bigText .cover .sky,.bigText .end .sky{bottom:5%}.bigText .end .letter{margin-bottom:110px}

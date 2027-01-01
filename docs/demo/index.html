@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="generator" content="ai-wrapped">
-<meta name="ai-wrapped-design" content="paper-flight-98ac5393a1604adc">
+<meta name="ai-wrapped-design" content="paper-flight-9c1ce642ee018fee">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -85,6 +85,71 @@ h1{font-size:clamp(4.8rem,min(8.4vw,14.4vh),10.6rem);line-height:1.08;letter-spa
 .bars .peak b{background:var(--yellow)}.bars .peak small{color:var(--yellow)}
 .slider{gap:1.4em;justify-content:space-between;flex-wrap:wrap}.slider output{font-size:1.02rem;min-width:7em}
 .slider input{min-height:46px;flex:1;accent-color:var(--yellow);min-width:90px;margin:0}
+.ledgers{min-width:0;width:100%;max-width:1540px;margin:auto}
+.sourceTabs{display:none}
+.ledger .pair{flex-wrap:wrap;row-gap:10px}
+.ledger .pair div{max-width:100%;overflow-wrap:anywhere}
+.overlap{border-top:1px solid #ffffff66;margin-top:clamp(20px,4vh,56px);padding-top:16px}
+.overlap strong{color:var(--yellow);font-weight:800;white-space:nowrap}
+.overlap span{display:inline-block}
+.bars .zero b{min-height:0}
+html:not(.js) .ledger+.ledger{border-top:1px solid #ffffff66;margin-top:40px;padding-top:40px}
+@media screen{
+ .js .sourceTabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:clamp(22px,4vh,56px)}
+ .sourceTabs .kicker{margin:0 auto 0 0;min-height:0}
+ .sourceTabs button{border:1px solid #ffffffa6;border-radius:99px;font:700 .94rem/1.3 var(--sans);padding:6px 1.25em}
+ .sourceTabs button[aria-pressed=true]{background:var(--light);color:var(--cobalt);border-color:var(--light)}
+ .sourceTabs button:focus-visible{outline-color:var(--yellow)}
+ .js .ledgers .ledger:not(.current),.js .ledgers .ledger .kicker{display:none}
+ .js .ledgers .ledger .chartitle{gap:8px;flex-wrap:wrap}
+}
+@media screen and (max-width:760px) and (orientation:portrait){
+ .ledgers{max-width:520px}
+ .js .sourceTabs{margin-bottom:clamp(12px,2.1vh,24px)}
+ .sourceTabs button{font-size:.875rem;padding-inline:.8em}
+ .js .ledgers .ledger{gap:clamp(16px,3vh,30px)}
+ .js .ledgers .pair{margin-top:2vh;column-gap:20px}
+ .js .ledgers .bars{height:min(20svh,185px);margin-top:12px}
+ .js .overlap{margin-top:1.3vh;padding-top:12px}
+}
+@media screen and (max-width:365px){
+ .sourceTabs .kicker{font-size:.74rem;letter-spacing:0}
+ .sourceTabs button{font-size:.83rem;padding-inline:.65em}
+ .js .ledgers .display{font-size:12svh}
+ .js .ledgers .bigline{margin-top:.36em;font-size:1.18rem}
+ .js .ledgers .pair{column-gap:12px}
+ .js .ledgers .pair strong{font-size:1.35rem}
+ .js .ledgers .bars{height:15svh}
+ .js .ledgers .overlap{padding-top:7px;letter-spacing:0}
+}
+@media screen and (max-height:620px) and (orientation:portrait){
+ .js .numbers .pagebody{padding-top:calc(66px + env(safe-area-inset-top))}
+ .js .ledgers .ledger{gap:10px}
+ .js .ledgers .bars{margin-block:9px 24px;height:14svh}
+ .js .ledgers .pair{margin-top:8px}
+}
+@media screen and (max-height:530px) and (orientation:landscape){
+ .js .numbers .pagebody{padding-top:24px}
+ .js .ledgers .bars{height:20vh;margin-block:10px 26px}
+ .js .ledgers .display{font-size:min(10vw,22svh)}
+ .js .ledgers .bigline,.js .ledgers .pair{margin-top:8px}
+ .js .ledgers .pair{gap:14px}
+ .js .ledgers .pair strong{font-size:1.5rem}
+ .js .sourceTabs{margin-bottom:8px}
+ .js .ledgers .overlap{padding-top:7px;margin-top:4px}
+}
+@media print{
+ .numbers .ledgers .ledger{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ledgers .ledger+.ledger,html:not(.js) .ledgers .ledger+.ledger{border-top:1px solid #ffffff66;margin-top:24px;padding-top:24px}
+ .ledgers .ledger .kicker{margin-bottom:6px}
+ .ledgers .ledger .display{font-size:58px}
+ .ledgers .ledger .bigline{font-size:17px;margin-top:6px}
+ .ledgers .ledger .pair{margin-top:8px;gap:22px}
+ .ledgers .ledger .pair strong{font-size:20px}
+ .ledgers .ledger .bars{height:72px;margin:8px 0 24px}
+ .ledgers .overlap{margin-top:23px;padding-top:12px}
+ .ledgers .overlap span{display:none}
+}
 .rhythm h2 em{font:italic bold 1.65em/.97 Georgia,serif;color:var(--strong);letter-spacing:-.065em}
 .dates{gap:1.5em}.dates i{background:currentColor;flex:1;height:1px}
 .streak{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(5px,.65vw,14px);margin:26px 0}
@@ -253,6 +318,9 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .bigText header{top:0}.bigText footer{bottom:0}
  .bigText .cloud span{white-space:normal;overflow-wrap:anywhere}
  .bigText .bars small{font-size:.82rem!important}
+ .bigText .bars i:nth-child(even) small{visibility:hidden}
+ .bigText .bars i.peak small{visibility:visible}
+ .bigText .bars i:has(+i:nth-child(even).peak) small,.bigText .bars i:nth-child(even).peak+i small{visibility:hidden}
  .bigText .dates{gap:8px;flex-wrap:wrap}
  .bigText .bars{margin-bottom:45px}
  .bigText .cover .sky,.bigText .end .sky{bottom:5%}.bigText .end .letter{margin-bottom:110px}
@@ -545,14 +613,45 @@ html:not(.js) .edition small{display:block}
     <path fill="#f0b373" d="M218 132Q138 203 222 352Q200 263 218 132Z"/>
     <path fill="none" stroke="#202039" stroke-width="6" d="M189 161Q223 187 286 166M181 195Q224 225 297 199M176 232Q223 256 303 233M180 266Q228 296 299 269M191 306Q234 335 291 304M204 335Q245 363 276 333"/>
     <path stroke="#ffdfb0" stroke-width="3" fill="none" d="M192 163Q221 188 255 178M186 200Q211 216 239 213M182 237Q210 254 238 249M185 273Q204 285 231 286"/>
-    <path d="M221 125L203 108 224 114 239 97 249 114 277 107 260 126Z" fill="#14203a"/></g></svg><small>FIG. 01　 /　意象插图</small></div></div></div></section><section class="page numbers blue" id="s3" aria-label="3 · 两端的字句"><div class="pagebody"><div class="split"><div><div class="kicker">02　 /　Codex · 你的文字消息</div>
-        <h2 class="display" data-count="76">76</h2>
-        <p class="bigline">写在 12 个会话里。</p>
-        <div class="pair"><div><strong>55</strong><small>书桌</small></div><div><strong>21</strong><small>窗边</small></div></div></div>
-        <div class="figure"><div class="chartitle"><span>每月消息</span><span>单位 · 条</span></div>
-        <div class="bars" role="img" aria-label="按月统计，8，7，7，22，4，4，3，8，3，3，4，3"><i style="--v:0.36364" class=""><b></b><small>01</small></i><i style="--v:0.31818" class=""><b></b><small>02</small></i><i style="--v:0.31818" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.18182" class=""><b></b><small>05</small></i><i style="--v:0.18182" class=""><b></b><small>06</small></i><i style="--v:0.13636" class=""><b></b><small>07</small></i><i style="--v:0.36364" class=""><b></b><small>08</small></i><i style="--v:0.13636" class=""><b></b><small>09</small></i><i style="--v:0.13636" class=""><b></b><small>10</small></i><i style="--v:0.18182" class=""><b></b><small>11</small></i><i style="--v:0.13636" class=""><b></b><small>12</small></i></div>
-        <label class="slider"><output id="result" for="month">4 月　22 条</output><input id="month" aria-label="查询各月消息数" type="range" min="1" max="12" value="4" data-values="8,7,7,22,4,4,3,8,3,3,4,3"></label>
-        </div></div></div></section><section class="page rhythm paper" id="s4" aria-label="4 · 最长的连续记录"><div class="pagebody"><div class="split"><div><div class="kicker">03　 /　Codex · 活跃日历</div>
+    <path d="M221 125L203 108 224 114 239 97 249 114 277 107 260 126Z" fill="#14203a"/></g></svg><small>FIG. 01　 /　意象插图</small></div></div></div></section><section class="page numbers blue" id="s3" aria-label="3 · 每月的消息"><div class="pagebody"><div class="ledgers">
+      <div class="sourceTabs" role="group" aria-label="切换消息来源">
+        <span class="kicker">02　 /　你的文字消息</span><button type="button" aria-controls="ledger-codex" aria-pressed="true">Codex</button><button type="button" aria-controls="ledger-chatgpt" aria-pressed="false">ChatGPT</button>
+      </div>
+      <div class="split ledger current" id="ledger-codex" role="group" aria-label="Codex 的文字消息">
+  <div>
+    <div class="kicker">02　 /　Codex · 你的文字消息</div>
+    <h2 class="display" data-count="76" aria-label="Codex，76 条文字消息">76</h2>
+    <p class="bigline">写在 12 个会话里。</p>
+    <div class="pair"><div><strong>55</strong><small>书桌</small></div><div><strong>21</strong><small>窗边</small></div></div>
+  </div>
+  <div class="figure">
+    <div class="chartitle"><span>Codex　/　每月消息</span><span>单位 · 条</span></div>
+    <div class="bars" role="img" aria-label="Codex，1 月 8 条，2 月 7 条，3 月 7 条，4 月 22 条，5 月 4 条，6 月 4 条，7 月 3 条，8 月 8 条，9 月 3 条，10 月 3 条，11 月 4 条，12 月 3 条"><i style="--v:0.36364" class=""><b></b><small>01</small></i><i style="--v:0.31818" class=""><b></b><small>02</small></i><i style="--v:0.31818" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.18182" class=""><b></b><small>05</small></i><i style="--v:0.18182" class=""><b></b><small>06</small></i><i style="--v:0.13636" class=""><b></b><small>07</small></i><i style="--v:0.36364" class=""><b></b><small>08</small></i><i style="--v:0.13636" class=""><b></b><small>09</small></i><i style="--v:0.13636" class=""><b></b><small>10</small></i><i style="--v:0.18182" class=""><b></b><small>11</small></i><i style="--v:0.13636" class=""><b></b><small>12</small></i></div>
+    <label class="slider">
+      <output id="result" for="month">4 月　22 条</output>
+      <input id="month" aria-label="查询 Codex 各月消息数" type="range" min="1" max="12" value="4" data-values="8,7,7,22,4,4,3,8,3,3,4,3">
+    </label>
+  </div>
+</div>
+<div class="split ledger" id="ledger-chatgpt" role="group" aria-label="ChatGPT 的文字消息">
+  <div>
+    <div class="kicker">02　 /　ChatGPT · 你的文字消息</div>
+    <h2 class="display" data-count="70" aria-label="ChatGPT，70 条文字消息">70</h2>
+    <p class="bigline">写在 11 个会话里。</p>
+    <div class="pair"><div><strong>70</strong><small>活跃天数</small></div><div><strong>13</strong><small>最长连续天数</small></div></div>
+  </div>
+  <div class="figure">
+    <div class="chartitle"><span>ChatGPT　/　每月消息</span><span>单位 · 条</span></div>
+    <div class="bars" role="img" aria-label="ChatGPT，1 月 3 条，2 月 5 条，3 月 1 条，4 月 13 条，5 月 9 条，6 月 6 条，7 月 4 条，8 月 7 条，9 月 11 条，10 月 3 条，11 月 0 条，12 月 8 条"><i style="--v:0.23077" class=""><b></b><small>01</small></i><i style="--v:0.38462" class=""><b></b><small>02</small></i><i style="--v:0.07692" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.69231" class=""><b></b><small>05</small></i><i style="--v:0.46154" class=""><b></b><small>06</small></i><i style="--v:0.30769" class=""><b></b><small>07</small></i><i style="--v:0.53846" class=""><b></b><small>08</small></i><i style="--v:0.84615" class=""><b></b><small>09</small></i><i style="--v:0.23077" class=""><b></b><small>10</small></i><i style="--v:0.00000" class="zero"><b></b><small>11</small></i><i style="--v:0.61538" class=""><b></b><small>12</small></i></div>
+    <label class="slider">
+      <output id="other-result" for="other-month">4 月　13 条</output>
+      <input id="other-month" aria-label="查询 ChatGPT 各月消息数" type="range" min="1" max="12" value="4" data-values="3,5,1,13,9,6,4,7,11,3,0,8">
+    </label>
+  </div>
+</div>
+
+      <p class="overlap fine">两边都有发言　<strong>37 天</strong><span data-overlap="3,5,1,13,2,2,2,3,2,2,0,2" data-full=""></span></p>
+    </div></div></section><section class="page rhythm paper" id="s4" aria-label="4 · 最长的连续记录"><div class="pagebody"><div class="split"><div><div class="kicker">03　 /　Codex · 活跃日历</div>
         <h2>最长的一次，<br>连续 <em>20</em> 天。</h2>
         <p class="caption">这一年，你有 55 天在这里写下文字。</p></div>
         <div class="gridfigure"><div class="dates"><b>04 / 04</b> <i></i> <b>04 / 23</b></div>
@@ -666,8 +765,8 @@ html:not(.js) .edition small{display:block}
     <ol><li><i>Q1</i><span>视觉与设计<small>4.5% · 1 / 22 条</small></span></li><li><i>Q2</i><span>开发与部署<small>3.3% · 1 / 30 条</small></span></li><li><i>Q3</i><span>—<small>14 条均未命中</small></span></li><li><i>Q4</i><span>视觉与设计 / 生活与消遣<small>10.0% · 1 / 10 条</small></span></li></ol>
     <p class="fine">每季用命中某组关键词的消息数，除以该季可归年的个人发言数。多组并列时，各组占比相同。没有命中就留空。</p>
     <details><summary>查看季度词表</summary><p><strong>课堂与学习</strong>　复习、考试、作业、教材、课程、讲义、笔记、课件、学科、quiz、homework</p><p><strong>研究与实验</strong>　论文、课题、研究、科研、实验、导师、论文集、数据集、评测、research、paper</p><p><strong>开发与部署</strong>　代码、脚本、部署、报错、仓库、调试、接口、推送、github、python、debug</p><p><strong>视觉与设计</strong>　插画、图像、图片、设计、配色、海报、渲染、动画、界面、像素、美术、建模、design</p><p><strong>生活与消遣</strong>　旅行、美食、购物、健身、羽毛球、音乐、电影、游戏、球赛、菜谱、旅游、机票、演唱会、赛车</p><p><strong>求职与升学</strong>　简历、实习、求职、面试、保研、留学、奖学金、博士、硕士、推荐信、internship、resume</p>
-    <p>去掉网址和围栏代码块后匹配。各组可以重叠，占比只反映这批记录里的提及频率。下面的逐月图使用各自标注的词表。</p></details></div><div><b>小小菜园　·　6 条</b><p>高点在 1 月，1 条</p><div class="bars" aria-hidden="true"><i style="--v:1.00000" class="peak"><b></b><small>01</small></i><i style="--v:1.00000" class="peak"><b></b><small>02</small></i><i style="--v:0.00000" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.00000" class=""><b></b><small>05</small></i><i style="--v:1.00000" class="peak"><b></b><small>06</small></i><i style="--v:0.00000" class=""><b></b><small>07</small></i><i style="--v:1.00000" class="peak"><b></b><small>08</small></i><i style="--v:0.00000" class=""><b></b><small>09</small></i><i style="--v:1.00000" class="peak"><b></b><small>10</small></i><i style="--v:0.00000" class=""><b></b><small>11</small></i><i style="--v:0.00000" class=""><b></b><small>12</small></i></div><p class="fine">番茄 / 花盆 / 叶子</p></div><div><b>把日子留下来　·　40 条</b><p>高点在 4 月，19 条</p><div class="bars" aria-hidden="true"><i style="--v:0.05263" class=""><b></b><small>01</small></i><i style="--v:0.05263" class=""><b></b><small>02</small></i><i style="--v:0.10526" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.15789" class=""><b></b><small>05</small></i><i style="--v:0.05263" class=""><b></b><small>06</small></i><i style="--v:0.05263" class=""><b></b><small>07</small></i><i style="--v:0.31579" class=""><b></b><small>08</small></i><i style="--v:0.05263" class=""><b></b><small>09</small></i><i style="--v:0.05263" class=""><b></b><small>10</small></i><i style="--v:0.10526" class=""><b></b><small>11</small></i><i style="--v:0.10526" class=""><b></b><small>12</small></i></div><p class="fine">日历 / 日记 / 照片 / 网站</p></div></div></section></noscript>
-<section id="notes" class="appendix"><h2>2026　数据说明</h2><div class="method"><div><b>统计截止</b><p>2027-01-01 00:00 前，Asia/Shanghai。按消息时间归年。缺时间的原文只计入阅读样本。</p></div><div><b>Codex · 文本</b><p>你写下 755 个非空白字符，含粘贴材料。助手 36 段文字，含 540 个非空白字符。</p></div><div><b>发言节奏</b><p>08 时段最多，31 条。最长会话含 22 条用户消息。23 条含问号，消息数不等于问题数。</p></div><div><b>去重与清理</b><p>按来源和消息标识去重。隔离 0 个批量时间段，共 0 条。剔除工具调用和已识别的自动文本。</p></div><div><b>跨设备</b><p>8 天里，至少两台电脑都有你的 Codex 发言。</p></div><div><b>虚构示例</b><p>这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。</p></div><div><b>未覆盖的来源</b><p>Codex 记忆、ChatGPT 对话、ChatGPT 记忆</p></div></div></section>
+    <p>去掉网址和围栏代码块后匹配。各组可以重叠，占比只反映这批记录里的提及频率。下面的逐月图使用各自标注的词表。</p></details></div><div><b>小小菜园　·　6 条</b><p>高点在 1 月，1 条</p><div class="bars" aria-hidden="true"><i style="--v:1.00000" class="peak"><b></b><small>01</small></i><i style="--v:1.00000" class="peak"><b></b><small>02</small></i><i style="--v:0.00000" class="zero"><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.00000" class="zero"><b></b><small>05</small></i><i style="--v:1.00000" class="peak"><b></b><small>06</small></i><i style="--v:0.00000" class="zero"><b></b><small>07</small></i><i style="--v:1.00000" class="peak"><b></b><small>08</small></i><i style="--v:0.00000" class="zero"><b></b><small>09</small></i><i style="--v:1.00000" class="peak"><b></b><small>10</small></i><i style="--v:0.00000" class="zero"><b></b><small>11</small></i><i style="--v:0.00000" class="zero"><b></b><small>12</small></i></div><p class="fine">番茄 / 花盆 / 叶子</p></div><div><b>把日子留下来　·　40 条</b><p>高点在 4 月，19 条</p><div class="bars" aria-hidden="true"><i style="--v:0.05263" class=""><b></b><small>01</small></i><i style="--v:0.05263" class=""><b></b><small>02</small></i><i style="--v:0.10526" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.15789" class=""><b></b><small>05</small></i><i style="--v:0.05263" class=""><b></b><small>06</small></i><i style="--v:0.05263" class=""><b></b><small>07</small></i><i style="--v:0.31579" class=""><b></b><small>08</small></i><i style="--v:0.05263" class=""><b></b><small>09</small></i><i style="--v:0.05263" class=""><b></b><small>10</small></i><i style="--v:0.10526" class=""><b></b><small>11</small></i><i style="--v:0.10526" class=""><b></b><small>12</small></i></div><p class="fine">日历 / 日记 / 照片 / 网站</p></div></div></section></noscript>
+<section id="notes" class="appendix"><h2>2026　数据说明</h2><div class="method"><div><b>统计截止</b><p>2027-01-01 00:00 前，Asia/Shanghai。按消息时间归年。缺时间的原文只计入阅读样本。</p></div><div><b>Codex · 文本</b><p>你写下 755 个非空白字符，含粘贴材料。助手 36 段文字，含 540 个非空白字符。</p></div><div><b>发言节奏</b><p>08 时段最多，31 条。最长会话含 22 条用户消息。23 条含问号，消息数不等于问题数。</p></div><div><b>ChatGPT · 导出</b><p>11 个含用户文字的会话，70 条用户文字，0 条回复。其中 70 条用户文字有时间。</p></div><div><b>去重与清理</b><p>按来源和消息标识去重。剔除工具调用和已识别的自动文本。</p></div><div><b>跨设备</b><p>8 天里，至少两台电脑都有你的 Codex 发言。</p></div><div><b>虚构示例</b><p>这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。</p></div><div><b>未覆盖的来源</b><p>Codex 记忆、ChatGPT 记忆</p></div></div></section>
 <section class="page end paper" id="s10" aria-label="10 · 写给明年"><div class="pagebody"><div class="sky"><div class="sun" aria-hidden="true"><i></i></div><svg aria-hidden="true" focusable="false" class="flight" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" >
     <g fill="none" stroke="#112d60" stroke-width="1.6" opacity=".76">
     <path class="trace" d="M-71 501C-4 420 96 463 196 356C322 222 139 178 178 287C216 391 456 241 590 102" stroke-dasharray="7 10"/>
@@ -727,17 +826,17 @@ html:not(.js) .edition small{display:block}
 </div></section></main>
 <footer><span id="pos" aria-live="polite"></span><div class="progress"><i></i></div>
 <button data-note>数据说明</button><button id="prev" aria-label="上一页">↑</button><button id="next" aria-label="下一页">↓</button></footer>
-<dialog id="menu"><div class="dialoghead"><b>飞行目录</b><button data-close aria-label="关闭目录">×</button></div><nav><button data-jump="1"><span>01</span> 封面</button><button data-jump="2"><span>02</span> 最初一问</button><button data-jump="3"><span>03</span> 两端的字句</button><button data-jump="4"><span>04</span> 最长的连续记录</button><button data-jump="5"><span>05</span> 逐月翻看</button><button data-jump="6"><span>06</span> 你和 AI 的口头禅</button><button data-jump="7"><span>07</span> 一个想法的去向</button><button data-jump="8"><span>08</span> 抬头以后</button><button data-jump="9"><span>09</span> 时钟竞猜与回忆盲盒</button><button data-jump="10"><span>10</span> 写给明年</button><button data-jump="11"><span>11</span> AI 写给你的一封信</button><button data-jump="12"><span>12</span> 分享明信片</button><button data-note><span>＋</span>数据说明</button></nav></dialog>
+<dialog id="menu"><div class="dialoghead"><b>飞行目录</b><button data-close aria-label="关闭目录">×</button></div><nav><button data-jump="1"><span>01</span> 封面</button><button data-jump="2"><span>02</span> 最初一问</button><button data-jump="3"><span>03</span> 每月的消息</button><button data-jump="4"><span>04</span> 最长的连续记录</button><button data-jump="5"><span>05</span> 逐月翻看</button><button data-jump="6"><span>06</span> 你和 AI 的口头禅</button><button data-jump="7"><span>07</span> 一个想法的去向</button><button data-jump="8"><span>08</span> 抬头以后</button><button data-jump="9"><span>09</span> 时钟竞猜与回忆盲盒</button><button data-jump="10"><span>10</span> 写给明年</button><button data-jump="11"><span>11</span> AI 写给你的一封信</button><button data-jump="12"><span>12</span> 分享明信片</button><button data-note><span>＋</span>数据说明</button></nav></dialog>
 <dialog id="interests"><div class="dialoghead"><b>话题轨迹</b><button data-close aria-label="关闭话题轨迹">×</button></div><p class="fine">按字面匹配你发出的文字，每张图单独缩放。每条消息在同一组内只算一次，不同组间可能重叠。</p><div class="method"><div class="seasons"><b>季度话题冠军　·　Codex</b>
     <ol><li><i>Q1</i><span>视觉与设计<small>4.5% · 1 / 22 条</small></span></li><li><i>Q2</i><span>开发与部署<small>3.3% · 1 / 30 条</small></span></li><li><i>Q3</i><span>—<small>14 条均未命中</small></span></li><li><i>Q4</i><span>视觉与设计 / 生活与消遣<small>10.0% · 1 / 10 条</small></span></li></ol>
     <p class="fine">每季用命中某组关键词的消息数，除以该季可归年的个人发言数。多组并列时，各组占比相同。没有命中就留空。</p>
     <details><summary>查看季度词表</summary><p><strong>课堂与学习</strong>　复习、考试、作业、教材、课程、讲义、笔记、课件、学科、quiz、homework</p><p><strong>研究与实验</strong>　论文、课题、研究、科研、实验、导师、论文集、数据集、评测、research、paper</p><p><strong>开发与部署</strong>　代码、脚本、部署、报错、仓库、调试、接口、推送、github、python、debug</p><p><strong>视觉与设计</strong>　插画、图像、图片、设计、配色、海报、渲染、动画、界面、像素、美术、建模、design</p><p><strong>生活与消遣</strong>　旅行、美食、购物、健身、羽毛球、音乐、电影、游戏、球赛、菜谱、旅游、机票、演唱会、赛车</p><p><strong>求职与升学</strong>　简历、实习、求职、面试、保研、留学、奖学金、博士、硕士、推荐信、internship、resume</p>
-    <p>去掉网址和围栏代码块后匹配。各组可以重叠，占比只反映这批记录里的提及频率。下面的逐月图使用各自标注的词表。</p></details></div><div><b>小小菜园　·　6 条</b><p>高点在 1 月，1 条</p><div class="bars" aria-hidden="true"><i style="--v:1.00000" class="peak"><b></b><small>01</small></i><i style="--v:1.00000" class="peak"><b></b><small>02</small></i><i style="--v:0.00000" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.00000" class=""><b></b><small>05</small></i><i style="--v:1.00000" class="peak"><b></b><small>06</small></i><i style="--v:0.00000" class=""><b></b><small>07</small></i><i style="--v:1.00000" class="peak"><b></b><small>08</small></i><i style="--v:0.00000" class=""><b></b><small>09</small></i><i style="--v:1.00000" class="peak"><b></b><small>10</small></i><i style="--v:0.00000" class=""><b></b><small>11</small></i><i style="--v:0.00000" class=""><b></b><small>12</small></i></div><p class="fine">番茄 / 花盆 / 叶子</p></div><div><b>把日子留下来　·　40 条</b><p>高点在 4 月，19 条</p><div class="bars" aria-hidden="true"><i style="--v:0.05263" class=""><b></b><small>01</small></i><i style="--v:0.05263" class=""><b></b><small>02</small></i><i style="--v:0.10526" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.15789" class=""><b></b><small>05</small></i><i style="--v:0.05263" class=""><b></b><small>06</small></i><i style="--v:0.05263" class=""><b></b><small>07</small></i><i style="--v:0.31579" class=""><b></b><small>08</small></i><i style="--v:0.05263" class=""><b></b><small>09</small></i><i style="--v:0.05263" class=""><b></b><small>10</small></i><i style="--v:0.10526" class=""><b></b><small>11</small></i><i style="--v:0.10526" class=""><b></b><small>12</small></i></div><p class="fine">日历 / 日记 / 照片 / 网站</p></div></div></dialog>
+    <p>去掉网址和围栏代码块后匹配。各组可以重叠，占比只反映这批记录里的提及频率。下面的逐月图使用各自标注的词表。</p></details></div><div><b>小小菜园　·　6 条</b><p>高点在 1 月，1 条</p><div class="bars" aria-hidden="true"><i style="--v:1.00000" class="peak"><b></b><small>01</small></i><i style="--v:1.00000" class="peak"><b></b><small>02</small></i><i style="--v:0.00000" class="zero"><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.00000" class="zero"><b></b><small>05</small></i><i style="--v:1.00000" class="peak"><b></b><small>06</small></i><i style="--v:0.00000" class="zero"><b></b><small>07</small></i><i style="--v:1.00000" class="peak"><b></b><small>08</small></i><i style="--v:0.00000" class="zero"><b></b><small>09</small></i><i style="--v:1.00000" class="peak"><b></b><small>10</small></i><i style="--v:0.00000" class="zero"><b></b><small>11</small></i><i style="--v:0.00000" class="zero"><b></b><small>12</small></i></div><p class="fine">番茄 / 花盆 / 叶子</p></div><div><b>把日子留下来　·　40 条</b><p>高点在 4 月，19 条</p><div class="bars" aria-hidden="true"><i style="--v:0.05263" class=""><b></b><small>01</small></i><i style="--v:0.05263" class=""><b></b><small>02</small></i><i style="--v:0.10526" class=""><b></b><small>03</small></i><i style="--v:1.00000" class="peak"><b></b><small>04</small></i><i style="--v:0.15789" class=""><b></b><small>05</small></i><i style="--v:0.05263" class=""><b></b><small>06</small></i><i style="--v:0.05263" class=""><b></b><small>07</small></i><i style="--v:0.31579" class=""><b></b><small>08</small></i><i style="--v:0.05263" class=""><b></b><small>09</small></i><i style="--v:0.05263" class=""><b></b><small>10</small></i><i style="--v:0.10526" class=""><b></b><small>11</small></i><i style="--v:0.10526" class=""><b></b><small>12</small></i></div><p class="fine">日历 / 日记 / 照片 / 网站</p></div></div></dialog>
 
 <dialog id="blind" aria-labelledby="blindTitle"><div class="dialoghead"><b id="blindTitle">回忆盲盒</b><button data-close aria-label="关闭盲盒">×</button></div>
 <div role="status"><span id="drawCount"></span><div id="prize"></div></div><button id="another">再抽一张 ✦</button></dialog>
 <dialog id="preview" aria-labelledby="previewTitle"><div class="dialoghead"><b id="previewTitle">分享预览</b><button data-close aria-label="关闭预览">×</button></div></dialog>
-<dialog id="info"><div class="dialoghead"><b>数据说明</b><button data-close aria-label="关闭说明">×</button></div><div class="method"><div><b>统计截止</b><p>2027-01-01 00:00 前，Asia/Shanghai。按消息时间归年。缺时间的原文只计入阅读样本。</p></div><div><b>Codex · 文本</b><p>你写下 755 个非空白字符，含粘贴材料。助手 36 段文字，含 540 个非空白字符。</p></div><div><b>发言节奏</b><p>08 时段最多，31 条。最长会话含 22 条用户消息。23 条含问号，消息数不等于问题数。</p></div><div><b>去重与清理</b><p>按来源和消息标识去重。隔离 0 个批量时间段，共 0 条。剔除工具调用和已识别的自动文本。</p></div><div><b>跨设备</b><p>8 天里，至少两台电脑都有你的 Codex 发言。</p></div><div><b>虚构示例</b><p>这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。</p></div><div><b>未覆盖的来源</b><p>Codex 记忆、ChatGPT 对话、ChatGPT 记忆</p></div></div></dialog>
+<dialog id="info"><div class="dialoghead"><b>数据说明</b><button data-close aria-label="关闭说明">×</button></div><div class="method"><div><b>统计截止</b><p>2027-01-01 00:00 前，Asia/Shanghai。按消息时间归年。缺时间的原文只计入阅读样本。</p></div><div><b>Codex · 文本</b><p>你写下 755 个非空白字符，含粘贴材料。助手 36 段文字，含 540 个非空白字符。</p></div><div><b>发言节奏</b><p>08 时段最多，31 条。最长会话含 22 条用户消息。23 条含问号，消息数不等于问题数。</p></div><div><b>ChatGPT · 导出</b><p>11 个含用户文字的会话，70 条用户文字，0 条回复。其中 70 条用户文字有时间。</p></div><div><b>去重与清理</b><p>按来源和消息标识去重。剔除工具调用和已识别的自动文本。</p></div><div><b>跨设备</b><p>8 天里，至少两台电脑都有你的 Codex 发言。</p></div><div><b>虚构示例</b><p>这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。</p></div><div><b>未覆盖的来源</b><p>Codex 记忆、ChatGPT 记忆</p></div></div></dialog>
 
 <aside id="poster" aria-label="分享海报"><div class="sky"><div class="sun" aria-hidden="true"><i></i></div><svg aria-hidden="true" focusable="false" class="flight" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" >
     <g fill="none" stroke="#112d60" stroke-width="1.6" opacity=".76">
@@ -785,12 +884,12 @@ html:not(.js) .edition small{display:block}
     $('#pos').textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
     $('.progress i').style.transform='scaleX('+((index+1)/pages.length)+')';
     $('#prev').disabled=!index;$('#next').disabled=index===pages.length-1;
-    const number=page.querySelector('[data-count]');
+    const number=page.querySelector('.current [data-count]');
     if(number&&!number.dataset.played&&!reduce.matches){
       number.dataset.played='yes';
       const start=performance.now(), end=Number(number.dataset.count);
       function tick(now){
-        const x=Math.min(1,Math.max(0,(now-start)/820));
+        const x=matchMedia('print').matches?1:Math.min(1,Math.max(0,(now-start)/820));
         number.textContent=Math.round(end*(1-Math.pow(1-x,4))).toLocaleString('en-US');
         if(x<1) requestAnimationFrame(tick);
       }
@@ -817,12 +916,42 @@ html:not(.js) .edition small{display:block}
   });
   const picker=$('#month');
   if(picker){
-    picker.oninput=()=>{
-      const idx=Number(picker.value)-1, val=picker.dataset.values.split(',')[idx];
-      $('#result').textContent=(idx+1)+' 月　'+Number(val).toLocaleString('en-US')+' 条';
-      picker.setAttribute('aria-valuetext',$('#result').textContent);
-      all('.numbers .bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
-    }; picker.oninput();
+    const ledgers=all('.ledger'), tabs=all('.sourceTabs button'), overlap=$('[data-overlap]');
+    function monthChanged(value){
+      const idx=Number(value)-1;
+      const shared=overlap?overlap.dataset.overlap.split(',')[idx]:null;
+      if(overlap){
+        const full=overlap.dataset.full.split(',').includes(String(value));
+        overlap.textContent='　/　'+value+' 月'+(full?' '+shared+' 天全勤':'有 '+shared+' 天');
+      }
+      for(const panel of ledgers){
+        const input=panel.querySelector('input'), result=panel.querySelector('output');
+        input.value=value;
+        const n=Number(input.dataset.values.split(',')[idx]);
+        result.textContent=value+' 月　'+n.toLocaleString('en-US')+' 条';
+        input.setAttribute('aria-valuetext',result.textContent+(overlap?'，两边都有发言的日子 '+shared+' 天':''));
+        panel.querySelectorAll('.bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
+      }
+    }
+    ledgers.forEach(panel=>panel.querySelector('input').oninput=e=>monthChanged(e.target.value));
+    monthChanged(picker.value);
+    for(const tab of tabs)tab.onclick=()=>{
+      for(const b of tabs)b.setAttribute('aria-pressed',String(b===tab));
+      for(const p of ledgers)p.classList.toggle('current',p.id===tab.getAttribute('aria-controls'));
+      document.dispatchEvent(new Event('ledgerchange'));
+    };
+    // Printed copies always highlight each series' own highest month(s).
+    function printMonths(){
+      for(const panel of ledgers){
+        const series=panel.querySelector('input').dataset.values.split(',').map(Number);
+        const count=panel.querySelector('[data-count]');
+        count.textContent=Number(count.dataset.count).toLocaleString('en-US');
+        panel.querySelectorAll('.bars i').forEach((item,i)=>item.classList.toggle('peak',series[i]===Math.max(...series)));
+      }
+    }
+    if(matchMedia('print').matches)printMonths();
+    addEventListener('beforeprint',printMonths);
+    addEventListener('afterprint',()=>monthChanged(picker.value));
     for(const [prefix,item] of [['month','memory'],['side','cloud']]){
       const controls=all('[data-'+prefix+']');
       for(const b of controls) b.onclick=()=>{
@@ -991,6 +1120,7 @@ if(typeof ResizeObserver!=='undefined' && !matchMedia('print').matches){
     }
   }
   new ResizeObserver(()=>requestAnimationFrame(fit)).observe(document.querySelector('.lead .caption'));
+  document.addEventListener('ledgerchange',fit);
   addEventListener('resize',fit);fit();
 }
 </script></body></html>

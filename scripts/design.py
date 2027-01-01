@@ -14,7 +14,7 @@ from urllib import request
 
 HOME = 'https://rikka314.github.io/ai-wrapped/'
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-FILES = ('book.html','cover.html','letter.html','postcard.html','book.css')
+FILES = ('book.html','cover.html','monthly.html','letter.html','postcard.html','book.css')
 LIMIT = 768 * 1024
 START = '<template id="ai-wrapped-paper-flight-v1">'
 END = '</template>'

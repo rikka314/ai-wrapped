@@ -73,7 +73,8 @@ def prepare(records, metrics, source):
             seen.add(key)
         rows.append(dict(day=day, time=stamp, role=r['role'], text=text.strip(),
                          utc=stamp.astimezone(timezone.utc) if stamp else None,
-                         thread=r.get('conversation'), device=r.get('device')))
+                         thread=r.get('conversation'), device=r.get('device'),
+                         also_in=r.get('also_in',[]) if source=='chatgpt' and r.get('origin')=='export' else []))
     return rows, dict(skipped)
 
 
@@ -91,10 +92,11 @@ def _conversation(rows, users):
     threads = defaultdict(list)
     dates = defaultdict(list)
     for r in rows:
-        if r['thread']:
-            threads[r['thread']].append(r)
+        for thread in [r['thread'],*r.get('also_in',[])]:
+            if not thread:continue
+            threads[thread].append(r)
             if r['role'] == 'user':
-                dates[r['thread']].append(r['day'])
+                dates[thread].append(r['day'])
     best = 0
     max_gap = timedelta(hours=3)
     for thread in threads.values():

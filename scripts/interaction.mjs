@@ -25,6 +25,35 @@ try{
    await tap('summary');assert(await l('.aside[open]').count());
    await tap('#next');await wait('.numbers.active');
    await l('#month').press('Home');assert.equal(await l('#month').inputValue(),'1');
+   const tabs=l('.sourceTabs button');
+   if(await tabs.count()){
+     assert.equal(await tabs.count(),2);
+     const counts=(await l('[data-overlap]').getAttribute('data-overlap')).split(',').map(Number);
+     assert.equal(counts.length,12);
+     assert.equal(await l('.overlap strong').innerText(),counts.reduce((sum,n)=>sum+n,0)+' 天');
+     await tabs.nth(1).tap();
+     assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'true');
+     assert(await l('#other-month').isVisible() && !await l('#month').isVisible());
+     assert.equal(await l('#other-month').inputValue(),'1');
+     for(const month of [4,11,12]){
+       await l('#other-month').fill(String(month));
+       assert.equal(await l('#month').inputValue(),String(month));
+       const full=(await l('[data-overlap]').getAttribute('data-full')).split(',').includes(String(month));
+       const monthText=full?' '+counts[month-1]+' 天全勤':'有 '+counts[month-1]+' 天';
+       assert.equal(await l('[data-overlap]').innerText(),'　/　'+month+' 月'+monthText);
+       for(const panel of await l('.ledger').all()){
+         const series=(await panel.locator('input').getAttribute('data-values')).split(',').map(Number);
+         assert.equal(series.reduce((sum,n)=>sum+n,0),Number(await panel.locator('.display').getAttribute('data-count')));
+         assert.equal(await panel.locator('output').textContent(),month+' 月　'+series[month-1].toLocaleString('en-US')+' 条');
+         assert.equal(await panel.locator('.peak small').textContent(),String(month).padStart(2,'0'));
+       }
+     }
+     await tabs.first().tap();await wait('#month');
+     assert.equal(await l('#month').inputValue(),'12');
+     assert(!await l('#other-month').isVisible());
+   }else{
+     assert.equal(await l('.ledger').count(),1);
+   }
    await tap('#index');await tap('#menu [data-jump="5"]');await wait('.months.active');
    for(const b of await l('button[data-month]').all()){
       await b.tap();const month=await b.getAttribute('data-month');
@@ -100,6 +129,10 @@ try{
  const fallback=await browser.newPage({javaScriptEnabled:false,offline:true,viewport:{width:375,height:812}});
  await fallback.setContent(source);
  for(const sel of ['#notes','.reveal','#shareImage','#guide',...(brief?[]:['.printmonths','.solution','.factlist','.staticTopics'])]) assert(await fallback.locator(sel).isVisible());
+ for(const panel of await fallback.locator('.ledger').all()){
+   assert(await panel.isVisible() && await panel.locator('.kicker').isVisible());
+   assert(!await panel.locator('input').isVisible());
+ }
  if(hasMail){
    assert(await fallback.locator('#letterText').isVisible());
    assert(!await fallback.locator('#unseal').isVisible());

@@ -47,6 +47,12 @@ for m,(label,a,b) in enumerate(seasons,1):
         add(m,4,20,30,'再等等？','窗边')
 for i in range(6,24):add(4,i,7+i%3,21,'日记里的第 %d 张照片。'%i)
 for i in [2,7,15,23]:add(8,i,0,33,'这张夜空照片里还有星星。','窗边')
+# A second fictional source. Shared days do not imply that the same question was asked twice.
+for month,total in enumerate((3,5,1,13,9,6,4,7,11,3,0,8),1):
+    for day in range(4,4+total):
+        rows.append(dict(id=f'window-{month}-{day}',role='user',device='ChatGPT',source='chatgpt',
+                         origin='export',time=datetime(2026,month,day,17,12).isoformat()+'+08:00',
+                         text='今天有一张新照片，帮我记在窗台日历上。',conversation=f'window-{month}'))
 terms=['日历','叶子','日记','记下','花盆','可以','照片','明年','设计','番茄','书签','变化','星星','网站','为什么','能活吗？','阳台','夜空','先','一天','问号']
 story=dict(name='小满（虚构示例）',title='一颗籽，\n两次春天。',subtitle='从一颗问号，到两颗种子。',main='codex',
     quotes=dict(intro=intro,again=again,idea=idea,sky=sky,last=last),

@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
-import json, os, re, tempfile
+import hashlib, json, os, re, tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -16,6 +16,37 @@ def put(path, value):
         json.dump(value,f,ensure_ascii=False,indent=2,allow_nan=False)
         f.write('\n')
     os.replace(f.name,path)
+
+def merge_shared_turns(rows,stats):
+    """The same visible message may be present in more than one exported chat.
+
+    Merge only a matching ID, author, instant and text. Retain all thread
+    memberships for verifiable references and for within-thread calculations.
+    A reused ID alone is insufficient evidence to drop someone's message.
+    """
+    groups=defaultdict(list)
+    for row in rows:
+        row.pop('also_in',None)
+        if row['source']=='chatgpt' and row.get('origin')=='export' and row.get('id'):
+            groups[row['id']].append(row)
+    removed=set()
+    for mid,group in groups.items():
+        if len(group)<2:continue
+        events={}
+        for r in sorted(group,key=lambda item:str(item.get('conversation') or '')):
+            key=(r['role'],r.get('time'),r['text'],None if r.get('time') else r.get('conversation'))
+            if key in events:
+                events[key].setdefault('also_in',[]).append(r['conversation'])
+                stats['shared_'+r['role']]+=1
+                removed.add(id(r))
+            else:
+                events[key]=r
+        if len(events)>1:
+            stats['reused_export_ids']+=1
+            for key,r in events.items():
+                raw=json.dumps([mid,*key],ensure_ascii=False,separators=(',',':')).encode()
+                r['id']='turn-'+hashlib.sha256(raw).hexdigest()[:32]
+    return [r for r in rows if id(r) not in removed]
 
 def load_rows(paths, year, tz, until):
     data, seen = [],set()
@@ -77,6 +108,7 @@ def load_rows(paths, year, tz, until):
         elif row['source']=='chatgpt' and row.get('origin')=='browser' and row['conversation'] in exports:
             stats['overlapping_browser']+=1
         else: kept.append(row)
+    kept=merge_shared_turns(kept,stats)
     return sorted(kept,key=lambda r:(r.get('time') or r.get('date') or '~', r['id'])),dict(stats),bursts
 
 def words(rows, lexicon):
@@ -108,6 +140,7 @@ def summarize(rows, year, lexicon=None):
     threads=defaultdict(list)
     for r in people:
         if r.get('conversation'): threads[r['conversation']].append(r)
+        for thread in r.get('also_in',[]):threads[thread].append(r)
     spans=[(int((datetime.fromisoformat(c[-1]['time'])-datetime.fromisoformat(c[0]['time'])).total_seconds()),len(c)) for c in threads.values() if len(c)>1 and all(r.get('time') for r in c)]
     month_counts=Counter(int(r['date'][5:7]) for r in dated)
     hour_counts=Counter(int(r['time'][11:13]) for r in timed)

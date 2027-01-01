@@ -28,12 +28,12 @@
     $('#pos').textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
     $('.progress i').style.transform='scaleX('+((index+1)/pages.length)+')';
     $('#prev').disabled=!index;$('#next').disabled=index===pages.length-1;
-    const number=page.querySelector('[data-count]');
+    const number=page.querySelector('.current [data-count]');
     if(number&&!number.dataset.played&&!reduce.matches){
       number.dataset.played='yes';
       const start=performance.now(), end=Number(number.dataset.count);
       function tick(now){
-        const x=Math.min(1,Math.max(0,(now-start)/820));
+        const x=matchMedia('print').matches?1:Math.min(1,Math.max(0,(now-start)/820));
         number.textContent=Math.round(end*(1-Math.pow(1-x,4))).toLocaleString('en-US');
         if(x<1) requestAnimationFrame(tick);
       }
@@ -60,12 +60,42 @@
   });
   const picker=$('#month');
   if(picker){
-    picker.oninput=()=>{
-      const idx=Number(picker.value)-1, val=picker.dataset.values.split(',')[idx];
-      $('#result').textContent=(idx+1)+' 月　'+Number(val).toLocaleString('en-US')+' 条';
-      picker.setAttribute('aria-valuetext',$('#result').textContent);
-      all('.numbers .bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
-    }; picker.oninput();
+    const ledgers=all('.ledger'), tabs=all('.sourceTabs button'), overlap=$('[data-overlap]');
+    function monthChanged(value){
+      const idx=Number(value)-1;
+      const shared=overlap?overlap.dataset.overlap.split(',')[idx]:null;
+      if(overlap){
+        const full=overlap.dataset.full.split(',').includes(String(value));
+        overlap.textContent='　/　'+value+' 月'+(full?' '+shared+' 天全勤':'有 '+shared+' 天');
+      }
+      for(const panel of ledgers){
+        const input=panel.querySelector('input'), result=panel.querySelector('output');
+        input.value=value;
+        const n=Number(input.dataset.values.split(',')[idx]);
+        result.textContent=value+' 月　'+n.toLocaleString('en-US')+' 条';
+        input.setAttribute('aria-valuetext',result.textContent+(overlap?'，两边都有发言的日子 '+shared+' 天':''));
+        panel.querySelectorAll('.bars i').forEach((item,i)=>item.classList.toggle('peak',idx===i));
+      }
+    }
+    ledgers.forEach(panel=>panel.querySelector('input').oninput=e=>monthChanged(e.target.value));
+    monthChanged(picker.value);
+    for(const tab of tabs)tab.onclick=()=>{
+      for(const b of tabs)b.setAttribute('aria-pressed',String(b===tab));
+      for(const p of ledgers)p.classList.toggle('current',p.id===tab.getAttribute('aria-controls'));
+      document.dispatchEvent(new Event('ledgerchange'));
+    };
+    // Printed copies always highlight each series' own highest month(s).
+    function printMonths(){
+      for(const panel of ledgers){
+        const series=panel.querySelector('input').dataset.values.split(',').map(Number);
+        const count=panel.querySelector('[data-count]');
+        count.textContent=Number(count.dataset.count).toLocaleString('en-US');
+        panel.querySelectorAll('.bars i').forEach((item,i)=>item.classList.toggle('peak',series[i]===Math.max(...series)));
+      }
+    }
+    if(matchMedia('print').matches)printMonths();
+    addEventListener('beforeprint',printMonths);
+    addEventListener('afterprint',()=>monthChanged(picker.value));
     for(const [prefix,item] of [['month','memory'],['side','cloud']]){
       const controls=all('[data-'+prefix+']');
       for(const b of controls) b.onclick=()=>{
@@ -234,5 +264,6 @@ if(typeof ResizeObserver!=='undefined' && !matchMedia('print').matches){
     }
   }
   new ResizeObserver(()=>requestAnimationFrame(fit)).observe(document.querySelector('.lead .caption'));
+  document.addEventListener('ledgerchange',fit);
   addEventListener('resize',fit);fit();
 }

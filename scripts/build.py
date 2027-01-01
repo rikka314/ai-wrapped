@@ -1,5 +1,5 @@
 """Generate a self-contained yearbook from selected, checked facts. No raw input in HTML."""
-import base64,html,json,re,sys,subprocess
+import base64,calendar,html,json,re,sys,subprocess
 from datetime import date
 from pathlib import Path
 from string import Template
@@ -28,16 +28,19 @@ def verified(story,records):
         key=r['id']
         lookup[key]=r if key not in lookup else None
     used=set()
+    def in_thread(r,cid):
+        return r.get('conversation')==cid or (r['source']=='chatgpt' and r.get('origin')=='export'
+                                              and cid in r.get('also_in',[]))
     def check(item):
         text=vet(item['quote'])
         r=lookup.get(item['id'])
         if item['id'] in lookup and r is None:
             raise ValueError('Ambiguous evidence identifier. Resolve the collision before publishing.')
-        if r and item.get('conversation') and r.get('conversation')!=item['conversation']:
+        if r and item.get('conversation') and not in_thread(r,item['conversation']):
             raise ValueError('The evidence belongs to another conversation.')
         if r is None and item.get('conversation'):
             relevant=[rec for rec in records if rec['source']=='chatgpt' and rec['role']=='user'
-                      and rec['conversation']==item['conversation'] and text in rec['text']]
+                      and in_thread(rec,item['conversation']) and text in rec['text']]
             if len(relevant)==1: r=relevant[0]
         if r is None: raise ValueError('Source changed. Reselect or rebind the quote from verified records.')
         if not text.strip() or r['role']!='user' or text not in r['text']:
@@ -59,7 +62,61 @@ def verified(story,records):
 
 def bars(values):
     peak=max(values) or 1
-    return ''.join(f'<i style="--v:{v/peak:.5f}" class="{"peak" if v==peak else ""}"><b></b><small>{i+1:02}</small></i>' for i,v in enumerate(values))
+    return ''.join(f'<i style="--v:{v/peak:.5f}" class="{"peak" if v==peak else "" if v else "zero"}"><b></b><small>{i+1:02}</small></i>' for i,v in enumerate(values))
+
+def monthly_page(sources,main,layout):
+    """Display each source's dated user messages and compare only observed calendar days."""
+    names={'codex':'Codex','chatgpt':'ChatGPT'}
+    data={}
+    for key in [main,*[k for k in names if k!=main]]:
+        summary=sources.get(key+'/dated',sources.get(key,{}))
+        if summary.get('dated'):
+            data[key]=summary
+    primary=data[main]['months']
+    shared=set()
+    if len(data)>1:
+        shared=data['codex']['daily'].keys() & data['chatgpt']['daily'].keys()
+    per_month=[sum(int(day[5:7])==m for day in shared) for m in range(1,13)]
+    # Prefer a full shared calendar month, including February in leap years.
+    full=[]
+    if shared:
+        year=int(min(shared)[:4])
+        full=[i for i,n in enumerate(per_month,1) if n==calendar.monthrange(year,i)[1]]
+    highlight=full or list(range(1,13))
+    selected=max(highlight,key=lambda n:(per_month[n-1],primary[n-1]))
+    panels=[]
+    controls=[]
+    for key,d in data.items():
+        label=names[key]
+        active=key==main
+        values=d['months']
+        if sum(values)!=d['dated'] or len(values)!=12:
+            raise ValueError('Monthly counts must match dated user messages')
+        devices=[(v['dated'],name.split('/',1)[1]) for name,v in sources.items()
+                 if key=='codex' and name.startswith('codex/') and name!='codex/dated' and v['dated']]
+        facts=[(d['active_days'],'活跃天数'),(d['streak'],'最长连续天数')]
+        if len(devices)==2 and all(len(device)<=10 for _,device in devices) and sum(v for v,_ in devices)==d['dated']:
+            facts=devices
+        details=''.join(f'<div><strong>{num(value)}</strong><small>{esc(title)}</small></div>' for value,title in facts)
+        caption=(f'写在 {num(d["conversations"])} 个会话里。' if d.get('conversations') else
+                 f'分布在 {num(d["active_days"])} 天里。')
+        if key=='chatgpt' and not sources.get('chatgpt/export',{}).get('dated'):
+            label+=' 选读'
+        panels.append(Template(layout['monthly.html']).substitute(
+            current=' current' if active else '',source=key,label=label,count=d['dated'],total=num(d['dated']),
+            caption=caption,facts=details,summary='，'.join(f'{i} 月 {v} 条' for i,v in enumerate(values,1)),
+            bars=bars(values),prefix='' if active else 'other-',month=selected,amount=num(values[selected-1]),
+            values=','.join(map(str,values))))
+        controls.append(f'<button type="button" aria-controls="ledger-{key}" aria-pressed="{str(active).lower()}">{names[key]}</button>')
+    if len(panels)==1:
+        return panels[0]
+    return f'''<div class="ledgers">
+      <div class="sourceTabs" role="group" aria-label="切换消息来源">
+        <span class="kicker">02　 /　你的文字消息</span>{"".join(controls)}
+      </div>
+      {"".join(panels)}
+      <p class="overlap fine">两边都有发言　<strong>{len(shared)} 天</strong><span data-overlap="{','.join(map(str,per_month))}" data-full="{','.join(map(str,full))}"></span></p>
+    </div>'''
 
 def calendar_strip(d):
     start=date.fromisoformat(d['streak_start'])
@@ -205,9 +262,8 @@ def render(stats,records,s,music,vector=False,layout=None):
         label={'codex':'Codex','chatgpt':'ChatGPT'}[main]
         if not d.get('timed') or not d.get('active_days'): raise ValueError('Need dated primary text before building')
         primary='样本版' if flag else '已读记录'
-        people=d['user']; day=d['active_days']
+        day=d['active_days']
         hours=d['hours']; h=hours.index(max(hours))
-        mon=d['months']; m=mon.index(max(mon))+1
         game=play.derive(records,stats,main)
         detail=seasons(game,label)
         for item in s.get('topics',[]):
@@ -252,16 +308,7 @@ def render(stats,records,s,music,vector=False,layout=None):
         <p class="fine">{when}　{esc(s['first_tag'])}</p>
         <details class="aside"><summary>{esc(s['first_action'])}</summary><p>{quote('again')}</p></details></div>
         <div class="spec">{art.seed()}<small>FIG. 01　 /　意象插图</small></div></div>''')
-        facts=''.join(f'<div><strong>{num(v["user"])}</strong><small>{esc(key.split("/",1)[1])}</small></div>' for key,v in sources.items() if key.startswith(main+'/') and key not in ('chatgpt/dated','codex/dated') and main=='codex')
-        if len(facts)>600: facts=''
-        section('numbers blue','两端的字句',f'''<div class="split"><div><div class="kicker">02　 /　{label} · 你的文字消息</div>
-        <h2 class="display" data-count="{people}">{num(people)}</h2>
-        <p class="bigline">写在 {num(d['conversations'] or 0)} 个会话里。</p>
-        <div class="pair">{facts}</div></div>
-        <div class="figure"><div class="chartitle"><span>每月消息</span><span>单位 · 条</span></div>
-        <div class="bars" role="img" aria-label="按月统计，{esc('，'.join(str(v) for v in mon))}">{bars(mon)}</div>
-        <label class="slider"><output id="result" for="month">{m} 月　{num(mon[m-1])} 条</output><input id="month" aria-label="查询各月消息数" type="range" min="1" max="12" value="{m}" data-values="{','.join(map(str,mon))}"></label>
-        </div></div>''')
+        section('numbers blue','每月的消息',monthly_page(sources,main,layout))
         section('rhythm paper','最长的连续记录',f'''<div class="split"><div><div class="kicker">03　 /　{label} · 活跃日历</div>
         <h2>最长的一次，<br>连续 <em>{d['streak']}</em> 天。</h2>
         <p class="caption">这一年，你有 {day} 天在这里写下文字。</p></div>
@@ -322,7 +369,13 @@ def render(stats,records,s,music,vector=False,layout=None):
     account=sum(v for k,v in stats['memories'].items() if k.startswith('chatgpt_memory/'))
     if account: mem+=('，' if mem else '')+f'ChatGPT {account} 条（含摘要）'
     if mem:notes.append(('记忆快照',mem+'。仅供理解偏好，未计作发言。'))
-    notes.append(('去重与清理',f'按来源和消息标识去重。隔离 {len(stats["quarantined_minutes"])} 个批量时间段，共 {num(stats["excluded"].get("bulk_clock",0))} 条。剔除工具调用和已识别的自动文本。'))
+    excluded=stats['excluded']
+    shared=''
+    if excluded.get('shared_user') or excluded.get('shared_assistant'):
+        shared=f'跨会话按标识、作者、时刻和文字合并 {num(excluded.get("shared_user",0))} 条重复发言、{num(excluded.get("shared_assistant",0))} 段回复。'
+    bulk=(f'隔离 {len(stats["quarantined_minutes"])} 个批量时间段，共 {num(excluded["bulk_clock"])} 条。'
+          if excluded.get('bulk_clock') else '')
+    notes.append(('去重与清理', (shared or '按来源和消息标识去重。')+bulk+'剔除工具调用和已识别的自动文本。'))
     if not brief and main=='codex' and d['same_day_devices']:
         notes.append(('跨设备',f'{d["same_day_devices"]} 天里，至少两台电脑都有你的 Codex 发言。'))
     notes.extend(s['notes'])

@@ -29,9 +29,11 @@ node scripts/interaction.mjs "$OUTPUT/Report.html"
 
 默认读取 run1/draft.html，也可用 `--draft "$PRIVATE/short.html"`。不需要用户写数据、复制代码或在网页中加工。每次更改后使用全新成品和 QA 目录，保留旧版。
 
-- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
+- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、monthly.html、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
 - **纯 Python**　无浏览器依赖时运行 make，去掉 `--qa` 并加 `--html-only`。将内嵌可缩放的 SVG 明信片。可用浏览器时优先使用默认模式，内嵌高清 PNG。PDF、图片导出和交互测试需要 Node、Playwright 与 Chrome 或 Chromium。可将 PW_MODULE_PATH、CHROME_PATH 设为包目录与浏览器程序的绝对路径。
 - **额外文件**　只有用户需要时加 `--extras`，生成 Report.pdf、Poster.png、Letter.png、Share.png。只有明确要求统计文件时加 `--metrics`。如有已授权原创音频，可加 `--music "$PRIVATE/original.m4a"`。省略时无声，播放须由用户触发。
 - **验收**　仅渲染本次受信构建的页面。查看私人 QA 目录的 qa.json，检查错误、文字溢出、触控尺寸、缺图、缩放与横屏。逐一查看手机、桌面、200% 字号、信件、明信片和打印分页。实测拆信、收信、导航、无脚本预览、减少动效、键盘和离线阅读。有二维码识别工具时解码，核对目标和图上完整网址一致，不能含个人参数。未实测真机时明确说明。测试文件均保留在临时目录。
+
+长篇的月度图只计算有可靠日期的用户文字。若 Codex 和 ChatGPT 都有数据，保留当前月份切换来源，图表各自缩放。默认先看两边每天都有发言的月份，其次看日期重合最多的月份，再按主来源发言数选择。全年与当月的重合天数取本地日期的交集。两边同日有发言不能证明内容相同。无脚本和打印版分两段展示。只有一边有数据时不渲染切换按钮。
 
 长篇的时钟只计有可靠时刻的发言，最高值并列时都算猜中。季度话题分母是本季度有日期的个人发言，词表允许重叠。连续问答按同一会话中相邻发言间隔不超过三小时的交替记录计算。跨设备同日活跃无法证明同一项目接续。盲盒每轮无放回，打印版展示其中两张。短篇省略不可靠的时间和总量统计。

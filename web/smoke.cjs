@@ -67,7 +67,8 @@ const snap=async (p,name,fullPage=false)=>{
       assert.doesNotMatch(text,/JSON|Gemini|DeepSeek|复制年报指令|选择平台|选择模型/);
       assert.match(text,/Agent/);
       assert.match(await $('link[rel=canonical]').getAttribute('href'),/ai-wrapped\/$/);
-      assert.equal(await page.evaluate(()=>document.querySelector('#ai-wrapped-paper-flight-v1').content.querySelectorAll('[data-file]').length),5);
+      assert.deepEqual(await page.evaluate(()=>[...document.querySelector('#ai-wrapped-paper-flight-v1').content.querySelectorAll('[data-file]')].map(el=>el.dataset.file)),
+        ['book.html','cover.html','monthly.html','letter.html','postcard.html','book.css']);
       assert.equal(await $('body > template').isVisible(),false);
       assert.equal(await $('a[download="ai-wrapped.zip"]').count(),1);
       assert.equal(await $('a[href="./demo/"]').first().getAttribute('href'),'./demo/');
@@ -135,6 +136,15 @@ const snap=async (p,name,fullPage=false)=>{
       assert.equal(await page.locator('#repo').getAttribute('href'),'https://github.com/rikka314/ai-wrapped');
       await snap(page,'story-'+n);
       if(n===12){
+        await page.goto(base(part+'#s3'));await page.waitForSelector('.numbers.active');
+        await page.locator('#month').fill('4');
+        await page.locator('.sourceTabs button[aria-controls="ledger-chatgpt"]').tap();
+        assert.equal(await page.locator('#other-result').innerText(),'4 月　13 条');
+        assert.match(await page.locator('.overlap').innerText(),/37 天.*4 月有 13 天/);
+        await page.locator('#other-month').fill('11');
+        assert.equal(await page.locator('#other-result').innerText(),'11 月　0 条');
+        await page.locator('.sourceTabs button[aria-controls="ledger-codex"]').tap();
+        assert.equal(await page.locator('#month').inputValue(),'11');
         await page.goto(base(part+'#s9'));await page.waitForSelector('.game.active');
         const counts=(await page.locator('#hour').getAttribute('data-values')).split(',').map(Number);
         assert.equal(counts.indexOf(Math.max(...counts)),8);assert.equal(counts[8],31);

@@ -72,7 +72,7 @@
       <details id="manual">
         <summary>手动安装与模板说明</summary>
         <p>下载并解压，把 <code>ai-wrapped</code> 文件夹放进 Codex 的用户技能目录 <code>~/.agents/skills/</code>。已有同名目录时先备份。其他 Agent 需支持 <code>SKILL.md</code> 和本地脚本。</p>
-        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
+        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、月度图、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
         <a class="textlink" href="https://developers.openai.com/codex/skills/">Codex 安装说明 @arrow</a>
         <a class="textlink" href="@repo/tree/main/assets">查看模板源文件 @arrow</a>
         <small>纸飞机　 /　@revision　·　ZIP @size KB</small>
@@ -80,7 +80,8 @@
       <details>
         <summary>Agent 能读到哪些记录？</summary>
         <p>只处理你授权且实际可读的内容。Agent 会分别核对 Codex、ChatGPT 对话、保存的记忆和已连接的个人设备。看不到的来源会在年报里标明。</p>
-        <p>有三段可核实的原话就能做短篇。有足够的日期和时间记录时，还能玩时钟竞猜、抽回忆盲盒。随时可以追加导出记录，做一个新版本。</p>
+        <p>有三段可核实的原话就能做短篇。记录有日期时，可以在月度图里切换 Codex 和 ChatGPT，看看哪些日子两边都聊过。收到新的导出后，可以再做一版。</p>
+        <a class="textlink" href="./demo/#s3">试试切换月度图 @arrow</a>
       </details>
       <p class="note">本站只提供公开模板与样刊，不接收聊天记录。<br>完整年报和信留给自己，分享前先看明信片。</p>
     </div>
