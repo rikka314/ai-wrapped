@@ -1,11 +1,88 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="sky">@sky</div><div class="hills" aria-hidden="true"></div>
   <div class="wrap hero-wrap">
-    <p class="eyebrow"><i></i> AI 对话年报　 /　纸飞机特刊</p>
+    <p class="eyebrow"><i></i> AGENT SKILL　 /　纸飞机特刊</p>
     <h1 id="hero-title">这一年，<br>你问了什么<span>？</span></h1>
-    <p class="dek">把你和 AI 聊过的事，<br>折成一本可以翻阅的年度故事。</p>
-    <div class="actions"><a class="btn begin" href="#start">生成我的年报 <span aria-hidden="true">↓</span></a></div>
+    <p class="dek">让 Agent 翻一翻你和 AI 的对话，<br>看看那些问题，后来有了什么下文。</p>
+    <div class="actions"><a class="btn begin" href="#start">用 Agent 制作 <span aria-hidden="true">↓</span></a></div>
   </div>
-  <div class="wrap horizon" aria-hidden="true"><span>VOL. 01　 /　 PAPER FLIGHT</span><span>向下翻阅　↓</span></div>
+  <div class="wrap horizon"><span>VOL. 01　 /　 PAPER FLIGHT</span><a href="#issue">向下读样刊　↓</a></div>
 </section>
-@flow
+
+<section id="issue" class="issue" aria-labelledby="issue-title">
+  <div class="wrap issue-grid">
+    <div class="intro">
+      <p class="eyebrow"><i></i> 小满的 2026　 /　虚构样刊</p>
+      <h2 id="issue-title">一颗籽，<br>两次春天<span>。</span></h2>
+      <p>一月，小满问窗台上的番茄籽能不能种。五月，他把发芽的照片放上网站。十二月，他又翻出了第一张照片。</p>
+      <div class="actions"><a class="btn read" href="./demo/">读完整本年报 @arrow</a><small>共 12 屏</small></div>
+      <a class="shortlink" href="./short/">只有三段摘录？试读 6 屏短篇 @arrow</a>
+    </div>
+    <div class="sample">
+      <div class="switcher" role="group" aria-label="选择内页" hidden>
+        <button type="button" data-page="seed" aria-controls="seed" aria-pressed="true">最初一问</button>
+        <button type="button" data-page="clock" aria-controls="clock" aria-pressed="false">猜时钟</button>
+        <button type="button" data-page="mail" aria-controls="mail" aria-pressed="false">拆一封信</button>
+      </div>
+      <div class="prints">
+        <article id="seed" class="sheet rose">
+          <div class="folio"><span>01　 /　最初一问</span><span>01.04</span></div>
+          @seed
+          <h3>窗台上捡到一颗<br>番茄籽，能种吗？</h3>
+          <a href="./demo/#s2">再听一句追问 @arrow</a>
+        </article>
+        <article id="clock" class="sheet cobalt" hidden>
+          <div class="folio"><span>08　 /　猜时钟</span><span>24 H</span></div>
+          <h3>几点钟，小满最爱<br>聊他的番茄？</h3>
+          <div class="options" role="group" aria-label="猜小满发言最多的小时">
+            <button type="button" data-hour="8">08:00</button><button type="button" data-hour="18">18:00</button><button type="button" data-hour="21">21:00</button>
+          </div>
+          <p role="status" id="answer">选个时段，猜猜看。</p>
+          <a href="./demo/#s9">去抽一张回忆盲盒 @arrow</a>
+        </article>
+        <article id="mail" class="sheet folded" hidden>
+          <div class="folio"><span>10　 /　AI 的来信</span><span>PAR AVION</span></div>
+          <div class="postmark" aria-hidden="true">@plane</div>
+          <h3>给明年春天的小满</h3>
+          <p>我还记得你问，明年春天再种下去，它算一岁还是两岁。</p>
+          <a href="./demo/#s11">去拆这封信 @arrow</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="launch" id="start" aria-labelledby="start-title" tabindex="-1">
+  <div class="wrap duo">
+    <div class="lead">
+      <p class="eyebrow"><i></i> AI WRAPPED　 /　AGENT SKILL</p>
+      <h2 id="start-title">下一本，<br>写你的<span>。</span></h2>
+      <p>需要 Codex 或能读取文件、运行 Python 的 Agent。你会拿到一份离线也能翻阅的 <strong>Report.html</strong>。</p>
+      <a class="textlink" href="@repo">查看 GitHub 仓库 @arrow</a>
+    </div>
+    <div class="letter" id="template">
+      <div class="stamp" aria-hidden="true">AIR MAIL <span>✦</span></div>
+      <h3>在电脑上用 Agent 制作</h3>
+      <p>复制到 Codex 等 Agent，发送前可以改年份。Agent 会按网址获取 Skill，套用这里的纸飞机模板。</p>
+      <div class="actions">
+        <button class="btn" type="button" data-copy="agent" hidden>@copy 复制给 Agent</button>
+        <a class="btn clear" href="./ai-wrapped.zip" download="ai-wrapped.zip">下载 Skill <span aria-hidden="true">↓</span></a>
+      </div>
+      <p id="copy-result" role="status"></p>
+      <details id="manual">
+        <summary>手动安装与模板说明</summary>
+        <p>下载并解压，把 <code>ai-wrapped</code> 文件夹放进 Codex 的用户技能目录 <code>~/.agents/skills/</code>。已有同名目录时先备份。其他 Agent 需支持 <code>SKILL.md</code> 和本地脚本。</p>
+        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
+        <a class="textlink" href="https://developers.openai.com/codex/skills/">Codex 安装说明 @arrow</a>
+        <a class="textlink" href="@repo/tree/main/assets">查看模板源文件 @arrow</a>
+        <small>纸飞机　 /　@revision　·　ZIP @size KB</small>
+      </details>
+      <details>
+        <summary>Agent 能读到哪些记录？</summary>
+        <p>只处理你授权且实际可读的内容。Agent 会分别核对 Codex、ChatGPT 对话、保存的记忆和已连接的个人设备。看不到的来源会在年报里标明。</p>
+        <p>有三段可核实的原话就能做短篇。有足够的日期和时间记录时，还能玩时钟竞猜、抽回忆盲盒。随时可以追加导出记录，做一个新版本。</p>
+      </details>
+      <p class="note">本站只提供公开模板与样刊，不接收聊天记录。<br>完整年报和信留给自己，分享前先看明信片。</p>
+    </div>
+  </div>
+</section>

@@ -235,7 +235,7 @@ def chat_rows(obj, origin, device, year, tz, until, stats):
             stats['bad_timestamp'] += 1
             dt, day = None, None
         if (day and day.year != year) or (until and (
-                (dt and dt >= until) or (not dt and day and day > until.date()))):
+                (dt and dt >= until) or (not dt and day and (day > until.date() or (day == until.date() and until.time() == datetime.min.time()))))):
             stats['outside_period'] += 1
             continue
         mid = m.get('id') or node

@@ -31,3 +31,19 @@ export async function startBrowser(){
   }
   return browser;
 }
+
+// Verify the actual offline capabilities used for both exports, in a temporary profile.
+if (process.argv[2] === '--check') {
+  const browser = await startBrowser();
+  try {
+    const page = await browser.newPage({offline:true, serviceWorkers:'block'});
+    await page.setContent('<!doctype html><meta charset="utf-8"><p>纸飞机</p>');
+    const pdf = await page.pdf();
+    const png = await page.screenshot();
+    if (pdf.slice(0, 5).toString() !== '%PDF-' || png.slice(1, 4).toString() !== 'PNG')
+      throw Error('Cannot export PDF and PNG');
+    console.log('OK');
+  } finally {
+    await browser.close();
+  }
+}

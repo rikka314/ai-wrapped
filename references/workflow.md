@@ -25,13 +25,21 @@ python3 -B scripts/run.py prepare --year "$YEAR" --tz "$TZ_NAME" --private "$PRI
 python3 -B scripts/play.py --private "$PRIVATE/run1" --out "$PRIVATE/play.json"
 ```
 
-第二条命令可选，用来核对候选卡片。主数据源仅有 ChatGPT 时，在第二条命令末尾加 `--source chatgpt`。没有可靠时刻，或只够做三段小故事时，照 [JSON 生成说明](../web/guide.txt) 生成 JSON，在 [粘贴 JSON 页面](https://rikka314.github.io/ai-wrapped/studio/) 本地排版。不要把账号原始档案粘进网页。
+第一条命令还会生成仅供 Agent 编辑的 draft.html。先检查 coverage.json，按来源区分用户发言、有日期的原文、有可靠时刻的发言、覆盖月份和记忆。gaps 显示没有证据的部分。export_observed 只说明存在导出里的用户原话，不代表全量。个人文件均留在权限受限的工作区，不能放在 Git 仓库、网站或安装目录中。每次准备和导出都使用新目录。
+
+第二条命令可选，核对候选卡片时使用。以 ChatGPT 为主时在末尾加 `--source chatgpt`。只有摘录时用 `prepare --edition short`，不计算时段和排名。默认自动选择有时刻记录较多的来源。要另选一版，使用同一批已核对的证据生成新稿。
+
+```sh
+python3 -B scripts/run.py draft --private "$PRIVATE/run1" --edition short --out "$PRIVATE/short.html"
+```
+
+脚本无法找到三段合适的原话时，先读已经保存的证据。有些长消息里有适合截取的连续短句，逐条确认后可将它们加入 selection.json，保留原 id、conversation 和日期，再运行 draft。不要编造记录。按 [撰稿与验收](story.md) 完成 HTML。
 
 ## 合并已有导出
 
 ```sh
 python3 -B scripts/run.py prepare --year "$YEAR" --tz "$TZ_NAME" --until "$CUTOFF" \
-  --private "$PRIVATE/run1" --local Mac --input "$PRIVATE/pc.jsonl" \
+  --private "$PRIVATE/run2" --local Mac --input "$PRIVATE/pc.jsonl" \
   --chatgpt "$EXPORT" --browser "$PRIVATE/browser" --require-sources
 ```
 

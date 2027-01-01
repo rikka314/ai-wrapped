@@ -28,15 +28,14 @@ def build(home, dest):
     # Use an explicit asset list. Never carry over local keys, reports or verification files.
     files = [
         'SKILL.md', 'README.md', 'agents/openai.yaml', 'docs/.nojekyll',
-        'docs/media/mark.svg', 'docs/style.css',
-        'docs/studio/index.html', 'docs/studio/app.js', 'docs/studio/style.css',
+        'docs/media/mark.svg', 'web/site.css',
         'miniprogram/.gitignore', 'miniprogram/README.md', 'miniprogram/verify.cjs',
         'miniprogram/project.config.json', 'miniprogram/src/app.js', 'miniprogram/src/app.json',
         'miniprogram/src/site.js', 'miniprogram/src/cover.png', 'miniprogram/src/sitemap.json',
         'miniprogram/src/pages/index/index.js', 'miniprogram/src/pages/index/index.wxml',
     ]
-    for pattern in ('assets/book.*', 'references/*.md', 'scripts/*.py', 'scripts/*.mjs',
-                    'web/*.html', 'web/*.py', 'web/*.js', 'web/*.cjs', 'web/guide.txt'):
+    for pattern in ('assets/*.html', 'assets/book.*', 'assets/mark.svg', 'references/*.md', 'scripts/*.py', 'scripts/*.mjs',
+                    'web/*.html', 'web/*.py', 'web/*.js', 'web/*.cjs'):
         files.extend(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     dest.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dest.parent) as temp:
@@ -55,7 +54,7 @@ def build(home, dest):
             subprocess.run([sys.executable, '-B', task], cwd=out, check=True)
         subprocess.run(['node', 'web/artwork.cjs'], cwd=out, check=True)
         subprocess.run(['node', 'miniprogram/verify.cjs'], cwd=out, check=True)
-        for name in ('docs/index.html', 'docs/share.js', 'docs/prompt.txt',
+        for name in ('docs/index.html', 'assets/share.js', 'docs/prompt.txt',
                      'docs/demo/index.html', 'miniprogram/src/site.js'):
             if home not in (out / name).read_text(encoding='utf8'):
                 raise ValueError(f'{name} 缺少年报首页地址')

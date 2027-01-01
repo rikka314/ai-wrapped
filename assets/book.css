@@ -492,3 +492,15 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  #address{font-size:24px}
  .send .sendgrid{width:420px;max-width:none}
 }
+
+/* Keep the year and scope visible even in a phone's script-free preview. */
+.edition small{display:none}
+@media screen and (max-width:760px),screen and (max-height:530px){
+ .edition{display:block;overflow-wrap:anywhere;margin-bottom:1.2em}
+ .edition span{margin-right:.2em}
+ .edition small{display:block;font:650 .78rem/1.5 var(--sans);letter-spacing:.09em;margin-top:.52em}
+}
+@media screen and (max-height:530px) and (orientation:landscape){
+ .edition small{display:inline-block;margin-left:1rem}
+}
+html:not(.js) .edition small{display:block}

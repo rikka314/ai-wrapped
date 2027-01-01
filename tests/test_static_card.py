@@ -17,7 +17,7 @@ class StaticCardTests(unittest.TestCase):
         self.assertEqual((root.attrib['width'], root.attrib['height']), ('1080', '1920'))
         text = ''.join(root.itertext())
         for expected in ('2026', '阳台守望员', '今年种了两朵花。', '微信扫一扫',
-                         '制作你的 AI 年报', 'rikka314/ai-wrapped'):
+                         '获取年报 Skill', 'rikka314/ai-wrapped'):
             self.assertIn(expected, text)
         self.assertEqual(text.count('https://'), 1)
         self.assertIn('https://rikka314.github.io/ai-wrapped/', text)

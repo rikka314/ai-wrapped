@@ -1,0 +1,16 @@
+<div class="mailwrap">
+    <div class="mailhead"><span>$number　 /　AI 写给你的一封信</span><span>$year → $next_year</span></div>
+    <div class="stationery">
+      <button id="unseal" type="button" aria-expanded="false" aria-controls="letterText">
+        <span class="envelope"><i class="seal">$plane</i><b>$title</b></span>
+        <span class="openhint">点击拆信</span>
+      </button>
+      <article id="letterText" tabindex="-1" aria-labelledby="address">
+        <div class="airmark" aria-hidden="true"><span>PAR AVION</span>$plane</div>
+        <h2 id="address">$title</h2>
+        <div class="lettercopy">$body</div>
+        <p class="autograph">$by</p>
+      </article>
+    </div>
+    <div class="mailtools"><button id="fold">收好这封信</button><button data-jump="$next_page">分享明信片 ↓</button></div>
+    </div>

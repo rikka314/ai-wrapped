@@ -46,9 +46,13 @@ def load_rows(paths, year, tz, until):
                             continue
                         row['time']=stamp.isoformat()
                         row['date']=row['time'][:10]
-                    elif row.get('date') and not (str(year)==row['date'][:4] and row['date']<=until.date().isoformat()):
-                        stats['outside']+=1
-                        continue
+                    elif row.get('date'):
+                        day=date.fromisoformat(row['date'])
+                        if (day.year!=year or day>until.date()
+                                or (day==until.date() and not any((until.hour,until.minute,until.second,until.microsecond)))):
+                            stats['outside']+=1
+                            continue
+                        row['date']=day.isoformat()
                 key=(row['source'],row.get('conversation'),row['id'],row.get('origin') if row['source']=='chatgpt' else None)
                 if key in seen:
                     stats['duplicates']+=1
@@ -132,6 +136,8 @@ def group_devices(rows):
     return groups
 
 def analyze(paths,year,zone,until,lexicon=LEXICON):
+    if not isinstance(lexicon,list) or not lexicon or any(not isinstance(t,str) or not t.strip() or len(t)>64 for t in lexicon):
+        raise ValueError('Provide a non-empty list of short public terms.')
     tz=ZoneInfo(zone)
     until=datetime.fromisoformat(until.replace('Z','+00:00')) if until else datetime(year+1,1,1,tzinfo=tz)
     if not until.tzinfo: raise ValueError('cutoff needs a UTC offset')
@@ -148,12 +154,14 @@ def analyze(paths,year,zone,until,lexicon=LEXICON):
         if label=='codex': groups[label+'/'+r['device']].append(r)
         elif label=='chatgpt': groups[label+'/'+r.get('origin','unspecified')].append(r)
     stats={k:summarize(v,year,lexicon if k in ('codex','chatgpt') else None) for k,v in sorted(groups.items())}
+    if any(not row.get('date') for row in groups['codex']):
+        stats['codex/dated']=summarize([r for r in groups['codex'] if r.get('date')],year,lexicon)
     if groups['chatgpt']:
         dated=[r for r in groups['chatgpt'] if r.get('date')]
         stats['chatgpt/dated']=summarize(dated,year,lexicon)
-    checks={'codex':bool(groups['codex']),'codex_memory':any(k.startswith('codex_memory/') for k in memory),
-            'chatgpt':bool(groups['chatgpt']),'chatgpt_memory':any(k.startswith('chatgpt_memory/') for k in memory),
-            'multiple_devices':sum(k.startswith('codex/') for k in stats)>1}
+    checks={'codex':bool(stats.get('codex',{}).get('user')),'codex_memory':any(k.startswith('codex_memory/') for k in memory),
+            'chatgpt':bool(stats.get('chatgpt',{}).get('user')),'chatgpt_memory':any(k.startswith('chatgpt_memory/') for k in memory),
+            'multiple_devices':len({r['device'] for r in groups['codex'] if r['role']=='user'})>1}
     return dict(year=year,timezone=zone,until_exclusive=until.isoformat(),basis='observed',
                 sources=stats,memories=dict(memory),observed=checks,excluded=excluded,quarantined_minutes=bursts),data
 

@@ -11,13 +11,13 @@ const dir=path.resolve(__dirname,'../docs');
     const page=await browser.newPage({viewport:{width:1400,height:760},reducedMotion:'reduce'});
     await page.route('http*/**', r=>r.abort());
     await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
-    await page.addScriptTag({url:'./share.js'});
+    await page.addScriptTag({url:'../assets/share.js'});
     const image=await page.evaluate(()=>window.WrappedShare.draw(document.createElement('canvas'),{year:2026}).toDataURL('image/png'));
     fs.writeFileSync(path.join(dir,'media/share.png'),Buffer.from(image.split(',')[1],'base64'));
     await page.evaluate(()=>{
       document.querySelector('nav').textContent='RIKKA314   /   AI-WRAPPED';
-      document.querySelector('.dek').textContent='把你和 AI 的对话，折成一份年度回顾。';
-      document.querySelector('.horizon span:last-child').textContent='AI WRAPPED　 /　年 度 回 顾';
+      document.querySelector('.dek').textContent='让 Agent 把你和 AI 的对话，折成一份年度回顾。';
+      document.querySelector('.horizon a').textContent='AI WRAPPED　 /　AGENT SKILL';
       document.querySelector('.actions').remove();
 
 

@@ -29,3 +29,8 @@ node_modules/
 .env*
 *.pem
 !/docs/media/share.png
+
+!/docs/ai-wrapped.zip
+**/draft.html
+**/coverage.json
+**/Letter.png

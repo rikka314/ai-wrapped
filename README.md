@@ -2,113 +2,80 @@
   <a href="https://rikka314.github.io/ai-wrapped/"><img src="docs/media/cover.png" alt="AI Wrapped 纸飞机特刊 · 这一年，你问了什么？" width="100%"></a>
 </p>
 <p align="center">
-  <b><a href="https://rikka314.github.io/ai-wrapped/">开始制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">试玩 12 屏年报</a>　　 <a href="https://rikka314.github.io/ai-wrapped/studio/">粘贴 JSON</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">保存分享图</a></b>
+  <b><a href="https://rikka314.github.io/ai-wrapped/#start">用 Agent 制作</a>　　 <a href="https://rikka314.github.io/ai-wrapped/demo/">读 12 屏样刊</a>　　 <a href="https://rikka314.github.io/ai-wrapped/short/">读 6 屏短篇</a>　　 <a href="https://rikka314.github.io/ai-wrapped/share/">分享邀请卡</a></b>
 </p>
 
 # AI Wrapped　纸飞机特刊
 
-年初随手问过的那个问题，后来有下文了吗？
+年初随口问过的那个问题，后来有下文了吗？
 
-把一年的对话翻成一本小书。可以从三段摘录开始，也能用 Codex 核对两台电脑的历史，看看哪一个小时最爱提问，哪一句口头禅陪你走得最远。
+**一个给 Codex 等本地 Agent 用的 Skill。** 让 Agent 核对这一年可读的对话与记忆，找到值得重读的几句话，为你写一封信。最后拿到一个能断网翻阅、能在手机上拆信的 **Report.html**。
 
-## 从微信扫一扫开始
+## 从一个网址开始
 
-打开 [AI Wrapped](https://rikka314.github.io/ai-wrapped/)，点「生成我的年报」选择平时使用的 AI 和要回顾的年份。按页面说明复制指令，发到对应的聊天窗口。
+打开 [年报展示页](https://rikka314.github.io/ai-wrapped/)，选「用 Agent 制作」→「复制给 Agent」。粘贴到能读写文件并运行 Python 的 Agent 工作区，改好年份再发送。首次使用可以让 Agent 从页面获取并检查安装包。普通聊天窗口无法运行此 Skill。
 
-**已经拿到 AI 回复？** [直接粘贴 JSON 生成年报](https://rikka314.github.io/ai-wrapped/studio/)。也可以选择 AI 生成的 .json 文件。网页会在浏览器里排版，生成问答、私人信和分享卡，支持下载离线版本。
+已经装好时，在 Codex 里说一句就够了。
 
-| 平台 | 准备记录 |
-| --- | --- |
-| ChatGPT | 能引用旧对话时可直接开始。想覆盖更多记录时，从「设置 → 数据控制」[导出个人账号数据](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)。 |
-| Gemini | 账号能参考过往聊天时可直接开始。导出时按 [Google 指南](https://support.google.com/gemini/answer/16920332?hl=zh-Hans) 选择「我的活动记录」里的「Gemini 应用」。 |
-| DeepSeek | 先在「设置 → 数据管理」[导出所有历史对话](https://cdn.deepseek.com/policies/zh-CN/deepseek-privacy-policy.html)。 |
-| 其他 AI | 需要支持导出对话，并能读取你提供的记录。 |
+> 用 $ai-wrapped 读取 https://rikka314.github.io/ai-wrapped/ 的纸飞机模板，回顾我已授权的 2026 年 AI 对话和记忆，保留私人信与明信片，直接给我离线 Report.html。
 
-走导出流程时，先解压，挑出目标年份愿意使用的记录，删去敏感信息。把记录和指令一起发到新的 AI 对话中。网站只接收 AI 整理的年报 JSON。若模型提示资料不足，补充材料后再生成。格式有误时可复制修复指令，回原对话请 AI 修正。
+**网址也是模板来源。** 生成脚本从同一页取得年报框架、封面、信纸、明信片与 CSS，逐项校验后嵌入文件。网站更新纸张和文字配色时，兼容的安装版会同步采用通过对比度检查的新色值。交互脚本随 Skill 安装。网络不可用或版本不一致时，使用随包附带的同版模板。打开成品不再加载网站资源。
 
-### 可选的微信小程序
-
-海报二维码直接打开网页，无需开通小程序。仓库另附[单页小程序工程](miniprogram/)，在具备条件时可以直接显示同一个网站。要让微信接管扫码跳转，需要具备权限的小程序及通过校验的域名，并在微信后台发布小程序和二维码规则。详细步骤见[接入说明](miniprogram/README.md)。
-
-## 在这本小书里
+## 两份虚构样刊
 
 <p align="center">
-  <a href="https://rikka314.github.io/ai-wrapped/demo/"><img src="docs/media/seed.png" width="24%" alt="从一颗种子的提问开始"></a>
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="24%" alt="猜发言最多的小时，抽回忆盲盒"></a>
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/letter.png" width="24%" alt="给下一年留一封信"></a>
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s12"><img src="docs/media/card.png" width="24%" alt="寄出一张年度明信片"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s2"><img src="docs/media/seed.png" width="24%" alt="最初一问，从一颗种子开始"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="24%" alt="猜最常发言的小时，抽一张回忆"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/letter.png" width="24%" alt="给明年春天的小满"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s12"><img src="docs/media/card.png" width="24%" alt="寄一张年度明信片"></a>
 </p>
 
-[《一颗籽，两次春天。》](https://rikka314.github.io/ai-wrapped/demo/) 是一份虚构年报。种番茄的人给果实写了日记，做了网页，最后想把网页印成书。滑动或用方向键翻页，试着点亮夜空。
+**[一颗籽，两次春天。](https://rikka314.github.io/ai-wrapped/demo/)**　小满从一颗番茄籽聊到一本小书。有足够的日期和时刻时，可以逐月翻看原话，切换双方词云，猜一个小时，抽取不重复的回忆。试试[点亮星图](https://rikka314.github.io/ai-wrapped/demo/#s8)。
 
-- **翻到某个月**　从当时说过的一句话，看到一个念头的来处。
-- **你说，AI 回**　切换双方词云。展开话题轨迹，看每一季最常出现的主题。
-- **猜一个小时**　先选你觉得最常发言的时段，揭晓后逐小时查询。
-- **抽一张回忆**　找最长的一来一回、重返旧话题的跨度和双设备活跃日。每轮不会抽到重复卡。
-- **[拆开一封信](https://rikka314.github.io/ai-wrapped/demo/#s11)**　把今年的一个小问题寄给明年的自己。旧信可以原文保留。手机静态预览和 PDF 会直接展开信纸。
-- **寄给下一位**　独立分享图写上年度称号、短句和公开入口。图上印有展示页的完整网址，微信扫码可打开同一页。分享图直接嵌入年报，即使预览器关掉了脚本，也能看到完整的明信片。
+**[一张纸，飞了两次。](https://rikka314.github.io/ai-wrapped/short/)**　小舟只有三段没有时间戳的对话。短篇把它们折成六屏，保留当时的原话、星图、来信和明信片，跳过没有依据的全年数字。
 
-不同 AI 的权限和输出能力各异。聊天版由模型生成 JSON，再由网页排版。更多统计互动可通过本地 Codex 模板制作。[读一读 8 份年度报告带来的灵感](references/inspiration.md)
+滑动、点箭头或用方向键翻阅。手机静态预览和 PDF 会展开信纸。两份样刊都使用虚构对话。
 
-## Codex
+## 安装
 
-把下面这段发给 Codex 安装。
+[下载独立 Skill 包](https://rikka314.github.io/ai-wrapped/ai-wrapped.zip)　·　[校验文件](https://rikka314.github.io/ai-wrapped/ai-wrapped.zip.sha256)　·　[查看 Skill](SKILL.md)　·　[Codex 安装目录说明](https://developers.openai.com/codex/skills/)
 
-```text
-请从 https://github.com/rikka314/ai-wrapped 安装仓库根目录的 ai-wrapped Skill 到我的用户技能目录。检查 SKILL.md 以及 scripts、assets、references、agents、docs/share.js 和 web/guide.txt 是否齐全，并验证可发现。
-```
-
-安装后，在希望存放私人年报的工作区发出请求。
-
-```text
-用 $ai-wrapped 给我做一份今年的个人年报。
-检查我本机的 Codex、已授权的其他个人电脑、ChatGPT 可见的聊天和独立记忆。
-不用等官方导出，标明来源和缺口。生成离线互动网页、PDF 和独立分享卡。
-```
-
-<details>
-<summary><b>手动安装与本地验证</b></summary>
-
-在 macOS 或 Linux 中，首次安装可使用以下命令。已有同名 Skill 时先核实原目录和本地修改。
+将压缩包中的 `ai-wrapped` 目录解压到 `~/.agents/skills/`，确保 `~/.agents/skills/ai-wrapped/SKILL.md` 存在。如果已经安装，先备份并核对本地修改。其他 Agent 请按各自的本地 Skill 加载规则安装。需要支持读取 `SKILL.md`、本地文件与脚本执行。
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-git clone https://github.com/rikka314/ai-wrapped.git "$HOME/.agents/skills/ai-wrapped"
 cd "$HOME/.agents/skills/ai-wrapped"
-python3 -B -m unittest discover -s tests
+python3 -B scripts/run.py doctor --html-only
 ```
 
-常规分析使用 Python 3.10 或更高版本。压缩归档建议 Python 3.14。导出 PDF、PNG 和交互测试使用 Node.js、Playwright 与 Chrome 或 Chromium。Python 仅读取和生成 HTML 时无需浏览器依赖。
+Python 3.10 及以上和时区数据即可制作离线 HTML。部分压缩归档建议 Python 3.14。要另存 PDF、信件、封面和分享卡或运行浏览器验收，另需 Node.js、Playwright 和 Chrome 或 Chromium。去掉 `--html-only` 即可自检这些能力。自检不读取聊天记录。
 
-</details>
+## 什么会被读到
+
+- **按授权核对**　本机 Codex、其他可访问的个人设备、ChatGPT 的对话原文及独立记忆分别检查。账号登录过某台设备，并不保证 Agent 可以读取其中的文件。
+- **不用等官方导出**　用已授权的可见记录先出样本版。更多记录到手后，可以保留旧版、重新核算。没有证据的部分会写在数据说明里。
+- **个人资料留在工作区**　展示页只提供公开资源，不接收你的聊天。请了解所选 Agent 的数据处理方式。勿把原始档案、私人年报和信公开发布。
+- **分享一张图**　最后一屏可保存明信片。核对称号和短句后再分享。二维码和图上网址都指向公开展示页，微信可扫普通网页码。也可直接使用[公共邀请卡](https://rikka314.github.io/ai-wrapped/share/)。[小程序外壳](miniprogram/)为可选项目，默认没有接管二维码。
+
+## 开发与验证
 
 <details>
-<summary><b>开发与维护网站</b></summary>
+<summary>重建静态站、模板和安装包</summary>
 
-Pages 从 main 分支的 docs 目录发布，线上无构建步骤。静态网页不需要 API 密钥或后端服务。改动后按需运行以下命令。
+GitHub Pages 发布 main 的 docs 目录。网站采用静态 HTML、CSS 和 JavaScript。模板源文件在 [assets/](assets/)，安装包由 [明确的文件清单](scripts/doctor.py) 生成。请勿用私人年报刷新网站样刊或仓库插图。
 
 ```sh
 python3 -B web/site.py
 python3 -B web/demo.py
+node web/artwork.cjs
+python3 -B -m unittest discover -s tests
+node scripts/interaction.mjs docs/demo/index.html
+node scripts/interaction.mjs docs/short/index.html
+node miniprogram/verify.cjs
 python3 -m http.server 8643 --bind 127.0.0.1 --directory docs
 ```
 
-另开终端，在可加载 Playwright 和本机 Chrome 的环境里运行。
-
-```sh
-node web/artwork.cjs
-node web/smoke.cjs http://127.0.0.1:8643/
-node scripts/interaction.mjs docs/demo/index.html
-```
-
-修改指令请编辑 web/guide.txt，选择流程逻辑位于 web/site.source.js。运行 web/site.py 生成发布文件。分享卡源码位于 web/share.source.js。改动后先在隔离环境安装 Python 的 qrcode 包，运行 `python3 -B web/qr.py`，再重建示例和插图。公开示例只读取 [内置的虚构园艺故事](web/demo.py)，不要替换为私人输入。
+另开终端，运行 `node web/smoke.cjs http://127.0.0.1:8643/`。若 Playwright 在单独的目录中，可将 PW_MODULE_PATH 设为包的绝对路径。只有修改二维码或分享绘制脚本时才需要在上述步骤前使用安装了 qrcode 的 Python 运行 `python3 -B web/qr.py`。修改任何安装包文件后重新运行 web/site.py，确保包、模板和校验文件一致。
 
 </details>
 
-## 哪些资料会被看见
-
-网站公开的是指南、示例和工具。打开网页时浏览器会请求静态资源，网站在浏览器本地处理年报 JSON，不把粘贴内容发送给项目。你另行发给 AI 的材料由所选服务处理。复制指令不会授予 AI 账号访问权。
-
-**完整 HTML、PDF 和统计文件请留给自己。** 原文、记忆、导出包和临时证据始终保存在代码仓库之外。想公开分享时，先检查 PNG 中的称号和短句，也可以改用[没有个性化内容的邀请卡](https://rikka314.github.io/ai-wrapped/media/share.png)。
-
-[Skill 说明](SKILL.md)　·　[账号与记忆](references/chatgpt.md)　·　[设备与统计](references/workflow.md)　·　[撰稿与验收](references/story.md)　·　[粘贴 JSON](https://rikka314.github.io/ai-wrapped/studio/)
+[账号与记忆](references/chatgpt.md)　·　[跨设备核算](references/workflow.md)　·　[写作与验收](references/story.md)　·　[八份年报的灵感](references/inspiration.md)

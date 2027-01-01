@@ -10,7 +10,7 @@ const browser=await startBrowser();
 try {
   const page=await browser.newPage({offline:true,serviceWorkers:'block'});
   await page.route('**/*',route=>route.abort());
-  const content=await readFile(new URL('../docs/share.js',import.meta.url),'utf8');
+  const content=await readFile(new URL('../assets/share.js',import.meta.url),'utf8');
   await page.addScriptTag({content});
   const url=await page.evaluate(async model=>{
     await document.fonts.ready;

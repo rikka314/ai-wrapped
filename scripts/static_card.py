@@ -22,10 +22,10 @@ def _label(value, limit, default):
 
 def _qr():
     """Read only the shipped JSON literal. No JS execution or network access."""
-    src = (Path(__file__).resolve().parents[1] / 'docs/share.js').read_text(encoding='utf-8')
+    src = (Path(__file__).resolve().parents[1] / 'assets/share.js').read_text(encoding='utf-8')
     match = re.search(r'\bconst\s+qr\s*=\s*(\[[01",\s]+\])\s*;', src)
     if not match or f"const url='{_HOME}';" not in src:
-        raise ValueError('Expected the public homepage matrix in docs/share.js')
+        raise ValueError('Expected the public homepage matrix in assets/share.js')
     matrix = json.loads(match[1])
     n = len(matrix)
     if not 29 <= n <= 185 or any(not isinstance(r, str) or len(r) != n for r in matrix):
@@ -79,7 +79,7 @@ def render(year, badge, share):
 <text x="540" y="1385" text-anchor="middle" fill="#fff9e9" font-size="54" font-weight="600" textLength="{min(944, 25 * len(_HOME))}" lengthAdjust="spacingAndGlyphs">{escape(_HOME)}</text>
 <path d="M0 1440H1080" stroke="#8195b0" stroke-dasharray="15 15" stroke-width="3"/>
 <text x="70" y="1601" font-size="54" font-weight="800" fill="#d83719">微信扫一扫</text>
-<text x="66" y="1714" font-size="71" textLength="518" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">制作你的 AI 年报</text>
+<text x="66" y="1714" font-size="71" textLength="518" lengthAdjust="spacingAndGlyphs" font-weight="900" font-family="{serif}">获取年报 Skill</text>
 <text x="70" y="1846" font-size="31" font-weight="600">GITHUB　 /　 rikka314/ai-wrapped</text>
 {_qr()}
 </svg>'''

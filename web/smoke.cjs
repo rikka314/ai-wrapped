@@ -1,164 +1,160 @@
-/** Usage: node web/smoke.cjs http://127.0.0.1:8643/ [screenshot-dir] */
-const {chromium}=require('playwright');
+/** Rehearse the public Agent handoff, HTML examples, and legacy redirects.
+ *  node web/smoke.cjs http://127.0.0.1:8643/ [screenshot-dir]
+ */
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs');
+const {homedir}=require('node:os');
+const {createHash}=require('node:crypto');
 const home='https://rikka314.github.io/ai-wrapped/';
-const root=process.argv[2] || 'http://127.0.0.1:8643/';
+const root=new URL(process.argv[2] || 'http://127.0.0.1:8643/');
 const dir=process.argv[3];
+const base=part=>new URL(part,root).href;
+const bundled=path.join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright');
+let chromium;
+for(const mod of [process.env.PW_MODULE_PATH,'playwright','playwright-core',bundled].filter(Boolean)){
+  try{chromium=require(mod).chromium;break}catch{}
+}
 if(dir)fs.mkdirSync(dir,{recursive:true});
+const snap=async (p,name,fullPage=false)=>{
+  if(dir)await p.screenshot({path:path.join(dir,name+'.png'),animations:'disabled',fullPage});
+};
 (async()=>{
-  const browser=await chromium.launch({channel:'chrome'});
-  const errors=[];
-  try{
-    const ctx=await browser.newContext({permissions:['clipboard-read','clipboard-write'],reducedMotion:'reduce'});
-    const page=await ctx.newPage();
-    page.setDefaultTimeout(12000);
-    page.on('pageerror',e=>errors.push(e.message));
-    page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])});
-    page.on('request',r=>{if(!r.url().startsWith(root)&&!r.url().startsWith('data:'))errors.push('unexpected request '+r.url().slice(0,100))});
-    const shot=async(name)=>{if(dir)await page.screenshot({path:path.join(dir,name+'.png')})};
-    const go=async s=>{const r=await page.goto(root+s);assert.equal(r.status(),200)};
-    const copy=async selector=>{
-      await page.locator(selector).first().click();
-      await page.waitForTimeout(160);
-      return await page.evaluate(()=>navigator.clipboard.readText());
-    };
-    for(const endpoint of ['','ai/','share/','studio/','demo/']){
-      await go(endpoint);
-      for(const [width,height] of [[320,568],[375,812],[430,932],[768,1024],[1024,768],[1440,900]]){
-        await page.setViewportSize({width,height});
-        await page.waitForTimeout(100);
-        const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
-        if(overflow>1)errors.push([endpoint,width,overflow]);
-        if([375,1440].includes(width))await shot((endpoint.replace(/[^a-z]/g,'')||'home')+'-'+width);
+  let browser;
+  try{browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'})}
+  catch{browser=await chromium.launch()}
+  const errors=[],requests=new Set();
+  async function view(width,height,js=true) {
+    const mobile=width<=820;
+    const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,javaScriptEnabled:js,
+      reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:true});
+    page.on('pageerror',e=>errors.push([width,e.message.slice(0,100)]));
+    page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])});
+    await page.route('**/*',r=>{
+      const req=r.request(),address=new URL(req.url());
+      if(address.origin!==root.origin || req.method()!=='GET' || !address.pathname.startsWith(root.pathname)){
+        errors.push(['unexpected request',req.method(),address.origin]);return r.abort();
       }
-    }
-    await go('');
-    const full=fs.readFileSync(path.join(__dirname,'guide.txt'),'utf8').trim();
-    const example=JSON.parse(full.split('\n').find(line=>line.startsWith('{"year":')));
-    const sample={...example, year:2025, title:'种子的一年', badge:'窗台记录员', scope:'虚构 · 三段对话',
-      chapters:[{label:'春',headline:'收下一粒种子',text:'你问要不要先泡一夜。'},
-                {label:'夏',headline:'一盆薄荷',text:'有两片叶子。'},
-                {label:'秋',headline:'一张书签',text:'你写下了「叶子」,} 和 ,]。'}],
-      quiz:{question:'还记得有几片叶子吗？',answer:'两片。'},wish:'明年再种一盆。',
-      letter:'给明年的你\n\n记得去看那盆薄荷。\n\n你的 AI', share:'一粒种子，长成一张书签。'};
-    const checkStart=async()=>{
-      assert(await page.isVisible('#choose'));
-      assert(await page.isHidden('#copy'));
-      assert(await page.isHidden('#method'));
-      assert.equal(await page.locator('textarea').count(),0);
-      assert.doesNotMatch(await page.innerText('body'),/JSON.parse|完整年报指令|翻开示例|链接口令/);
-    };
-    await checkStart();
-    assert.equal(await page.locator('.hero a,.hero button').count(),1);
-    assert.match(await page.innerText('.begin'),/生成我的年报/);
-    assert.equal(await page.getAttribute('nav .import','href'),'./studio/');
-    await page.click('.begin');
-    await page.setViewportSize({width:375,height:812});
-    await shot('choose');
-    const verifyCopy=async (exported)=>{
-      const prompt=await copy('#copy');
-      assert(prompt.includes(full.replace('"year":2026','"year":2025')));
-      assert(prompt.includes('目标年份为 2025 年'));
-      assert.equal(prompt.includes('这次新对话中'),exported);
-      assert.equal(await page.locator('textarea').count(),0);
-      assert.doesNotMatch(await page.innerText('body'),/JSON.parse/);
-    };
-    for(const agent of ['chatgpt','gemini','deepseek','other']){
-      await page.click('[data-agent="'+agent+'"]');
-      await page.selectOption('#year','2025');
-      if(['chatgpt','gemini'].includes(agent)){
-        assert(await page.isVisible('#method'));
-        assert(await page.isHidden('#confirm'));
-        assert(await page.isEnabled('#copy'));
-        await shot(agent+'-direct');
-        await verifyCopy(false);
-        await page.click('[data-mode="export"]');
-      }else assert(await page.isHidden('#method'));
-      assert.match(await page.innerText('#steps'),/新对话/);
-      if(agent==='deepseek')assert.match(await page.innerText('#steps'),/数据管理/);
-      if(agent==='gemini')assert.match(await page.innerText('#steps'),/我的活动记录/);
-      assert(await page.isDisabled('#copy'));
-      await page.check('#ready');
-      await verifyCopy(true);
-      await page.uncheck('#ready');
-      assert(await page.isDisabled('#copy'));
-      await page.click('#change');
-      await checkStart();
-    }
-    await go('ai/');
-    await checkStart();
-    await go('share/');
-    assert.equal(await page.innerText('.showcase'),home);
-    assert.equal(await copy('[data-copy="home"]'),home);
-    await go('');
-    await page.evaluate(()=>{
-      Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
-      document.execCommand=()=>false;
+      requests.add(address.pathname.slice(root.pathname.length));
+      return r.continue();
     });
-    await page.click('[data-agent="chatgpt"]');
-    await page.click('#copy');
-    assert(await page.isVisible('#save-file'));
-    const [txt]=await Promise.all([page.waitForEvent('download'),page.click('#save-file')]);
-    assert.match(fs.readFileSync(await txt.path(),'utf8'),/JSON.parse/);
-    assert.doesNotMatch(await page.innerText('body'),/JSON.parse/);
-    await page.click('.handoff a');
-    await page.waitForURL(root+'studio/');
-    const raw=JSON.stringify(sample);
-    const submit=async s=>{
-      await page.fill('#source',s);
-      await page.click('#composer [type=submit]');
-    };
-    const traffic=[];
-    page.on('request',r=>{if(/^https?:/.test(r.url()))traffic.push(r.url())});
-    for(const bad of ['ordinary text','[]','{"mapping":{}}','{"status":"need_input","message":"private"}',JSON.stringify(example),JSON.stringify({...sample,chapters:[]}),raw.slice(0,-1)]){
-      await submit(bad);
-      assert(await page.isVisible('#error'));
-      assert(await page.isHidden('#book'));
+    page.setDefaultTimeout(12000);
+    return page;
+  }
+  async function layout(page,checkTargets=true) {
+    const results=await page.evaluate(targets=>{
+      const bad=[];
+      if(document.documentElement.scrollWidth>innerWidth+1)bad.push('overflow');
+      for(const x of document.querySelectorAll('a,button,summary,main h1,main h2,.sheet h3,.sheet p,.intro p,.letter p')){
+        const r=x.getBoundingClientRect();
+        if(!r.width||!r.height||x.closest('[hidden]')||(x.closest('details:not([open])')&&!x.matches('summary')))continue;
+        const name=x.id||x.tagName+' '+x.className+' '+(x.getAttribute('href')||x.textContent.slice(0,10));
+        if(r.right>innerWidth+2||r.left< -2)bad.push([name,'position']);
+        if(targets && x.matches('a,button,summary') && (r.height<43.8||r.width<43.8))bad.push([name,'touch',r.width,r.height]);
+      }
+      return bad;
+    },checkTargets);
+    assert.deepEqual(results,[],String(page.viewportSize().width)+' '+page.url()+' '+JSON.stringify(results));
+  }
+  try{
+    for(const [w,h] of [[320,568],[375,812],[390,844],[430,932],[582,1075],[768,1024],[812,375],[1440,900]]) {
+      const page=await view(w,h);
+      const $=s=>page.locator(s);
+      await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.copied=t}}));
+      await page.goto(base(''));
+      await layout(page);
+      assert.equal(await $('textarea,form,input,select,[data-agent],#choose').count(),0);
+      const text=await page.locator('body').innerText();
+      assert.doesNotMatch(text,/JSON|Gemini|DeepSeek|复制年报指令|选择平台|选择模型/);
+      assert.match(text,/Agent/);
+      assert.match(await $('link[rel=canonical]').getAttribute('href'),/ai-wrapped\/$/);
+      assert.equal(await page.evaluate(()=>document.querySelector('#ai-wrapped-paper-flight-v1').content.querySelectorAll('[data-file]').length),5);
+      assert.equal(await $('body > template').isVisible(),false);
+      assert.equal(await $('a[download="ai-wrapped.zip"]').count(),1);
+      assert.equal(await $('a[href="./demo/"]').first().getAttribute('href'),'./demo/');
+      if([320,375,1440].includes(w)){
+        await snap(page,'home-'+w);
+        await snap(page,'full-'+w,true);
+      }
+      await $('.begin').click();
+      assert.equal(new URL(page.url()).hash,'#start');
+      await $('[data-copy="agent"]').click();
+      const call=await page.evaluate(()=>window.copied);
+      assert.equal((call.match(/https:\/\/[^\s]+/g)||[]).join(),home);
+      assert(call.includes('$ai-wrapped') && call.includes('Report.html') && call.includes('模板') && !call.includes('JSON'));
+      assert(await $('#manual-copy').isHidden());
+      if([320,375,1440].includes(w))await snap(page,'install-'+w);
+      await $('#manual summary').click();
+      assert((await $('#manual').innerText()).includes('~/.agents/skills/'));
+      await $('.letter details').last().locator('summary').click();
+      await layout(page);
+      if(w===375){
+        await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined});document.execCommand=()=>false});
+        await $('[data-copy="agent"]').click();
+        assert.equal(await page.evaluate(()=>getSelection().toString()),call);
+        assert(await $('#manual-copy').isVisible());
+        await layout(page);
+        const [download]=await Promise.all([page.waitForEvent('download'),$('a[download="ai-wrapped.zip"]').click()]);
+        assert.equal(download.suggestedFilename(),'ai-wrapped.zip');
+        const bytes=await fs.promises.readFile(await download.path());
+        const sum=createHash('sha256').update(bytes).digest('hex');
+        const expected=(await (await page.request.get(base('ai-wrapped.zip.sha256'))).text()).split(/\s/)[0];
+        assert.equal(sum,expected);
+        assert(bytes.equals(fs.readFileSync(path.join(__dirname,'../docs/ai-wrapped.zip'))));
+      }
+      await $('.horizon a').click();
+      assert(await $('#seed').isVisible());
+      await $('[data-page="clock"]').click();
+      await $('[data-hour="18"]').click();assert.match(await $('#answer').innerText(),/31/);
+      await $('[data-hour="8"]').click();assert.match(await $('#answer').innerText(),/猜中了/);
+      await layout(page);
+      await $('[data-page="clock"]').press('ArrowRight');assert(await $('#mail').isVisible());
+      await layout(page);
+      if([375,1440].includes(w)) await snap(page,'sample-'+w);
+      await $('[data-page="seed"]').click();assert(await $('#seed').isVisible());
+      await page.goto(base('share/'));await layout(page);
+      assert.equal(await $('.showcase').innerText(),home);
+      await $('[data-copy="home"]').click();assert.equal(await page.evaluate(()=>window.copied),home);
+      assert.deepEqual(await $('figure img').evaluate(i=>[i.naturalWidth,i.naturalHeight]),[1080,1920]);
+      if([375,1440].includes(w))await snap(page,'share-'+w,true);
+      await page.close();
     }
-    assert(!(await copy('#repair')).includes(sample.letter));
-    await page.click('#reset');
-    const fence=String.fromCharCode(96).repeat(3);
-    const messy='以下是报告\n'+fence+'json\n'+raw.slice(0,-1)+',}\n'+fence+'\n完成';
-    await page.evaluate(t=>navigator.clipboard.writeText(t),messy);
-    await page.focus('#source');
-    await page.keyboard.press(process.platform==='darwin'?'Meta+v':'Control+v');
-    await page.waitForSelector('#book:not([hidden])');
-    assert.equal(await page.textContent('#letter'),sample.letter);
-    assert.equal(await page.locator('.chapter').count(),3);
-    await page.click('#reveal summary');
-    assert.equal(await page.textContent('#answer'),sample.quiz.answer);
-    await page.click('#back');
-    await page.click('#reset');
-    await page.setInputFiles('#file',{name:'book.json',mimeType:'application/json',buffer:Buffer.from('\ufeff'+raw)});
-    await page.waitForSelector('#book:not([hidden])');
-    assert(await page.locator('#reveal').evaluate(n=>!n.open));
-    assert.equal(await page.textContent('#title'),sample.title);
-    await shot('generated');
-    await page.click('#jump');
-    assert.equal(await copy('#copy'),home);
-    assert(await page.isDisabled('#png'));
-    await page.check('#consent');
-    const [download]=await Promise.all([page.waitForEvent('download'),page.click('#png')]);
-    const png=fs.readFileSync(await download.path());
-    assert.equal(png.readUInt32BE(16),1080);assert.equal(png.readUInt32BE(20),1920);
-    const [html]=await Promise.all([page.waitForEvent('download'),page.click('#download')]);
-    const offline=await browser.newPage({offline:true});
-    await offline.setContent(fs.readFileSync(await html.path(),'utf8'));
-    await offline.click('#jump');
-    assert(await offline.locator('#poster').evaluate(e=>e.naturalWidth===1080));
-    const still=await browser.newPage({offline:true,javaScriptEnabled:false,viewport:{width:393,height:727}});
-    await still.setContent(fs.readFileSync(await html.path(),'utf8'));
-    assert(await still.locator('#letter-page').isVisible());
-    assert.equal(await still.locator('#letter').textContent(),sample.letter);
-    assert.equal(await still.locator('#invite').getAttribute('href'),home);
-    const image=still.locator('#sheets > section:last-child img#poster');
-    assert(await image.isVisible());
-    assert(await image.getAttribute('src')==='data:image/png;base64,'+png.toString('base64'));
-    assert((await image.boundingBox()).width>=269);
-    if(dir)await still.locator('#sheets > section:last-child').screenshot({path:path.join(dir,'studio-static.png')});
-    assert.deepEqual(traffic,[]);
+    for(const part of ['ai/','studio/']){
+      const page=await view(375,812);
+      await page.goto(base(part+'?old=1#old'),{waitUntil:'domcontentloaded'});
+      await page.waitForURL(base('#start'));
+      await page.waitForSelector('[data-copy="agent"]:visible');
+      await page.close();
+    }
+    for(const [part,n] of [['demo/',12],['short/',6]]){
+      const page=await view(375,812);
+      await page.goto(base(part));
+      assert.equal(await page.locator('.page').count(),n);
+      assert.match(await page.locator('.edition').innerText(),/虚构示例/);
+      assert.match(await page.locator('meta[name="ai-wrapped-design"]').getAttribute('content'),/^paper-flight-/);
+      assert.equal(await page.locator('#guide').getAttribute('href'),home);
+      assert.equal(await page.locator('#repo').getAttribute('href'),'https://github.com/rikka314/ai-wrapped');
+      await snap(page,'story-'+n);
+      if(n===12){
+        await page.goto(base(part+'#s9'));await page.waitForSelector('.game.active');
+        const counts=(await page.locator('#hour').getAttribute('data-values')).split(',').map(Number);
+        assert.equal(counts.indexOf(Math.max(...counts)),8);assert.equal(counts[8],31);
+      }
+      await page.goto(base(part+'#s'+(n-1)));await page.waitForSelector('.mail.active');
+      await page.locator('#unseal').tap();assert(await page.locator('#letterText').isVisible());
+      await page.locator('.mailtools [data-jump]').tap();await page.waitForSelector('.send.active');
+      await snap(page,'postcard-'+n);
+      await page.close();
+    }
+    const simple=await view(375,812,false);
+    await simple.goto(base(''));
+    assert(await simple.locator('[data-copy]').isHidden());
+    assert(await simple.locator('a[download]').isVisible());
+    assert(await simple.locator('#seed').isVisible());
+    await simple.locator('#manual summary').click();
+    assert((await simple.locator('#manual').innerText()).includes('SKILL.md'));
+    await layout(simple);
+    await simple.close();
     assert.deepEqual(errors,[]);
-    console.log('PASS: 30 responsive views, 6 AI routes, export gating, clipboard fallback, JSON paste/import, repair, quiz, zero uploads, share consent, PNG, offline HTML.');
+    console.log('PASS: 8 viewports, public template, copy/blocked clipboard, skill ZIP and checksum, keyboard, two stories, deep links, cards, old URLs, JS off. GET paths:',[...requests].sort().join(' '));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

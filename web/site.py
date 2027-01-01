@@ -1,46 +1,110 @@
-"""Build the static site and package the JSON instructions for clipboard use."""
+"""Build a static showcase, verified HTML layout and reproducible Agent Skill ZIP."""
+from hashlib import sha256
+from html import escape
+from io import BytesIO
 from pathlib import Path
-import sys,json
-ROOT = Path(__file__).resolve().parent.parent
+import sys
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
 DOCS=ROOT/'docs'
 sys.path.insert(0,str(ROOT/'scripts'))
-import art
-URL='https://rikka314.github.io/ai-wrapped/'
+import art, design, doctor
+
+URL=design.HOME
 REPO='https://github.com/rikka314/ai-wrapped'
-guide=(WEB/'guide.txt').read_text(encoding='utf8').strip()
-engine=(WEB/'site.source.js').read_text(encoding='utf8')
-(DOCS/'site.js').write_text(engine.replace('__GUIDE__',json.dumps(guide,ensure_ascii=False)),encoding='utf8')
-# Keep old bookmarks usable without displaying the instructions in a browser.
-(DOCS/'prompt.txt').write_text('AI Wrapped · '+URL+'\nJSON 生成说明请见 https://raw.githubusercontent.com/rikka314/ai-wrapped/main/web/guide.txt\n',encoding='utf8')
-(DOCS/'media/mountains.svg').write_text(art.landscape(),encoding='utf8')
-mark=art.svg('0 0 32 32','<path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/>')
-git=art.svg('0 0 24 24','<path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/>','arrow')
-copy=art.svg('0 0 24 24','<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>','icon')
-def render(sub,title,description,body):
+CALL=(f'请打开 {URL} 读取本页的纸飞机 HTML 模板并使用 $ai-wrapped Skill。'
+      '如果还没安装，先从该页下载并检查 Skill 包，安装到本机用户技能目录，保留已有修改。'
+      '用我已授权的 Codex、ChatGPT 对话与记忆、其他已连接个人设备的记录制作 2026 年度回顾。'
+      '标明实际覆盖，保留 AI 来信和独立分享页。直接交付可离线打开的 Report.html，不要上传个人资料。')
+MARK=art.svg('0 0 32 32','<path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/>')
+ARROW=art.svg('0 0 24 24','<path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/>','arrow')
+COPY=art.svg('0 0 24 24','<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>','icon')
+
+
+def bundle():
+    stream=BytesIO()
+    with zipfile.ZipFile(stream,'w') as archive:
+        for name in sorted(doctor.BUNDLE):
+            path=ROOT/name
+            if path.resolve()!=path or not path.is_file():
+                raise ValueError(f'Expected a regular Skill asset: {name}')
+            item=zipfile.ZipInfo('ai-wrapped/'+name,(2026,1,1,0,0,0))
+            item.create_system=3
+            item.external_attr=0o100644 << 16
+            archive.writestr(item,path.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    return stream.getvalue()
+
+
+def render(sub,title,description,body,parts,size):
     base='../' if sub else './'
-    nav=f'''<header><div class="wrap mast"><a href="{base}" data-home="{URL}" class="brand">{mark} AI WRAPPED</a><nav aria-label="网站导航"><a href="{base}share/" class="wide">分享</a><a class="import" href="{base}studio/"><span aria-hidden="true">{{ }}</span> 粘贴 JSON</a></nav></div></header>'''
-    footer=f'''<footer class="wrap"><a class="brand" href="{base}">{mark} AI WRAPPED</a><a href="{base}studio/">粘贴 JSON</a><a href="{base}share/">分享卡</a><a href="{REPO}">GitHub {git}</a></footer>'''
-    image=URL+'media/'+('share.png?v=6' if sub=='share/' else 'cover.png')
-    place=DOCS/sub
-    place.mkdir(exist_ok=True)
+    home=base if sub else ''
+    nav=f'''<header><div class="wrap mast"><a href="{base}" class="brand">{MARK} AI WRAPPED</a>
+    <nav aria-label="网站导航"><a class="browse" href="{home}#issue">样刊</a><a class="wide" href="{base}share/">分享</a>
+    <a class="get" href="{home}#start">获取 Skill <span aria-hidden="true">↓</span></a></nav></div></header>'''
+    footer=f'''<footer class="wrap"><a class="brand" href="{base}">{MARK} AI WRAPPED</a>
+    <a href="{base}demo/">年报样刊</a><a href="{base}share/">分享邀请卡</a><a href="{REPO}">GitHub {ARROW}</a></footer>'''
+    for k,v in {'@sky':art.sky(),'@seed':art.seed(),'@plane':art.plane(),'@repo':REPO,'@url':URL,'@copy':COPY,'@arrow':ARROW,
+                '@revision':design.revision(parts),'@size':str(round(size/1024))}.items():
+        body=body.replace(k,v)
+    backup='<p class="backup" id="manual-copy" hidden></p>'
+    where='<p id="copy-result" role="status"></p>' if not sub else '<p class="note">'
+    body=body.replace(where,backup+where)
+    target=DOCS/sub
+    target.mkdir(exist_ok=True)
+    image=URL+'media/'+('share.png' if sub else 'cover.png')+'?v=8'
+    meta='' if sub else f'''<meta name="ai-wrapped-request" content="{escape(CALL,quote=True)}">
+<link rel="alternate" type="application/zip" href="./ai-wrapped.zip" title="ai-wrapped Agent Skill">'''
     content=f'''<!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{description}">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#faf4e5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="{URL}{sub}"><link rel="icon" href="{base}media/mark.svg">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{image}"><meta property="og:url" content="{URL}{sub}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{base}style.css?v=7"><script defer src="{base}site.js?v=7"></script>
+{meta}
+<link rel="stylesheet" href="{base}style.css?v=8"><script defer src="{base}site.js?v=8"></script>
 </head><body>{nav}<main>{body}</main>{footer}
 <div id="feedback" role="status" aria-live="polite"></div>
+{design.package(parts) if not sub else ''}
 </body></html>'''
-    for a,b in {'@flow':(WEB/'ai.html').read_text(encoding='utf8'),'@baseStudio':base+'studio','@sky':art.sky(),'@repo':REPO,'@url':URL,'@copy':copy,'@arrow':git}.items():
-        content=content.replace(a,b)
-    (place/'index.html').write_text(content,encoding='utf8')
-for sub,template,title,desc in [
-    ('','home','AI Wrapped · 这一年，你问了什么？','把一年里与 AI 的对话折成一份可翻阅的年报。选择 AI，带回 JSON，在浏览器里生成私人年报。'),
-    ('ai/','ai','AI Wrapped · 选择常用的 AI','按平台准备记录，复制指令，把 AI 返回的 JSON 粘贴到年报生成页。'),
-    ('share/','share','AI Wrapped · 寄一张纸飞机','把纸飞机邀请卡寄给朋友。微信扫码打开首页，选择 AI，生成自己的年度回顾。')]:
-    render(sub,title,desc,(WEB/(template+'.html')).read_text(encoding='utf8'))
+    if not sub:
+        assert design.extract(content)==parts
+        assert len(content.encode('utf8'))<design.LIMIT
+    (target/'index.html').write_text(content,encoding='utf8')
+
+
+def main():
+    (DOCS/'media').mkdir(parents=True,exist_ok=True)
+    parts=design.bundled()
+    stylesheet=(WEB/'site.css').read_text(encoding='utf8')
+    for name,colour in design.palette(parts['book.css']).items():
+        stylesheet=stylesheet.replace('@'+name,colour)
+    (DOCS/'style.css').write_text(stylesheet,encoding='utf8')
+    data=bundle()
+    (DOCS/'ai-wrapped.zip').write_bytes(data)
+    (DOCS/'ai-wrapped.zip.sha256').write_text(sha256(data).hexdigest()+'  ai-wrapped.zip\n',encoding='ascii')
+    (DOCS/'site.js').write_bytes((WEB/'site.source.js').read_bytes())
+    (DOCS/'media/mountains.svg').write_text(art.landscape(),encoding='utf8')
+    (DOCS/'media/mark.svg').write_bytes((ROOT/'assets/mark.svg').read_bytes())
+    for sub,template,title,desc in [
+        ('','home','AI Wrapped · 这一年，你问了什么？','专为 Agent 设计的年度回顾 Skill。阅读互动样刊，获取纸飞机模板，用 Codex 把你与 AI 的对话做成一份离线年报。'),
+        ('share/','share','AI Wrapped · 寄一张纸飞机','保存公共邀请卡，微信扫码打开年报展示页，阅读纸飞机特刊，获取 Agent Skill。')]:
+        render(sub,title,desc,(WEB/(template+'.html')).read_text(encoding='utf8'),parts,len(data))
+    # Keep previously distributed URLs useful without accepting data or forwarding query strings.
+    for folder in ('ai','studio'):
+        (DOCS/folder).mkdir(exist_ok=True)
+        (DOCS/folder/'index.html').write_text(f'''<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="canonical" href="{URL}"><meta http-equiv="refresh" content="0;url=../#start">
+<title>AI Wrapped · Agent Skill</title></head><body><a href="../#start">前往 AI Wrapped，获取 Agent Skill</a></body></html>
+''',encoding='utf8')
+    (DOCS/'prompt.txt').write_text('AI Wrapped · Agent Skill\n'+CALL+'\n',encoding='utf8')
+    print('Template',design.revision(parts),'· Skill',len(data),'bytes')
+
+
+if __name__=='__main__':
+    main()

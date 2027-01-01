@@ -8,45 +8,30 @@
 4. 私人版只放经过筛选的短句。分享图默认只放年份、称号、原创短句与固定的项目入口。不要在分享版包含私人原文、姓名、私人网址、学校、设备、内部链接或个人元数据。确认没有把整个聊天库渲染进网页，哪怕只用于隐藏彩蛋。
 5. 有 UI/UX Pro Max 时先做相关的设计系统查询，按项目调整。沿用米白纸、朱红太阳、蓝色山峦与纸飞机。为每年改写语气、故事、画面细节和结尾。原创配乐使用可用的 Sound 工具。生成失败时留静音，不下载现有歌曲。
 
-## 制作
+## 直接写 HTML
 
-自带的纸飞机主题是一个可工作的实现。适合用「提问、动手、回望」讲故事。若和记录不搭，复制 scripts、assets 与 docs/share.js 到工作区，替换 art.py、模板和段落顺序，不改已安装的共享版本。保留安全转义、来源验证和测试接口。数据少时可删减，不为填满版面臆造。
+`prepare` 生成带候选引文的私人编辑稿 `draft.html`。由 Agent 自己编辑，保留属性和标签，只替换可读内容与证据标记。生成器只取文字，不执行草稿。保留原生换行，用 `&amp;`、`&lt;`、`&gt;` 表示特殊字符，属性中的引号写作 `&quot;`。不加脚本、嵌套标签和外部资源。所有「待编辑」都要完成。
 
-在私有暂存目录中创建 story.json。每个引文对象用 evidence.json 的 id 和原话的连续子串，可提供 conversation 以便官方导出后重绑。交付前复核所有文案，包括日期、节选、转述与标题。字段如下。
+- 检查 article 的 data-edition。short 对应 6 屏，full 对应 12 屏。短篇只需 intro、sky 和 last 三段不重复的原话。材料充足时再用长篇。data-source 是长篇主统计来源，data-focus 指向实际存在的一个月份。
+- 每个 blockquote 的 data-id 必须对应 evidence.json 中的一条用户消息，正文是原话的连续子串。保留 data-thread，便于补充官方导出后按唯一原文重绑。换引文时一并更新相关标识。无明确日期就不标月份。data-month 放两三字的标签，按原文日期归月，同月只能有一个。证据不在稿中时可以增加 `<span data-support="已核实的消息ID"></span>`，不要用助手的口头承诺证明行动成功。
+- 每个 data-copy 元素前都有中文字段名。name、title、subtitle 是称呼、年题和引子。年题宜两行，每行四至五个字。first_head、first_tag、first_action 组成第一个故事。night_head 和 night_note 写星图彩蛋。ending、wish 是年度寄语与祝愿，和下面的信分开。echo 是统计词表中的常用短句，可留空。
+- data-terms 的正文每行一个已统计的词。data-topic 的属性为主题名，正文每行一个选词。需要增添时复制同类元素。data-trail 用「时间或来源」作属性，正文写一条有依据的变化，通常三到四条。data-note 说明样本、遗漏的来源和设备、统计口径、可能的偏差及主要依据。
+- letter_title、letter、letter_from 单独组成信纸。保留旧信时逐字比对，含段落、空行和署名。badge 与 share 是给外界看的称号和短句，最多 14 和 32 字。手动核对，不得复用私人原话、个人姓名或账号。海报标题也要检查。机器过滤只覆盖部分明显风险。
 
-| 字段 | 内容 |
-|---|---|
-| name, title, subtitle | 私人称呼，适配两行的年题，简短引子。换行用 JSON 转义 |
-| main | 取 codex 或 chatgpt。只采用该来源的已定年发言做主图 |
-| quotes | 五个命名引文对象。intro 首个故事，again 追问，idea 念头，sky 夜空页或另一项发现，last 收尾。对象形如 {"id":"…","quote":"…","conversation":"…"} |
-| first_head, first_tag, first_action | 第一个故事的标题、时间旁说明、展开追问的按钮 |
-| months_head, focus, months | 标题、默认月份整数、引文对象数组。每个对象另加两三字 label。按日期自动归月，缺失的月不补写 |
-| echo, terms | echo 为选词表里的常用短句，留空则使用最常见的选词。terms 是两个数组，分别放你和 AI 的候选词，各约 8–12 个 |
-| topics | 可选。每个对象含 name 及 terms 字符串数组。按字面匹配统计，声明覆盖重叠 |
-| work_head, trail | 项目标题，三到四个由时间来源标签和一句话组成的二元数组 |
-| night_tag, night_head, night_note | 彩蛋的来源、标题和揭晓内容 |
-| badge, ending, wish, share | 称号（最多 14 字）、私人信、简短祝愿和可公开海报短句（最多 32 字） |
-| letter_title, letter, letter_from | 私人信标题、保留原始段落的正文字符串、署名。用户指定旧版信件时须逐字保留。旧格式缺少 letter 时可兼容读取 |
-| support | 支撑非引语断言的额外消息 ID 数组。检查改版后是否仍存在 |
-| notes | 说明标题与内容组成的二元数组，列明样本范围、缺口、解读依据与设备例外 |
+## 排版、验收和交付
 
-可先运行 `python3 -B scripts/story_seed.py "$PRIVATE/run1" "$PRIVATE/story.json"` 生成受限目录下的空白文案骨架和可追溯候选。逐条阅读后改写并移除全部占位符。自动推荐永远不能替代编辑。若生成报告时发现引用已失效，回到同一会话查证并纠正。
+在 Skill 根目录运行，变量指向绝对路径。先编辑稿件，直接交付成品文件。默认输出目录中只有 Report.html。
 
 ```sh
-python3 -B scripts/run.py make --private "$PRIVATE/run1" --story "$PRIVATE/story.json" \
-  --music "$PRIVATE/original.m4a" --out "$OUTPUT" --qa "$PRIVATE/screens"
+python3 -B scripts/run.py make --private "$PRIVATE/run1" --out "$OUTPUT" --qa "$PRIVATE/qa1"
 node scripts/interaction.mjs "$OUTPUT/Report.html"
-python3 -B -m unittest discover -s tests
 ```
 
-无需音乐时省略 --music。生成 HTML 仅需 Python，使用 --html-only。PDF、PNG 和浏览器测试需要 Node、Playwright 包和 Chromium 或已安装的 Chrome。PW_MODULE_PATH 与 CHROME_PATH 可指向包目录和浏览器二进制。仅渲染由自己构建且已检查的可信网页。报告可以从本地打开，整套资源内嵌，没有服务器依赖。某些手机文件管理器只允许静态预览，须提供直接可读的 PDF。
+默认读取 run1/draft.html，也可用 `--draft "$PRIVATE/short.html"`。不需要用户写数据、复制代码或在网页中加工。每次更改后使用全新成品和 QA 目录，保留旧版。
 
-## 玩法和交付物
+- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
+- **纯 Python**　无浏览器依赖时运行 make，去掉 `--qa` 并加 `--html-only`。将内嵌可缩放的 SVG 明信片。可用浏览器时优先使用默认模式，内嵌高清 PNG。PDF、图片导出和交互测试需要 Node、Playwright 与 Chrome 或 Chromium。可将 PW_MODULE_PATH、CHROME_PATH 设为包目录与浏览器程序的绝对路径。
+- **额外文件**　只有用户需要时加 `--extras`，生成 Report.pdf、Poster.png、Letter.png、Share.png。只有明确要求统计文件时加 `--metrics`。如有已授权原创音频，可加 `--music "$PRIVATE/original.m4a"`。省略时无声，播放须由用户触发。
+- **验收**　仅渲染本次受信构建的页面。查看私人 QA 目录的 qa.json，检查错误、文字溢出、触控尺寸、缺图、缩放与横屏。逐一查看手机、桌面、200% 字号、信件、明信片和打印分页。实测拆信、收信、导航、无脚本预览、减少动效、键盘和离线阅读。有二维码识别工具时解码，核对目标和图上完整网址一致，不能含个人参数。未实测真机时明确说明。测试文件均保留在临时目录。
 
-模板现场计算 24 小时竞猜与季度话题占比。相同最高值并列。6 类公开词表可能重叠，名称与分母在话题弹窗里可查。连续对话仅计算同会话中相邻发言间隔不超过三小时的交替问答。跨设备同日活跃不能证明跨端接续了同一项工作。盲盒每轮无放回抽取，打印版只展示其中两张。工具不会推测睡眠、消费、使用时长或人群排位。
-
-保留 Report.html、Report.pdf、Metrics.json 作为私人文件。Poster.png 是封面海报，Share.png 是印有展示页网址和微信扫码入口的独立明信片。务必分别检查两张 PNG。通过 scripts/postcard.mjs 和 docs/share.js 在构建时生成一张 1080 × 1920 PNG，HTML 直接内嵌，打印和下载复用同一个图源。没有 Node 的纯 Python 构建会内嵌相同版式的 SVG，插画细节略有差异。图上印出的完整网址与二维码内容都应为公开年报首页地址，保留仓库署名。禁用脚本后检查明信片的可见尺寸、二维码与信件内容，确认数据说明位于结尾故事之前。任何个人作品均不放进公开仓库或 Pages 目录。
-
-## 核验
-
-打开 qa.json，检查错误、文字溢出、触控尺寸、缺图、缩放与横屏。人工查看最小屏、常用手机、电脑、200% 字号、PDF 每一页和海报。确认对比度、阅读顺序、日期、星图、音乐开关、键盘、减少动效、安全区和超长文本。检查页面无外部请求，PNG 不带私人数据。真实手机未验证时明确说明。若证据范围变化，重新审阅署名、样本标记、口径和寄语。
+长篇的时钟只计有可靠时刻的发言，最高值并列时都算猜中。季度话题分母是本季度有日期的个人发言，词表允许重叠。连续问答按同一会话中相邻发言间隔不超过三小时的交替记录计算。跨设备同日活跃无法证明同一项目接续。盲盒每轮无放回，打印版展示其中两张。短篇省略不可靠的时间和总量统计。

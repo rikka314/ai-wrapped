@@ -1,21 +1,10 @@
 /** Interaction smoke tests. No user profile, no servers and no external requests. */
-import {createRequire} from 'node:module';
+import {startBrowser} from './browser.mjs';
 import {readFile} from 'node:fs/promises';
-import {homedir} from 'node:os';
-import {join} from 'node:path';
 import assert from 'node:assert/strict';
-const require=createRequire(import.meta.url);
-let chromium;
-for(const lib of [process.env.PW_MODULE_PATH,'playwright',join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright')].filter(Boolean)){
-  try{chromium=require(lib).chromium;break}catch{}
-}
-if (!chromium)throw Error('Set PW_MODULE_PATH to a local Playwright module');
 const source=await readFile(process.argv[2],'utf8');
 assert.match(source,/<meta name="generator" content="ai-wrapped">/);
-let browser;
-try {
-  browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'});
-} catch {browser=await chromium.launch()}
+const browser=await startBrowser();
 try{
  const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,reducedMotion:'reduce',offline:true});
  const errors=[];
@@ -27,43 +16,54 @@ try{
  const tap=async s=>l(s).first().tap();
  const wait=async s=>l(s).waitFor({state:'visible'});
  await tap('.start');await wait('.find.active');
- await tap('summary');assert(await l('.aside[open]').count());
- await tap('#next');await wait('.numbers.active');
- await l('#month').press('Home');assert.equal(await l('#month').inputValue(),'1');
- await tap('#index');await tap('#menu [data-jump="5"]');await wait('.months.active');
- for(const b of await l('button[data-month]').all()){
-    await b.tap();const month=await b.getAttribute('data-month');
-    assert(await l('[data-memory="'+month+'"]').isVisible());
+ const brief=await l('body').getAttribute('data-edition')==='short';
+ assert.equal(await l('.page').count(),brief?6:12);
+ if(brief){
+   assert.equal(await l('#hour,#month,.numbers,.rhythm,.words,.months,#topic').count(),0);
+   await tap('#next');
+ }else{
+   await tap('summary');assert(await l('.aside[open]').count());
+   await tap('#next');await wait('.numbers.active');
+   await l('#month').press('Home');assert.equal(await l('#month').inputValue(),'1');
+   await tap('#index');await tap('#menu [data-jump="5"]');await wait('.months.active');
+   for(const b of await l('button[data-month]').all()){
+      await b.tap();const month=await b.getAttribute('data-month');
+      assert(await l('[data-memory="'+month+'"]').isVisible());
+   }
+   await tap('#next');await wait('.words.active');await tap('[data-side="1"]');assert(await l('[data-cloud="1"]').isVisible());
+   await tap('#topic');await wait('#interests[open]');
+   assert.equal(await l('#interests .seasons li').count(),4);
+   await tap('#interests summary');await wait('#interests details[open] p:first-of-type');
+   await tap('#interests [data-close]');
+   await tap('#index');await tap('#menu [data-jump="8"]');
  }
- await tap('#next');await wait('.words.active');await tap('[data-side="1"]');assert(await l('[data-cloud="1"]').isVisible());
- await tap('#topic');await wait('#interests[open]');
- assert.equal(await l('#interests .seasons li').count(),4);
- await tap('#interests summary');await wait('#interests details[open] p:first-of-type');
- await tap('#interests [data-close]');
- await tap('#index');await tap('#menu [data-jump="8"]');await wait('.night.active');await tap('.look');await wait('.night.lit');
- await tap('#next');await wait('.game.active');
- const counts=(await l('#hour').getAttribute('data-values')).split(',').map(Number);
- assert.equal(counts.length,24);
- assert(!await l('.solution').isVisible());
- await l('#hour').fill(String(counts.lastIndexOf(Math.max(...counts))));
- await tap('#guess');await wait('.solution');
- assert.equal(await l('#verdict').textContent(),'猜中了！');
- await l('#hour').press('Home');
- assert.equal(await l('.dialnote').textContent(),counts[0].toLocaleString('en-US')+' 条');
- const seen=new Set(), n=await l('.factlist article').count();
- assert(n>0);
- for(let i=0;i<n;i++){
-    await tap(i?'#another':'#draw');await wait('#blind[open]');
-    const kind=await l('#prize article').getAttribute('data-fact');
-    assert(kind&&!seen.has(kind));seen.add(kind);
+ await wait('.night.active');await tap('.look');await wait('.night.lit');
+ if(!brief){
+   await tap('#next');await wait('.game.active');
+   const counts=(await l('#hour').getAttribute('data-values')).split(',').map(Number);
+   assert.equal(counts.length,24);
+   assert(!await l('.solution').isVisible());
+   await l('#hour').fill(String(counts.lastIndexOf(Math.max(...counts))));
+   await tap('#guess');await wait('.solution');
+   assert.equal(await l('#verdict').textContent(),'猜中了！');
+   await l('#hour').press('Home');
+   assert.equal(await l('.dialnote').textContent(),counts[0].toLocaleString('en-US')+' 条');
+   const seen=new Set(), n=await l('.factlist article').count();
+   assert(n>0);
+   for(let i=0;i<n;i++){
+      await tap(i?'#another':'#draw');await wait('#blind[open]');
+      const kind=await l('#prize article').getAttribute('data-fact');
+      assert(kind&&!seen.has(kind));seen.add(kind);
+   }
+   await tap('#another');assert(!await l('#blind').isVisible());
+   await tap('#draw');assert.equal(await l('#prize article').count(),n);
+   await tap('#blind [data-close]');
  }
- await tap('#another');assert(!await l('#blind').isVisible());
- await tap('#draw');assert.equal(await l('#prize article').count(),n);
- await tap('#blind [data-close]');
  await tap('#next');await wait('.end.active');await tap('.endnav [data-note]');await wait('#info[open]');
  await page.keyboard.press('Escape');assert(!await l('#info').isVisible());
- await tap('.endnav [data-jump="11"]');
+ await tap('.endnav [data-jump]');
  const hasMail=Boolean(await l('#unseal').count());
+ assert(hasMail,'Expected a private letter');
  if(hasMail){
    await wait('.mail.active');
    assert(!await l('#letterText').isVisible());
@@ -99,7 +99,7 @@ try{
  assert.deepEqual(errors,[]);
  const fallback=await browser.newPage({javaScriptEnabled:false,offline:true,viewport:{width:375,height:812}});
  await fallback.setContent(source);
- for(const sel of ['.printmonths','#notes','.reveal','.solution','.factlist','#shareImage','#guide','.staticTopics']) assert(await fallback.locator(sel).isVisible());
+ for(const sel of ['#notes','.reveal','#shareImage','#guide',...(brief?[]:['.printmonths','.solution','.factlist','.staticTopics'])]) assert(await fallback.locator(sel).isVisible());
  if(hasMail){
    assert(await fallback.locator('#letterText').isVisible());
    assert(!await fallback.locator('#unseal').isVisible());
@@ -133,13 +133,15 @@ try{
  await aboveFooter('#guide');
  assert.equal(await small.evaluate(()=>getSelection().toString()),url);
  await small.close();
- // A second, synthetic peak must also count as a correct answer.
- const tie=Array.from({length:24},(_,i)=>i===0||i===23?2:1);
- await page.setContent(source.replace(/(id="hour"[^>]*data-values=")[0-9,]+"/,(_,before)=>before+tie.join(',')+'"'));
- await l('#hour').fill('23');await tap('#guess');
- assert.equal(await l('#verdict').textContent(),'猜中了！');
- await tap('#guess');assert(!await l('.solution').isVisible());
- await tap('#guess');assert.equal(await l('#verdict').textContent(),'这次没猜中。');
+ if(!brief){
+   // A second, synthetic peak must also count as a correct answer.
+   const tie=Array.from({length:24},(_,i)=>i===0||i===23?2:1);
+   await page.setContent(source.replace(/(id="hour"[^>]*data-values=")[0-9,]+"/,(_,before)=>before+tie.join(',')+'"'));
+   await l('#hour').fill('23');await tap('#guess');
+   assert.equal(await l('#verdict').textContent(),'猜中了！');
+   await tap('#guess');assert(!await l('.solution').isVisible());
+   await tap('#guess');assert.equal(await l('#verdict').textContent(),'这次没猜中。');
+ }
  assert.deepEqual(errors,[]);
- console.log('PASS: navigation, details, months, voices, quarterly leaders, constellation, clock with ties, all memory draws, letter, share PNG and URL, modal, keys, audio, static fallback and zero requests.');
+ console.log(brief?'PASS: short edition, navigation, constellation, letter, sharing, static fallback and zero requests.':'PASS: navigation, details, months, voices, quarterly leaders, constellation, clock with ties, all memory draws, letter, share PNG and URL, modal, keys, audio, static fallback and zero requests.');
 } finally {await browser.close()}

@@ -62,7 +62,7 @@ def prepare(records, metrics, source):
         except (TypeError, ValueError, AttributeError):
             skipped['undated'] += 1
             continue
-        if day.year != year or day > cutoff.date() or (stamp and stamp >= cutoff):
+        if day.year != year or day > cutoff.date() or (stamp and stamp >= cutoff) or (not stamp and day == cutoff.date() and cutoff.time() == datetime.min.time()):
             skipped['outside'] += 1
             continue
         if r.get('id'):

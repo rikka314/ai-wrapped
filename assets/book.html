@@ -1,14 +1,16 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="generator" content="ai-wrapped">
+<meta name="ai-wrapped-design" content="paper-flight-$design_id">
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f2df"><title>$title</title><style>$css</style></head>
-<body>
+<body data-edition="$edition">
 <header><button aria-label="回到封面" data-jump="1">$brand</button>
 <div class="controls"><button id="sound" hidden aria-label="播放原创音乐" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
 <button id="index" aria-label="章节目录" aria-haspopup="dialog"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H15"/></svg></button></div></header>
 <main>$sections
-<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">$topics</div></section></noscript>
+$static_topics
 <section id="notes" class="appendix"><h2>$year　数据说明</h2><div class="method">$notes</div></section>
 $closing</main>
 <footer><span id="pos" aria-live="polite"></span><div class="progress"><i></i></div>

@@ -28,10 +28,10 @@ const views = [[375, 812], [812, 375], [390, 844], [768, 1024], [1440, 900], [32
                [375, 812, 2], [1024, 768]];
 
 async function openDeck(width, height, {scale = 1, print = false, scheme = 'light', zoom = 1,
-                                        poster = false, motion = 'reduce'} = {}) {
+                                        poster = false, motion = 'reduce', script = true} = {}) {
   const ctx = await browser.newContext({
     viewport: {width, height}, deviceScaleFactor: scale, reducedMotion: motion,
-    colorScheme: scheme, offline: true, serviceWorkers: 'block',
+    colorScheme: scheme, javaScriptEnabled: script, offline: true, serviceWorkers: 'block',
     hasTouch: width < 1025, isMobile: width < 1025, acceptDownloads: false
   });
   const page = await ctx.newPage();
@@ -62,7 +62,7 @@ async function openDeck(width, height, {scale = 1, print = false, scheme = 'ligh
       });
     }, zoom);
   }
-  await page.evaluate(async () => {
+  if (script) await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map(im => im.decode().catch(() => {})));
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -119,7 +119,7 @@ async function audit(width, height, zoom = 1) {
   summary.tests.push({label, scheme, motion, ...metrics});
   if (metrics.horizontalOverflow > 2 || metrics.brokenImages ||
       metrics.reducedMotion !== (motion === 'reduce') ||
-      metrics.clipped.some(e => e.kind === 'page width or hidden')) {
+      metrics.textWarnings.length || metrics.undersize.length || metrics.clipped.length) {
     errors.push({label, reason: 'Layout, media or image check failed. See metrics in qa.json.'});
   }
   // Per-screen captures avoid full-page limits and preserve fixed navigation.
@@ -140,6 +140,19 @@ try {
   const page = await openDeck(420, 760, {print:true});
   summary.screens = await page.locator('.page').count();
   summary.appendices = await page.locator('.appendix:not(.page)').count();
+  summary.printOverflow = await page.evaluate(() =>
+    [...document.querySelectorAll('.page,.appendix')].flatMap((el, i) => {
+      const overflow = el.scrollHeight - el.clientHeight;
+      if (overflow < 3) return [];
+      // Scenery may intentionally bleed. Check the text boxes instead of the illustration.
+      const bounds=el.getBoundingClientRect();
+      const text=[...el.querySelectorAll('p,h1,h2,li,blockquote,.lettercopy,.method,.printmonths')];
+      return text.some(part=>{
+        const r=part.getBoundingClientRect();
+        return r.width && (r.bottom>bounds.bottom+2 || r.top<bounds.top-2);
+      }) ? [i+1] : [];
+    }));
+  if (summary.printOverflow.length) errors.push({reason:'Printed text extends beyond the page. Shorten the copy or revise layout.'});
   const pdf = await page.pdf({preferCSSPageSize:true, width:'420px', height:'760px',
                               printBackground:true, tagged:true, displayHeaderFooter:false});
   summary.pdfPages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
@@ -165,6 +178,14 @@ try {
   summary.sharePixels = [postcard.readUInt32BE(16),postcard.readUInt32BE(20)];
   if (summary.sharePixels.join('x') !== '1080x1920') throw Error('Unexpected Share.png dimensions');
   await card.context().close();
+  // The static view is the source of the private letter, even if the interactive
+  // envelope starts closed. This file must never go into a public share packet.
+  const mail = await openDeck(420,760,{scale:3,script:false});
+  if (!await mail.locator('#letterText').isVisible()) throw Error('Missing private letter');
+  const letter = await mail.locator('.mail').screenshot({animations:'disabled',scale:'device'});
+  summary.letterPixels = [letter.readUInt32BE(16),letter.readUInt32BE(20)];
+  await mail.context().close();
+  await save(join(out, 'Letter.png'),letter);
   await save(join(out, 'Report.pdf'),pdf);
   await save(join(out, 'Poster.png'),png);
   await save(join(out, 'Share.png'),postcard);

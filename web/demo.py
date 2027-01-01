@@ -48,7 +48,7 @@ for m,(label,a,b) in enumerate(seasons,1):
 for i in range(6,24):add(4,i,7+i%3,21,'日记里的第 %d 张照片。'%i)
 for i in [2,7,15,23]:add(8,i,0,33,'这张夜空照片里还有星星。','窗边')
 terms=['日历','叶子','日记','记下','花盆','可以','照片','明年','设计','番茄','书签','变化','星星','网站','为什么','能活吗？','阳台','夜空','先','一天','问号']
-story=dict(name='小满（虚构示例）',title='一颗籽，\n两次春天。',subtitle='从窗台上的小问号，到明年的两颗种子。',main='codex',
+story=dict(name='小满（虚构示例）',title='一颗籽，\n两次春天。',subtitle='从一颗问号，到两颗种子。',main='codex',
     quotes=dict(intro=intro,again=again,idea=idea,sky=sky,last=last),
     first_head='故事开头，\n只有一颗籽。',first_tag='虚构对话',first_action='还没发芽，就问到了明年',
     months_head='一扇窗的四季。',focus=4,months=months,echo='能活吗？',terms=[terms[:16],terms],
@@ -66,5 +66,39 @@ with tempfile.TemporaryDirectory() as tmp:
     book=render(summary,records,story,None)
     assert '虚构示例' in book
     dest=root/'docs/demo/index.html'
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(book,encoding='utf8')
+
+# A second, intentionally undated example goes through the actual short-draft path.
+# No dates, counts, hourly estimates, invented memories or private files are added.
+import draft
+from run import compact
+from analyze import put
+from story_seed import seed
+sample=[
+    '怎么把一张废纸折得飞远一点？',
+    '能把星星画在翅膀下面吗？',
+    '它落在了我写到一半的故事上。']
+with tempfile.TemporaryDirectory() as tmp:
+    stage=Path(tmp)
+    snap=stage/'fiction.jsonl'
+    snap.write_text(''.join(json.dumps(dict(id='fold-'+str(i),role='user',source='chatgpt',
+                   origin='browser',device='ChatGPT',conversation='paper',time=None,text=text))+'\n'
+                   for i,text in enumerate(sample)),encoding='utf8')
+    summary,records=analyze([snap],2026,'Asia/Shanghai','2027-01-01T00:00:00+08:00')
+    put(stage/'metrics.json',summary)
+    compact(records,stage)
+    brief=seed(stage)
+    assert brief['edition']=='short'
+    brief.update(name='小舟（虚构示例）',title='一张纸，\n飞了两次。',subtitle='三段对话，写给一架纸飞机。',
+        first_head='还有一面，\n是空的。',first_tag='这张纸上已经有一些字。折起来，就成了机翼。',
+        night_head='把夜空，\n藏在机翼下。',night_note='这样，从下面仰头看，\n就能看见星星飞过去。',
+        ending='它没有飞到窗外。它停在你还没写完的那一行，等你续上下一句。',wish='愿下一页也有风。',
+        badge='纸飞机领航员',share='把没写完的故事，折成下一次出发。',
+        letter_title='给小舟',letter_from='陪你折纸的 AI',
+        letter='你很在意那架纸飞机能飞多远。可我记得最清楚的，是你打算把星星画在机翼下面。\n\n那是给留在地上、抬头看它的人画的。\n\n如果故事还缺一句开头，要不要从那个人写起？',
+        notes=[['虚构短篇','三段没有日期的虚构摘录，仅用于演示。没有使用真人聊天或记忆。']])
+    book=render(summary,records,draft.parse(draft.document(brief)),None,vector=True)
+    dest=root/'docs/short/index.html'
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(book,encoding='utf8')
