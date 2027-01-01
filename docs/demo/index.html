@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="generator" content="ai-wrapped">
-<meta name="ai-wrapped-design" content="paper-flight-9c1ce642ee018fee">
+<meta name="ai-wrapped-design" content="paper-flight-a209ee6cf25509c6">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -398,8 +398,14 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
 #shareImage{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain}
 #shareImage[role=button]{cursor:zoom-in}
 #shareImage:focus-visible{outline:3px solid var(--cobalt);outline-offset:5px}
-#preview{padding:0 12px 12px;width:min(94vw,calc((94svh - 92px)*.5625 + 24px));max-height:94svh}
-#preview img{display:block;width:100%}
+#preview{padding:0 12px 12px;width:min(94vw,620px);max-width:96vw;max-height:94svh;overflow:auto;overscroll-behavior:contain}
+#preview .dialoghead{gap:6px;z-index:1;flex-wrap:wrap;font-size:1.1rem;padding:6px 0}
+#preview img:not([hidden]){display:block;width:100%;height:auto}
+#toggleQR{margin-left:auto;padding:6px .85em;border-radius:24px;background:var(--ink);color:var(--light);font:600 .86rem/1.35 var(--sans)}
+#toggleQR:focus-visible{outline-color:var(--cobalt)}
+#scanPanel:not([hidden]){display:grid;justify-items:center;gap:8px;padding-top:6px}
+#scanPanel svg{width:min(100%,410px,max(156px,calc(94svh - 138px)));aspect-ratio:1;height:auto}
+#scanPanel a{display:flex;align-items:center;min-height:44px;color:var(--ink);font:600 .84rem/1.5 var(--sans);overflow-wrap:anywhere;text-underline-offset:4px}
 .sendactions a{display:flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;color:var(--ink);overflow-wrap:anywhere;font-size:.92rem;text-underline-offset:4px}
 #repo{text-decoration:none;font-weight:600}
 #shareStatus{margin:14px 0 4px}
@@ -444,7 +450,7 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .question h2,.sendtitle h2{font-size:1.85rem}
  .clock{width:min(100%,59svh)}
  .quizbody .fine,.sendactions a,#shareStatus{font-size:.8rem}
- .postcard{width:min(100%,38vh)}
+ .postcard{width:min(100%,max(160px,calc((100svh - 84px)*.5625)))}
  .sendtitle .caption{font-size:.95rem}
  .sendtitle .kicker{display:none}
 }
@@ -553,7 +559,8 @@ html:not(.js) .printmonths{display:block}html:not(.js) .reveal{opacity:1}html:no
  .js .send .postcard{width:min(100%,max(156px,calc((100svh - 236px)*.5625)))}
 }
 @media screen and (max-height:530px) and (orientation:landscape){
- .send .pagebody,.mail .pagebody{padding-block:27px 65px}
+ .send .pagebody{padding-block:18px 66px}
+ .mail .pagebody{padding-block:27px 65px}
  .mailwrap{width:min(100%,430px)}
  .envelope{max-width:285px}
 }
@@ -835,7 +842,12 @@ html:not(.js) .edition small{display:block}
 
 <dialog id="blind" aria-labelledby="blindTitle"><div class="dialoghead"><b id="blindTitle">回忆盲盒</b><button data-close aria-label="关闭盲盒">×</button></div>
 <div role="status"><span id="drawCount"></span><div id="prize"></div></div><button id="another">再抽一张 ✦</button></dialog>
-<dialog id="preview" aria-labelledby="previewTitle"><div class="dialoghead"><b id="previewTitle">分享预览</b><button data-close aria-label="关闭预览">×</button></div></dialog>
+<dialog id="preview" aria-labelledby="previewTitle">
+<div class="dialoghead"><b id="previewTitle">分享预览</b>
+<button type="button" id="toggleQR" aria-controls="scanPanel" aria-expanded="false">放大二维码</button>
+<button data-close aria-label="关闭预览">×</button></div>
+<div id="scanPanel" hidden><svg viewBox="0 0 41 41" role="img" aria-label="年报展示页二维码" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path fill="#071e3c" d="M4 4h7v1H4ZM13 4h3v1H13ZM18 4h1v1H18ZM20 4h2v1H20ZM26 4h3v1H26ZM30 4h7v1H30ZM4 5h1v1H4ZM10 5h1v1H10ZM16 5h1v1H16ZM18 5h2v1H18ZM21 5h1v1H21ZM23 5h2v1H23ZM26 5h1v1H26ZM30 5h1v1H30ZM36 5h1v1H36ZM4 6h1v1H4ZM6 6h3v1H6ZM10 6h1v1H10ZM12 6h2v1H12ZM15 6h1v1H15ZM18 6h1v1H18ZM20 6h1v1H20ZM25 6h3v1H25ZM30 6h1v1H30ZM32 6h3v1H32ZM36 6h1v1H36ZM4 7h1v1H4ZM6 7h3v1H6ZM10 7h1v1H10ZM14 7h1v1H14ZM18 7h1v1H18ZM20 7h5v1H20ZM26 7h2v1H26ZM30 7h1v1H30ZM32 7h3v1H32ZM36 7h1v1H36ZM4 8h1v1H4ZM6 8h3v1H6ZM10 8h1v1H10ZM12 8h2v1H12ZM15 8h3v1H15ZM20 8h1v1H20ZM22 8h3v1H22ZM27 8h1v1H27ZM30 8h1v1H30ZM32 8h3v1H32ZM36 8h1v1H36ZM4 9h1v1H4ZM10 9h1v1H10ZM12 9h3v1H12ZM18 9h1v1H18ZM23 9h1v1H23ZM25 9h1v1H25ZM30 9h1v1H30ZM36 9h1v1H36ZM4 10h7v1H4ZM12 10h1v1H12ZM14 10h1v1H14ZM16 10h1v1H16ZM18 10h1v1H18ZM20 10h1v1H20ZM22 10h1v1H22ZM24 10h1v1H24ZM26 10h1v1H26ZM28 10h1v1H28ZM30 10h7v1H30ZM13 11h4v1H13ZM18 11h1v1H18ZM21 11h2v1H21ZM25 11h1v1H25ZM27 11h2v1H27ZM5 12h1v1H5ZM8 12h1v1H8ZM10 12h1v1H10ZM12 12h1v1H12ZM16 12h1v1H16ZM20 12h2v1H20ZM23 12h3v1H23ZM28 12h2v1H28ZM31 12h2v1H31ZM34 12h1v1H34ZM4 13h1v1H4ZM6 13h2v1H6ZM11 13h2v1H11ZM14 13h2v1H14ZM17 13h1v1H17ZM19 13h2v1H19ZM22 13h1v1H22ZM25 13h3v1H25ZM29 13h1v1H29ZM33 13h3v1H33ZM4 14h8v1H4ZM14 14h1v1H14ZM16 14h3v1H16ZM20 14h2v1H20ZM27 14h3v1H27ZM33 14h1v1H33ZM35 14h1v1H35ZM4 15h1v1H4ZM7 15h1v1H7ZM9 15h1v1H9ZM12 15h1v1H12ZM14 15h1v1H14ZM21 15h2v1H21ZM24 15h2v1H24ZM29 15h2v1H29ZM35 15h1v1H35ZM5 16h6v1H5ZM12 16h1v1H12ZM14 16h1v1H14ZM16 16h4v1H16ZM22 16h3v1H22ZM27 16h2v1H27ZM30 16h4v1H30ZM35 16h1v1H35ZM9 17h1v1H9ZM11 17h2v1H11ZM14 17h2v1H14ZM20 17h2v1H20ZM23 17h1v1H23ZM27 17h1v1H27ZM31 17h1v1H31ZM33 17h1v1H33ZM4 18h1v1H4ZM7 18h7v1H7ZM17 18h7v1H17ZM25 18h3v1H25ZM29 18h2v1H29ZM32 18h1v1H32ZM34 18h2v1H34ZM4 19h1v1H4ZM6 19h2v1H6ZM11 19h4v1H11ZM16 19h1v1H16ZM18 19h2v1H18ZM21 19h5v1H21ZM27 19h1v1H27ZM29 19h2v1H29ZM33 19h1v1H33ZM7 20h6v1H7ZM16 20h1v1H16ZM18 20h1v1H18ZM21 20h1v1H21ZM25 20h1v1H25ZM28 20h1v1H28ZM30 20h1v1H30ZM32 20h1v1H32ZM35 20h1v1H35ZM4 21h1v1H4ZM6 21h1v1H6ZM8 21h2v1H8ZM13 21h4v1H13ZM20 21h1v1H20ZM22 21h1v1H22ZM25 21h3v1H25ZM33 21h3v1H33ZM4 22h1v1H4ZM6 22h1v1H6ZM8 22h1v1H8ZM10 22h1v1H10ZM12 22h2v1H12ZM15 22h3v1H15ZM19 22h3v1H19ZM24 22h1v1H24ZM27 22h2v1H27ZM31 22h1v1H31ZM33 22h1v1H33ZM35 22h1v1H35ZM4 23h2v1H4ZM7 23h2v1H7ZM11 23h1v1H11ZM13 23h1v1H13ZM15 23h2v1H15ZM18 23h2v1H18ZM22 23h1v1H22ZM26 23h1v1H26ZM30 23h2v1H30ZM36 23h1v1H36ZM4 24h1v1H4ZM7 24h2v1H7ZM10 24h6v1H10ZM18 24h1v1H18ZM20 24h2v1H20ZM26 24h2v1H26ZM30 24h1v1H30ZM32 24h2v1H32ZM4 25h1v1H4ZM8 25h1v1H8ZM11 25h3v1H11ZM17 25h1v1H17ZM22 25h3v1H22ZM27 25h1v1H27ZM29 25h1v1H29ZM33 25h1v1H33ZM35 25h1v1H35ZM6 26h1v1H6ZM8 26h1v1H8ZM10 26h2v1H10ZM15 26h3v1H15ZM19 26h2v1H19ZM22 26h1v1H22ZM24 26h2v1H24ZM27 26h1v1H27ZM32 26h1v1H32ZM34 26h2v1H34ZM7 27h3v1H7ZM11 27h1v1H11ZM13 27h3v1H13ZM18 27h2v1H18ZM21 27h1v1H21ZM25 27h3v1H25ZM30 27h2v1H30ZM36 27h1v1H36ZM4 28h2v1H4ZM8 28h1v1H8ZM10 28h2v1H10ZM16 28h2v1H16ZM20 28h2v1H20ZM23 28h3v1H23ZM28 28h5v1H28ZM36 28h1v1H36ZM12 29h1v1H12ZM15 29h2v1H15ZM19 29h2v1H19ZM28 29h1v1H28ZM32 29h1v1H32ZM34 29h2v1H34ZM4 30h7v1H4ZM13 30h1v1H13ZM18 30h2v1H18ZM22 30h1v1H22ZM24 30h3v1H24ZM28 30h1v1H28ZM30 30h1v1H30ZM32 30h2v1H32ZM4 31h1v1H4ZM10 31h1v1H10ZM13 31h1v1H13ZM16 31h1v1H16ZM19 31h1v1H19ZM21 31h1v1H21ZM23 31h3v1H23ZM28 31h1v1H28ZM32 31h1v1H32ZM36 31h1v1H36ZM4 32h1v1H4ZM6 32h3v1H6ZM10 32h1v1H10ZM12 32h4v1H12ZM19 32h1v1H19ZM21 32h4v1H21ZM28 32h6v1H28ZM35 32h2v1H35ZM4 33h1v1H4ZM6 33h3v1H6ZM10 33h1v1H10ZM13 33h2v1H13ZM19 33h1v1H19ZM22 33h2v1H22ZM25 33h4v1H25ZM30 33h3v1H30ZM34 33h2v1H34ZM4 34h1v1H4ZM6 34h3v1H6ZM10 34h1v1H10ZM15 34h1v1H15ZM18 34h1v1H18ZM20 34h2v1H20ZM23 34h1v1H23ZM27 34h2v1H27ZM30 34h3v1H30ZM4 35h1v1H4ZM10 35h1v1H10ZM12 35h7v1H12ZM20 35h7v1H20ZM28 35h1v1H28ZM4 36h7v1H4ZM16 36h5v1H16ZM22 36h1v1H22ZM24 36h5v1H24ZM30 36h1v1H30ZM36 36h1v1H36Z"/></svg><a href="https://rikka314.github.io/ai-wrapped/" target="_blank" rel="noopener noreferrer">https://rikka314.github.io/ai-wrapped/</a></div>
+</dialog>
 <dialog id="info"><div class="dialoghead"><b>数据说明</b><button data-close aria-label="关闭说明">×</button></div><div class="method"><div><b>统计截止</b><p>2027-01-01 00:00 前，Asia/Shanghai。按消息时间归年。缺时间的原文只计入阅读样本。</p></div><div><b>Codex · 文本</b><p>你写下 755 个非空白字符，含粘贴材料。助手 36 段文字，含 540 个非空白字符。</p></div><div><b>发言节奏</b><p>08 时段最多，31 条。最长会话含 22 条用户消息。23 条含问号，消息数不等于问题数。</p></div><div><b>ChatGPT · 导出</b><p>11 个含用户文字的会话，70 条用户文字，0 条回复。其中 70 条用户文字有时间。</p></div><div><b>去重与清理</b><p>按来源和消息标识去重。剔除工具调用和已识别的自动文本。</p></div><div><b>跨设备</b><p>8 天里，至少两台电脑都有你的 Codex 发言。</p></div><div><b>虚构示例</b><p>这是用程序构造的园艺故事，所有对话、设备与数字均为演示，未使用真人聊天。</p></div><div><b>未覆盖的来源</b><p>Codex 记忆、ChatGPT 记忆</p></div></div></dialog>
 
 <aside id="poster" aria-label="分享海报"><div class="sky"><div class="sun" aria-hidden="true"><i></i></div><svg aria-hidden="true" focusable="false" class="flight" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" >
@@ -1038,10 +1050,25 @@ html:not(.js) .edition small{display:block}
   const card=$('#shareImage'), status=$('#shareStatus'), guide=$('#guide');
   const preview=$('#preview');
   if(typeof preview.showModal==='function'){
-    const zoom=()=>{if(!preview.querySelector('img')){
-      const full=new Image();
-      full.alt=card.alt;full.src=card.src;preview.append(full);
-    }openDialog(preview)};
+    const qr=$('#scanPanel'), toggle=$('#toggleQR');
+    function showCode(on){
+      qr.hidden=!on;
+      preview.querySelector('img').hidden=on;
+      toggle.textContent=on?'看整张图':'放大二维码';
+      toggle.setAttribute('aria-expanded',String(on));
+      preview.scrollTop=0;
+    }
+    toggle.onclick=()=>showCode(qr.hidden);
+    const zoom=e=>{
+      if(!preview.querySelector('img')){
+        const full=new Image(1080,1920);
+        full.alt=card.alt;full.src=card.src;preview.append(full);
+      }
+      const box=card.getBoundingClientRect();
+      const hit=e?.detail>0 && (e.clientX-box.left)/box.width>=.57 && (e.clientY-box.top)/box.height>=.76;
+      showCode(hit);
+      openDialog(preview);
+    };
     card.setAttribute('role','button');
     card.setAttribute('aria-label','放大预览，'+card.alt);
     card.setAttribute('aria-haspopup','dialog');

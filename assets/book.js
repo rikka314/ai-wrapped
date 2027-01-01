@@ -182,10 +182,25 @@
   const card=$('#shareImage'), status=$('#shareStatus'), guide=$('#guide');
   const preview=$('#preview');
   if(typeof preview.showModal==='function'){
-    const zoom=()=>{if(!preview.querySelector('img')){
-      const full=new Image();
-      full.alt=card.alt;full.src=card.src;preview.append(full);
-    }openDialog(preview)};
+    const qr=$('#scanPanel'), toggle=$('#toggleQR');
+    function showCode(on){
+      qr.hidden=!on;
+      preview.querySelector('img').hidden=on;
+      toggle.textContent=on?'看整张图':'放大二维码';
+      toggle.setAttribute('aria-expanded',String(on));
+      preview.scrollTop=0;
+    }
+    toggle.onclick=()=>showCode(qr.hidden);
+    const zoom=e=>{
+      if(!preview.querySelector('img')){
+        const full=new Image(1080,1920);
+        full.alt=card.alt;full.src=card.src;preview.append(full);
+      }
+      const box=card.getBoundingClientRect();
+      const hit=e?.detail>0 && (e.clientX-box.left)/box.width>=.57 && (e.clientY-box.top)/box.height>=.76;
+      showCode(hit);
+      openDialog(preview);
+    };
     card.setAttribute('role','button');
     card.setAttribute('aria-label','放大预览，'+card.alt);
     card.setAttribute('aria-haspopup','dialog');

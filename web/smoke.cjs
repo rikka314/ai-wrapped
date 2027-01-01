@@ -153,6 +153,12 @@ const snap=async (p,name,fullPage=false)=>{
       await page.locator('#unseal').tap();assert(await page.locator('#letterText').isVisible());
       await page.locator('.mailtools [data-jump]').tap();await page.waitForSelector('.send.active');
       await snap(page,'postcard-'+n);
+      await page.locator('#shareImage').tap();
+      await page.locator('#toggleQR').tap();
+      assert.equal(await page.locator('#scanPanel a').getAttribute('href'),home);
+      assert(await page.locator('#scanPanel svg').isVisible());
+      await snap(page,'zoom-'+n);
+      await page.locator('#preview [data-close]').tap();
       await page.close();
     }
     const simple=await view(375,812,false);

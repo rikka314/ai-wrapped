@@ -106,6 +106,11 @@ try{
  assert.match(await l('#shareImage').getAttribute('alt'),/微信扫一扫/);
  await tap('#shareImage');await wait('#preview[open] img');
  assert.equal(await l('#preview img').evaluate(i=>i.naturalWidth),1080);
+ await tap('#toggleQR');await wait('#scanPanel svg');
+ assert.equal(await l('#toggleQR').getAttribute('aria-expanded'),'true');
+ assert(!await l('#preview img').isVisible());
+ assert.equal(await l('#scanPanel a').getAttribute('href'),'https://rikka314.github.io/ai-wrapped/');
+ await tap('#toggleQR');await wait('#preview img');
  await tap('#preview [data-close]');
  assert.equal(await l('#repo').getAttribute('href'),'https://github.com/rikka314/ai-wrapped');
  const url='https://rikka314.github.io/ai-wrapped/';
@@ -158,6 +163,20 @@ try{
     assert(link && link.y+link.height<=footer.y, 'Share link hidden by footer');
  };
  await aboveFooter('#repo');
+ await small.setViewportSize({width:812,height:375});
+ const poster=small.locator('#shareImage');
+ await poster.scrollIntoViewIfNeeded();
+ const original=await poster.boundingBox();
+ assert(original.width>=160);
+ await poster.tap({position:{x:original.width*.77,y:original.height*.87}});
+ await small.locator('#scanPanel svg').waitFor({state:'visible',timeout:4000});
+ const enlarged=await small.locator('#scanPanel svg').boundingBox();
+ assert(enlarged.width>original.width && enlarged.y>=0 && enlarged.y+enlarged.height<=375);
+ await small.locator('#toggleQR').tap();
+ assert((await small.locator('#preview img').boundingBox()).width>original.width);
+ await small.locator('#preview [data-close]').tap();
+ await small.setViewportSize({width:320,height:568});
+ await small.locator('.send').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
  await small.evaluate(()=>{
     Object.defineProperty(navigator,'clipboard',{value:undefined});
     document.execCommand=()=>false;

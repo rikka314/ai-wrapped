@@ -20,7 +20,12 @@ $closing</main>
 
 <dialog id="blind" aria-labelledby="blindTitle"><div class="dialoghead"><b id="blindTitle">回忆盲盒</b><button data-close aria-label="关闭盲盒">×</button></div>
 <div role="status"><span id="drawCount"></span><div id="prize"></div></div><button id="another">再抽一张 ✦</button></dialog>
-<dialog id="preview" aria-labelledby="previewTitle"><div class="dialoghead"><b id="previewTitle">分享预览</b><button data-close aria-label="关闭预览">×</button></div></dialog>
+<dialog id="preview" aria-labelledby="previewTitle">
+<div class="dialoghead"><b id="previewTitle">分享预览</b>
+<button type="button" id="toggleQR" aria-controls="scanPanel" aria-expanded="false">放大二维码</button>
+<button data-close aria-label="关闭预览">×</button></div>
+$scan_panel
+</dialog>
 <dialog id="info"><div class="dialoghead"><b>数据说明</b><button data-close aria-label="关闭说明">×</button></div><div class="method">$notes</div></dialog>
 
 $poster

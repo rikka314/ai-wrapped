@@ -247,6 +247,7 @@ def review(s):
 
 
 def render(stats,records,s,music,vector=False,layout=None):
+    import static_card
     layout=layout or design.bundled()
     review(s)
     brief=s.get('edition')=='short'
@@ -392,6 +393,6 @@ def render(stats,records,s,music,vector=False,layout=None):
     return Template(layout['book.html']).substitute(design_id=design.revision(layout),
         title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=layout['book.css'],
         js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap[:closing_at]),closing=''.join(v for _,v in chap[closing_at:]),brand=top,
-        poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr,
+        poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr,scan_panel=static_card.scan_panel(),
         static_topics=f'<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">{detail}</div></section></noscript>' if detail else '',
         edition='short' if brief else 'full')

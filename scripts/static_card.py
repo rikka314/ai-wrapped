@@ -20,7 +20,7 @@ def _label(value, limit, default):
     return text[:limit]
 
 
-def _qr():
+def _qr(*,standalone=False):
     """Read only the shipped JSON literal. No JS execution or network access."""
     src = (Path(__file__).resolve().parents[1] / 'assets/share.js').read_text(encoding='utf-8')
     match = re.search(r'\bconst\s+qr\s*=\s*(\[[01",\s]+\])\s*;', src)
@@ -33,10 +33,19 @@ def _qr():
     # One path segment per horizontal run, with the quiet zone kept intact.
     path = ''.join(f'M{bit.start()} {y}h{len(bit[0])}v1H{bit.start()}Z'
                    for y, row in enumerate(matrix) for bit in re.finditer('1+', row))
+    cells=(f'<rect width="{n}" height="{n}" fill="#fff"/><path fill="#071e3c" d="{path}"/>')
+    if standalone:
+        return (f'<svg viewBox="0 0 {n} {n}" role="img" aria-label="年报展示页二维码" '
+                f'shape-rendering="crispEdges">{cells}</svg>')
     scale = 410 // n
     return (f'<g transform="translate({830 - scale*n//2} {1680 - scale*n//2}) scale({scale})" '
-            f'shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/>'
-            f'<path fill="#071e3c" d="{path}"/></g>')
+            f'shape-rendering="crispEdges">{cells}</g>')
+
+
+def scan_panel():
+    """Render the very same matrix at a readable size even in landscape."""
+    return (f'<div id="scanPanel" hidden>{_qr(standalone=True)}'
+            f'<a href="{_HOME}" target="_blank" rel="noopener noreferrer">{_HOME}</a></div>')
 
 
 def _art(svg):
