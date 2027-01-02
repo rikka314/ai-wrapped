@@ -34,7 +34,7 @@ def build(home, dest):
         'miniprogram/src/site.js', 'miniprogram/src/cover.png', 'miniprogram/src/sitemap.json',
         'miniprogram/src/pages/index/index.js', 'miniprogram/src/pages/index/index.wxml',
     ]
-    for pattern in ('assets/*.html', 'assets/book.*', 'assets/mark.svg', 'references/*.md', 'scripts/*.py', 'scripts/*.mjs',
+    for pattern in ('assets/*.html', 'assets/*.css', 'assets/book.js', 'assets/mark.svg', 'references/*.md', 'scripts/*.py', 'scripts/*.mjs',
                     'web/*.html', 'web/*.py', 'web/*.js', 'web/*.cjs'):
         files.extend(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     dest.parent.mkdir(parents=True, exist_ok=True)

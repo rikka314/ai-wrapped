@@ -190,3 +190,7 @@ code{font-size:.95em;font-weight:600;font-family:ui-monospace,monospace}
 .sharepage .showcase{min-height:44px}
 
 nav a{min-width:44px;justify-content:center}
+.year-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:650;flex-wrap:wrap}
+.year-line select{min-height:46px;min-width:min(7.5em,100%);max-width:100%;border:1px solid #163b6859;border-radius:8px;font:600 1rem var(--sans);background:#fffaf0;color:var(--ink);padding:7px 12px;cursor:pointer}
+.year-line select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.year-line+.actions{margin-top:18px}

@@ -215,6 +215,7 @@ def chat_rows(obj, origin, device, year, tz, until, stats):
     export = origin == 'export'
     messages = visible_branch(obj, stats) if export else ((None, m) for m in obj.get('messages', []))
     seen = collections.Counter()
+    position = 0
     for node, m in messages:
         if not isinstance(m, dict):
             stats['invalid_message'] += 1
@@ -227,6 +228,7 @@ def chat_rows(obj, origin, device, year, tz, until, stats):
         if not isinstance(text, str) or not text.strip():
             stats['hidden_or_nontext'] += 1
             continue
+        position += 1
         text = text.strip()
         raw = m.get('create_time') if export else m.get('time') or m.get('date')
         try:
@@ -245,7 +247,7 @@ def chat_rows(obj, origin, device, year, tz, until, stats):
             seen[base] += 1
             mid = f'capture-{base}-{seen[base]}'
         row = dict(source='chatgpt', device=device, origin=origin, conversation=cid,
-                   id=str(mid), title=title, role=role, text=text,
+                   id=str(mid), title=title, role=role, text=text, visible_index=position,
                    time=dt.isoformat() if dt else None,
                    precision='timestamp' if dt else 'day' if day else 'unknown')
         if day:

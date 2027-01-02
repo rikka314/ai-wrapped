@@ -1,4 +1,4 @@
-/* Public, static showcase. No input fields, analytics, storage, or requests. */
+/* Public, static showcase. The selected year only changes clipboard text. No storage or requests. */
 (() => {
   const $ = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
@@ -29,13 +29,30 @@
   }
   const notify = $('#copy-result') || $('#feedback');
   const backup = $('#manual-copy');
+  const year = $('#report-year');
+  if(year) {
+    const current = new Date().getFullYear();
+    for(let y=current; y>=Math.min(2022,current-1); --y) {
+      year.add(new Option(y+' 年',String(y),y===current-1,y===current-1));
+    }
+    year.closest('label').hidden=false;
+    year.onchange=()=>{
+      backup.hidden=true;
+      backup.textContent='';
+      notify.textContent='';
+    };
+  }
   for(const b of all('[data-copy]')) {
     b.hidden = false;
     b.onclick = async () => {
       const agent = b.dataset.copy === 'agent';
-      const value = agent ? document.querySelector('meta[name="ai-wrapped-request"]').content : $('.showcase').href;
+      const chosen = year?.value;
+      const value = agent
+        ? document.querySelector('meta[name="ai-wrapped-request"]').content.replace('2026 年度回顾',chosen+' 年度回顾')
+        : $('.showcase').href;
       let ok = false;
       try {await navigator.clipboard.writeText(value); ok = true;} catch {}
+      if(agent && chosen!==year.value) return;
       if(!ok) {
         backup.hidden = false;
         backup.textContent = value;
@@ -48,7 +65,7 @@
         if(ok) {backup.hidden=true;selection.removeAllRanges();}
         else backup.scrollIntoView({block:'nearest'});
       } else backup.hidden=true;
-      notify.textContent = ok ? (agent?'已复制。打开 Codex 等 Agent，粘贴后发送。':'已复制展示页网址。') : '浏览器限制了复制，请长按选中的内容复制。';
+      notify.textContent = ok ? (agent?'已复制 '+chosen+' 年的请求，粘贴到 Agent 即可。':'已复制展示页网址。') : '浏览器限制了复制，请长按选中的内容复制。';
       if(!agent) {
         clearTimeout(window.wrappedNotice);
         window.wrappedNotice=setTimeout(()=>notify.textContent='',3500);

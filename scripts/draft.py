@@ -54,6 +54,8 @@ def document(story):
         copy('months_head')
         for item in story['months']:
             quote('data-month',item['label'],item)
+            if item.get('reply'):
+                quote('data-reply-to',item['id'],item['reply'])
         copy('echo')
         for role,terms in zip(('user','assistant'),story['terms']):
             pair('data-terms',role,'\n'.join(terms))
@@ -109,6 +111,11 @@ def parse(text):
             if key not in LABELS or key in s:
                 raise ValueError('Unknown or repeated copy field')
             s[key]=value
+        elif 'data-reply-to' in a:
+            if (mode!='full' or el.tag!='blockquote' or not s['months'] or
+                    a['data-reply-to']!=s['months'][-1]['id'] or 'reply' in s['months'][-1]):
+                raise ValueError('Place one optional reply directly after its monthly question')
+            s['months'][-1]['reply']=dict(id=a['data-id'],quote=value,conversation=a.get('data-thread'))
         elif 'data-quote' in a or 'data-month' in a:
             item=dict(id=a['data-id'],quote=value,conversation=a.get('data-thread'))
             if 'data-month' in a:

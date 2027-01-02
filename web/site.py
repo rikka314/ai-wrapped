@@ -14,10 +14,10 @@ import art, design, doctor
 
 URL=design.HOME
 REPO='https://github.com/rikka314/ai-wrapped'
-CALL=(f'请打开 {URL} 读取本页的纸飞机 HTML 模板并使用 $ai-wrapped Skill。'
-      '如果还没安装，先从该页下载并检查 Skill 包，安装到本机用户技能目录，保留已有修改。'
+CALL=(f'请使用 $ai-wrapped 读取 {URL} 中的纸飞机 HTML 模板。'
+      '若未安装，从该页下载并核验 Skill 包后安装，保留已有修改。'
       '用我已授权的 Codex、ChatGPT 对话与记忆、其他已连接个人设备的记录制作 2026 年度回顾。'
-      '标明实际覆盖，保留 AI 来信和独立分享页。直接交付可离线打开的 Report.html，不要上传个人资料。')
+      '标明覆盖范围，按月选读能核实的问答，保留私人信和分享页。只交付离线 Report.html，勿上传个人资料。')
 MARK=art.svg('0 0 32 32','<path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/>')
 ARROW=art.svg('0 0 24 24','<path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-width="2"/>','arrow')
 COPY=art.svg('0 0 24 24','<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></g>','icon')
@@ -65,7 +65,7 @@ def render(sub,title,description,body,parts,size):
 <link rel="canonical" href="{URL}{sub}"><link rel="icon" href="{base}media/mark.svg">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{image}"><meta property="og:url" content="{URL}{sub}"><meta name="twitter:card" content="summary_large_image">
 {meta}
-<link rel="stylesheet" href="{base}style.css?v=8"><script defer src="{base}site.js?v=8"></script>
+<link rel="stylesheet" href="{base}style.css?v=9"><script defer src="{base}site.js?v=9"></script>
 </head><body>{nav}<main>{body}</main>{footer}
 <div id="feedback" role="status" aria-live="polite"></div>
 {design.package(parts) if not sub else ''}

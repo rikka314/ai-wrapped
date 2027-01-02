@@ -29,7 +29,7 @@
           <div class="folio"><span>01　 /　最初一问</span><span>01.04</span></div>
           @seed
           <h3>窗台上捡到一颗<br>番茄籽，能种吗？</h3>
-          <a href="./demo/#s2">再听一句追问 @arrow</a>
+          <a href="./demo/#s5">按月翻看问答 @arrow</a>
         </article>
         <article id="clock" class="sheet cobalt" hidden>
           <div class="folio"><span>08　 /　猜时钟</span><span>24 H</span></div>
@@ -63,7 +63,8 @@
     <div class="letter" id="template">
       <div class="stamp" aria-hidden="true">AIR MAIL <span>✦</span></div>
       <h3>在电脑上用 Agent 制作</h3>
-      <p>复制到 Codex 等 Agent，发送前可以改年份。Agent 会按网址获取 Skill，套用这里的纸飞机模板。</p>
+      <p>选好年份，复制到 Codex 等 Agent。它会从这个网址获取 Skill 和纸飞机模板。</p>
+      <label class="year-line" hidden>回顾哪一年<select id="report-year" aria-label="年报年份"></select></label>
       <div class="actions">
         <button class="btn" type="button" data-copy="agent" hidden>@copy 复制给 Agent</button>
         <a class="btn clear" href="./ai-wrapped.zip" download="ai-wrapped.zip">下载 Skill <span aria-hidden="true">↓</span></a>
@@ -72,8 +73,9 @@
       <details id="manual">
         <summary>手动安装与模板说明</summary>
         <p>下载并解压，把 <code>ai-wrapped</code> 文件夹放进 Codex 的用户技能目录 <code>~/.agents/skills/</code>。已有同名目录时先备份。其他 Agent 需支持 <code>SKILL.md</code> 和本地脚本。</p>
-        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、月度图、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
+        <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、月度图、问答页、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
         <a class="textlink" href="https://developers.openai.com/codex/skills/">Codex 安装说明 @arrow</a>
+        <a class="textlink" href="./ai-wrapped.zip.sha256" download>下载校验文件（SHA-256） ↓</a>
         <a class="textlink" href="@repo/tree/main/assets">查看模板源文件 @arrow</a>
         <small>纸飞机　 /　@revision　·　ZIP @size KB</small>
       </details>

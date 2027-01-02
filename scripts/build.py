@@ -5,6 +5,7 @@ from pathlib import Path
 from string import Template
 import art
 import design
+import dialogue
 import play
 
 ASSETS=Path(__file__).resolve().parent.parent/'assets'
@@ -50,12 +51,16 @@ def verified(story,records):
         return dict(quote=text,day=r.get('date'),time=r.get('time'),source=source(r))
     quotes={k:check(v) for k,v in story['quotes'].items()}
     months={}
+    replies=any('reply' in row for row in story.get('months',[]))
+    links=dialogue.adjacent(records) if replies else {}
     for m in story.get('months',[]):
         match=check(m)
         if not match['day']: raise ValueError('Month story lacks a date')
         idx=int(match['day'][5:7])
         if idx in months: raise ValueError('Repeating month')
         months[idx]={**match,'label':vet(m['label'])}
+        if 'reply' in m:
+            months[idx]['reply']=dialogue.checked(m,links,vet)
     for key in story.get('support',[]):
         if not lookup.get(key): raise ValueError('Supporting message is missing or ambiguous')
     return quotes,months
@@ -100,6 +105,8 @@ def monthly_page(sources,main,layout):
         details=''.join(f'<div><strong>{num(value)}</strong><small>{esc(title)}</small></div>' for value,title in facts)
         caption=(f'写在 {num(d["conversations"])} 个会话里。' if d.get('conversations') else
                  f'分布在 {num(d["active_days"])} 天里。')
+        if key=='chatgpt' and d.get('conversations') and d.get('assistant'):
+            caption=f'{num(d["conversations"])} 段对话，{num(d["assistant"])} 条回复。'
         if key=='chatgpt' and not sources.get('chatgpt/export',{}).get('dated'):
             label+=' 选读'
         panels.append(Template(layout['monthly.html']).substitute(
@@ -242,6 +249,7 @@ def review(s):
         if len(s['name'])>=2 and s['name'].casefold() in text.casefold():
             raise ValueError('Do not include the personal name on the public postcard')
         quoted=[r.get('quote','') for r in [*s['quotes'].values(),*s.get('months',[])]]
+        quoted.extend(r['reply']['quote'] for r in s.get('months',[]) if 'reply' in r)
         if any(len(q)>=5 and q in text for q in quoted) or (len(text)>=8 and text in s['letter']):
             raise ValueError('Keep private quotes and correspondence off the public postcard')
 
@@ -252,6 +260,8 @@ def render(stats,records,s,music,vector=False,layout=None):
     review(s)
     brief=s.get('edition')=='short'
     q,months=verified(s,records)
+    paired=any('reply' in row for row in months.values())
+    shortcut=('<a class="openChats" href="#s5" aria-label="按月翻看对话摘录">翻聊天记录 <span aria-hidden="true">↓</span></a>' if paired else '')
     yr=stats['year']
     sources=stats['sources']
     flag=not all(stats['observed'].values()) or not sources.get('chatgpt/export',{}).get('user')
@@ -296,7 +306,7 @@ def render(stats,records,s,music,vector=False,layout=None):
     title_html=f'<h1>{title}</h1>'
     sub=f'<p class="caption">{lines(vet(s["subtitle"]))}</p>'
     scene='<div class="sky">'+art.sky()+'</div>'+art.landscape()
-    section('cover paper','封面',Template(layout['cover.html']).substitute(scene=scene,name=name,heading=title_html,subtitle=sub,volume=str(yr)[-2:],primary=primary,year=yr))
+    section('cover paper','封面',Template(layout['cover.html']).substitute(scene=scene,name=name,heading=title_html,subtitle=sub,volume=str(yr)[-2:],primary=primary,year=yr,shortcut=shortcut))
     intro=q['intro']; when=esc((intro.get('time') or '')[:16].replace('T','　').replace('-','.'))
     if brief:
         section('find coral','当时的一问',f'''<div class="split"><div><div class="kicker">01　 /　{stamp('intro')}</div>
@@ -319,14 +329,22 @@ def render(stats,records,s,music,vector=False,layout=None):
         alt=next(iter(sorted(months)),None)
         if alt is None: raise ValueError('Choose at least one dated monthly event')
         selected=int(s.get('focus',alt))
-        selector='';panes='';printyears=''
-        for k,row in sorted(months.items()):
-            on=k==selected
-            selector+=f'<button type="button" data-month="{k}" aria-pressed="{str(on).lower()}"><b>{k:02}</b>{esc(row["label"])}</button>'
-            panes+=f"""<div data-memory="{k}" {'' if on else 'hidden'}><p class="kicker">{short(row['day'])}　·　{esc(row['source'])}</p><blockquote>「{esc(row['quote'])}」</blockquote></div>"""
-            printyears+=f'<p><b>{k:02}</b>{esc(row["quote"])}</p>'
-        section('months paper','逐月翻看',f'''<div class="split"><div><div class="kicker">04　 /　原话选集</div><h2>{lines(s['months_head'])}</h2>
-        <div class="tickets">{selector}</div></div><div class="sheet" aria-live="polite">{panes}</div><div class="printmonths">{printyears}</div></div>''')
+        if selected not in months: raise ValueError('Initial month is unavailable')
+        if paired:
+            contents,continuation=dialogue.pages(months,selected,s['months_head'],stats,layout)
+            section('months paper','按月读聊天',contents)
+            if continuation:
+                chapter,html_text=chap[-1]
+                chap[-1]=(chapter,html_text+continuation)
+        else:
+            selector='';panes='';printyears=''
+            for k,row in sorted(months.items()):
+                on=k==selected
+                selector+=f'<button type="button" data-month="{k}" aria-pressed="{str(on).lower()}"><b>{k:02}</b>{esc(row["label"])}</button>'
+                panes+=f"""<div data-memory="{k}" {'' if on else 'hidden'}><p class="kicker">{short(row['day'])}　·　{esc(row['source'])}</p><blockquote>「{esc(row['quote'])}」</blockquote></div>"""
+                printyears+=f'<p><b>{k:02}</b>{esc(row["quote"])}</p>'
+            section('months paper','逐月翻看',f'''<div class="split"><div><div class="kicker">04　 /　原话选集</div><h2>{lines(s['months_head'])}</h2>
+            <div class="tickets">{selector}</div></div><div class="sheet" aria-live="polite">{panes}</div><div class="printmonths">{printyears}</div></div>''')
         cloud_markup=''.join(f'<div class="cloud" data-cloud="{i}" {"hidden" if i else ""}>{cloud(d,r,s["terms"][i])}</div>' for i,r in enumerate(('user','assistant')))
         key=s['echo']
         if not key: key=next(iter(d['word_hits']['user']),None)
@@ -342,7 +360,6 @@ def render(stats,records,s,music,vector=False,layout=None):
         milestones=''.join(f'<li><b>{esc(t)}</b><span>{esc(v)}</span></li>' for t,v in s['trail'])
         section('work paper','一个想法的去向',f'''<div class="split"><div><div class="kicker">06　 /　{stamp('idea')}</div><h2>{lines(s['work_head'])}</h2>
         <blockquote>{quote('idea')}</blockquote></div><ol class="timeline">{milestones}</ol></div>''')
-        if selected not in months: raise ValueError('Initial month is unavailable')
     section('night ink','抬头以后',f'''<div class="split"><div><div class="kicker">{len(chap):02}　 /　{stamp('sky') if brief else esc(s['night_tag'])}</div>
     <h2>{lines(s['night_head'])}</h2><blockquote>{quote('sky')}</blockquote>
     <p class="reveal">{lines(s['night_note'])}</p></div><button class="look" aria-label="点亮星图，揭开下一段故事" aria-pressed="false">{art.stars()}<span>轻点星光</span></button></div>''')
@@ -391,7 +408,7 @@ def render(stats,records,s,music,vector=False,layout=None):
         kind={'.mp3':'mpeg','.m4a':'mp4','.wav':'wav','.ogg':'ogg'}[music.suffix.lower()]
         sound=f'<audio preload="none" loop id="music" src="data:audio/{kind};base64,{base64.b64encode(music.read_bytes()).decode()}"></audio>'
     return Template(layout['book.html']).substitute(design_id=design.revision(layout),
-        title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=layout['book.css'],
+        title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=layout['book.css']+(layout['exchange.css'] if paired else ''),
         js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap[:closing_at]),closing=''.join(v for _,v in chap[closing_at:]),brand=top,
         poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr,scan_panel=static_card.scan_panel(),
         static_topics=f'<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">{detail}</div></section></noscript>' if detail else '',

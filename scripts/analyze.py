@@ -27,6 +27,7 @@ def merge_shared_turns(rows,stats):
     groups=defaultdict(list)
     for row in rows:
         row.pop('also_in',None)
+        row.pop('branch_indices',None)
         if row['source']=='chatgpt' and row.get('origin')=='export' and row.get('id'):
             groups[row['id']].append(row)
     removed=set()
@@ -37,6 +38,8 @@ def merge_shared_turns(rows,stats):
             key=(r['role'],r.get('time'),r['text'],None if r.get('time') else r.get('conversation'))
             if key in events:
                 events[key].setdefault('also_in',[]).append(r['conversation'])
+                if 'visible_index' in r:
+                    events[key].setdefault('branch_indices',{})[r['conversation']]=r['visible_index']
                 stats['shared_'+r['role']]+=1
                 removed.add(id(r))
             else:

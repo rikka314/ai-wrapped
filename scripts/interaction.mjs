@@ -15,6 +15,16 @@ try{
  const l=s=>page.locator(s);
  const tap=async s=>l(s).first().tap();
  const wait=async s=>l(s).waitFor({state:'visible'});
+ const exchanges=await l('.exchange').count();
+ if(exchanges){
+   assert.equal(exchanges,await l('button[data-month]').count());
+   assert.equal(await l('.openChats').getAttribute('href'),'#s5');
+   await tap('.openChats');
+   await wait('.months.active');
+   assert.equal(await l('.exchange:visible').count(),1);
+   await page.keyboard.press('Home');
+   await wait('.cover.active');
+ }
  await tap('.start');await wait('.find.active');
  const brief=await l('body').getAttribute('data-edition')==='short';
  assert.equal(await l('.page').count(),brief?6:12);
@@ -58,6 +68,11 @@ try{
    for(const b of await l('button[data-month]').all()){
       await b.tap();const month=await b.getAttribute('data-month');
       assert(await l('[data-memory="'+month+'"]').isVisible());
+      if(exchanges){
+        assert.equal(await l('.exchange:visible').count(),1);
+        assert.equal(await l('.exchange:visible .human').count(),1);
+        assert.equal(await b.getAttribute('aria-pressed'),'true');
+      }
    }
    await tap('#next');await wait('.words.active');await tap('[data-side="1"]');assert(await l('[data-cloud="1"]').isVisible());
    await tap('#topic');await wait('#interests[open]');
@@ -134,6 +149,13 @@ try{
  const fallback=await browser.newPage({javaScriptEnabled:false,offline:true,viewport:{width:375,height:812}});
  await fallback.setContent(source);
  for(const sel of ['#notes','.reveal','#shareImage','#guide',...(brief?[]:['.printmonths','.solution','.factlist','.staticTopics'])]) assert(await fallback.locator(sel).isVisible());
+ if(exchanges){
+   assert.equal(await fallback.locator('.paired:visible').count(),exchanges);
+   const onScreen=await l('.exchange blockquote').allTextContents();
+   const printed=await fallback.locator('.paired blockquote').allTextContents();
+   assert(printed.length>exchanges && printed.length===onScreen.length && printed.every((t,i)=>t===onScreen[i]),
+          'Static dialogue text must match the selected exchanges');
+ }
  for(const panel of await fallback.locator('.ledger').all()){
    assert(await panel.isVisible() && await panel.locator('.kicker').isVisible());
    assert(!await panel.locator('input').isVisible());

@@ -26,18 +26,34 @@ def add(m,d,h,minute,text,device='书桌',role='user'):
     stamp=datetime(2026,m,d,h,minute)
     rows.append(dict(id=identifier,role=role,device=device,source='codex',time=stamp.isoformat()+'+08:00',
                      text=text,conversation='garden-%d'%m))
-    return dict(id=identifier,quote=text)
+    return dict(id=identifier,quote=text,conversation=rows[-1]['conversation'])
+# One original reply per month. Keep these alongside the fictional questions so the
+# public example uses the same adjacency and excerpt checks as a private report.
+answers=[
+    '搪瓷盘接水，纸杯底下记得戳几个小孔。',
+    '先量一下窗台。两个花盆中间，给叶子留点地方。',
+    '试着每天在同一个角度拍照。翻回第一张，就看得出来了。',
+    '今天这页日记，可以只写一个大大的感叹号。',
+    '让每一个拍过照片的日子，亮起一片小叶子吧。',
+    '把尺子贴在墙上，明天就知道它又长了多少。',
+    '一朵小黄花朝下开，像一盏倒挂的灯。',
+    '照片留好了。以后做小书，说不定正好缺一张封面。',
+    '给第二颗果子也写个去向吧。它会去谁家的窗台？',
+    '沿叶脉画一条细线，夹在书里就像一棵小树。',
+    '试试把春天和秋天印在同一张跨页上。',
+    '要不要把四月那张照片，和今天的种子放在一起？']
 months=[]
 for m,(label,a,b) in enumerate(seasons,1):
     first=add(m,4,8,5,a)
-    add(m,4,8,6,'可以先记下番茄的变化，日历里留一张照片。',role='assistant')
+    first_reply=add(m,4,8,6,answers[m-1] if m not in (1,8) else '记录第一天，也留一张空白页。',role='assistant')
     second=add(m,4,8,13,b)
-    add(m,4,8,14,'这一天也值得记在日记里。',role='assistant')
+    second_reply=add(m,4,8,14,answers[m-1] if m in (1,8) else '这一天也值得记在日记里。',role='assistant')
     if m==1:intro=first; again=add(1,4,8,21,'如果明年春天还能种，算它一岁还是两岁？')
     if m==3:idea=second
     if m==8:sky=first
     if m==12:last=second
-    months.append(dict(second if m in (1,8) else first,label=label))
+    question,answer=(second,second_reply) if m in (1,8) else (first,first_reply)
+    months.append(dict(question,label=label,reply=answer))
     add(m,5,18,25,'今天的阳台照片也拍好了。','窗边')
     if m<=3:
         for day in range(5,9):
@@ -70,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
     p.write_text(''.join(json.dumps(x)+'\n' for x in rows),encoding='utf8')
     summary,records=analyze([p],2026,'Asia/Shanghai','2027-01-01T00:00:00+08:00',terms)
     book=render(summary,records,story,None)
-    assert '虚构示例' in book
+    assert '虚构示例' in book and book.count('class="exchange"')==12
     dest=root/'docs/demo/index.html'
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(book,encoding='utf8')

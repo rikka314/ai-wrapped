@@ -44,12 +44,12 @@ const snap=async (p,name,fullPage=false)=>{
     const results=await page.evaluate(targets=>{
       const bad=[];
       if(document.documentElement.scrollWidth>innerWidth+1)bad.push('overflow');
-      for(const x of document.querySelectorAll('a,button,summary,main h1,main h2,.sheet h3,.sheet p,.intro p,.letter p')){
+      for(const x of document.querySelectorAll('a,button,summary,select,main h1,main h2,.sheet h3,.sheet p,.intro p,.letter p')){
         const r=x.getBoundingClientRect();
         if(!r.width||!r.height||x.closest('[hidden]')||(x.closest('details:not([open])')&&!x.matches('summary')))continue;
         const name=x.id||x.tagName+' '+x.className+' '+(x.getAttribute('href')||x.textContent.slice(0,10));
         if(r.right>innerWidth+2||r.left< -2)bad.push([name,'position']);
-        if(targets && x.matches('a,button,summary') && (r.height<43.8||r.width<43.8))bad.push([name,'touch',r.width,r.height]);
+        if(targets && x.matches('a,button,summary,select') && (r.height<43.8||r.width<43.8))bad.push([name,'touch',r.width,r.height]);
       }
       return bad;
     },checkTargets);
@@ -62,13 +62,13 @@ const snap=async (p,name,fullPage=false)=>{
       await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.copied=t}}));
       await page.goto(base(''));
       await layout(page);
-      assert.equal(await $('textarea,form,input,select,[data-agent],#choose').count(),0);
+      assert.equal(await $('textarea,form,input,select:not(#report-year),[data-agent],#choose').count(),0);
       const text=await page.locator('body').innerText();
       assert.doesNotMatch(text,/JSON|Gemini|DeepSeek|复制年报指令|选择平台|选择模型/);
       assert.match(text,/Agent/);
       assert.match(await $('link[rel=canonical]').getAttribute('href'),/ai-wrapped\/$/);
       assert.deepEqual(await page.evaluate(()=>[...document.querySelector('#ai-wrapped-paper-flight-v1').content.querySelectorAll('[data-file]')].map(el=>el.dataset.file)),
-        ['book.html','cover.html','monthly.html','letter.html','postcard.html','book.css']);
+        ['book.html','cover.html','monthly.html','exchange.html','exchange.css','letter.html','postcard.html','book.css']);
       assert.equal(await $('body > template').isVisible(),false);
       assert.equal(await $('a[download="ai-wrapped.zip"]').count(),1);
       assert.equal(await $('a[href="./demo/"]').first().getAttribute('href'),'./demo/');
@@ -82,6 +82,15 @@ const snap=async (p,name,fullPage=false)=>{
       const call=await page.evaluate(()=>window.copied);
       assert.equal((call.match(/https:\/\/[^\s]+/g)||[]).join(),home);
       assert(call.includes('$ai-wrapped') && call.includes('Report.html') && call.includes('模板') && !call.includes('JSON'));
+      const defaultYear=String(await page.evaluate(()=>new Date().getFullYear()-1));
+      assert.equal(await $('#report-year').inputValue(),defaultYear);
+      assert(call.includes(defaultYear+' 年度回顾'));
+      await $('#report-year').selectOption('2023');
+      assert.equal(await $('#copy-result').textContent(),'');
+      await $('[data-copy="agent"]').click();
+      assert.equal(await page.evaluate(()=>window.copied),call.replace(defaultYear+' 年度回顾','2023 年度回顾'));
+      await $('#report-year').selectOption(defaultYear);
+      await $('[data-copy="agent"]').click();
       assert(await $('#manual-copy').isHidden());
       if([320,375,1440].includes(w))await snap(page,'install-'+w);
       await $('#manual summary').click();
@@ -98,8 +107,10 @@ const snap=async (p,name,fullPage=false)=>{
         assert.equal(download.suggestedFilename(),'ai-wrapped.zip');
         const bytes=await fs.promises.readFile(await download.path());
         const sum=createHash('sha256').update(bytes).digest('hex');
-        const expected=(await (await page.request.get(base('ai-wrapped.zip.sha256'))).text()).split(/\s/)[0];
-        assert.equal(sum,expected);
+        const [checksum]=await Promise.all([page.waitForEvent('download'),$('#manual a[download]').click()]);
+        assert.equal(checksum.suggestedFilename(),'ai-wrapped.zip.sha256');
+        const expected=await fs.promises.readFile(await checksum.path(),'utf8');
+        assert.equal(expected.trim(),sum+'  ai-wrapped.zip');
         assert(bytes.equals(fs.readFileSync(path.join(__dirname,'../docs/ai-wrapped.zip'))));
       }
       await $('.horizon a').click();
@@ -145,6 +156,12 @@ const snap=async (p,name,fullPage=false)=>{
         assert.equal(await page.locator('#other-result').innerText(),'11 月　0 条');
         await page.locator('.sourceTabs button[aria-controls="ledger-codex"]').tap();
         assert.equal(await page.locator('#month').inputValue(),'11');
+        await page.goto(base(part+'#s5'));await page.waitForSelector('.months.active');
+        assert.equal(await page.locator('.months .exchange').count(),12);
+        assert.match(await page.locator('.exchange:visible .reply').innerText(),/感叹号/);
+        await page.locator('[data-month="12"]').tap();
+        assert.match(await page.locator('.exchange:visible .reply').innerText(),/种子/);
+        await snap(page,'exchange-'+n);
         await page.goto(base(part+'#s9'));await page.waitForSelector('.game.active');
         const counts=(await page.locator('#hour').getAttribute('data-values')).split(',').map(Number);
         assert.equal(counts.indexOf(Math.max(...counts)),8);assert.equal(counts[8],31);
@@ -164,10 +181,11 @@ const snap=async (p,name,fullPage=false)=>{
     const simple=await view(375,812,false);
     await simple.goto(base(''));
     assert(await simple.locator('[data-copy]').isHidden());
-    assert(await simple.locator('a[download]').isVisible());
+    assert(await simple.locator('a[download="ai-wrapped.zip"]').isVisible());
     assert(await simple.locator('#seed').isVisible());
     await simple.locator('#manual summary').click();
     assert((await simple.locator('#manual').innerText()).includes('SKILL.md'));
+    assert(await simple.locator('a[download][href="./ai-wrapped.zip.sha256"]').isVisible());
     await layout(simple);
     await simple.close();
     assert.deepEqual(errors,[]);

@@ -1,6 +1,7 @@
 """Create an Agent's private draft from verified user text. Never auto-publish."""
 import json
 
+import dialogue
 from build import vet
 
 COMMON = ('name','title','subtitle','first_head','first_tag','night_head','night_note',
@@ -43,16 +44,32 @@ def seed(root, edition='auto', source=None):
         chosen = [available[i][1] for i in (0, len(available)//2, -1)]
         result.update(edition='short', quotes=dict(zip(('intro','sky','last'),chosen)), months=[])
         return result
+    # Prefer a private candidate with an actual reply in the requested source.
+    # Preserve the other dates for the separate narrative excerpts.
+    evidence=root/'evidence.json'
+    records=json.loads(evidence.read_text(encoding='utf8')) if evidence.is_file() else []
+    links=dialogue.adjacent(records)
+    main_ids={r['id'] for r in records if r['source']==main and r['role']=='user'}
+    def score(candidate):
+        key=(candidate['id'],candidate.get('conversation'))
+        return (candidate['id'] in main_ids, key in links)
     bymonth, quotes = {}, []
     for month,record in dated:
         if month not in bymonth and len(bymonth)<len(dated)-5:
             bymonth[month]=dict(record,label='待编辑')
+        elif month in bymonth and score(record)>score(bymonth[month]):
+            other=bymonth[month]
+            quotes.append({k:v for k,v in other.items() if k!='label'})
+            bymonth[month]=dict(record,label='待编辑')
         else:
             quotes.append(record)
+    order={record['id']:i for i,(_,record) in enumerate(dated)}
+    quotes.sort(key=lambda r:order[r['id']])
     chosen = [quotes[round(i*(len(quotes)-1)/4)] for i in range(5)]
     result.update({k:'待编辑' for k in ('first_action','months_head','work_head','night_tag')})
     result.update(edition='full',main=main,quotes=dict(zip(('intro','again','idea','sky','last'),chosen)),
                   months=list(bymonth.values()),focus=next(iter(bymonth)),
                   echo=next(iter(d['standalone']),''),terms=[list(d['word_hits'][r])[:10] for r in ('user','assistant')],
                   trail=[['待编辑','待编辑']],topics=[])
+    dialogue.suggest(result['months'],links,vet)
     return result

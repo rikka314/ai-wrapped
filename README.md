@@ -13,24 +13,26 @@
 
 ## 从一个网址开始
 
-打开 [年报展示页](https://rikka314.github.io/ai-wrapped/)，选「用 Agent 制作」→「复制给 Agent」。粘贴到能读写文件并运行 Python 的 Agent 工作区，改好年份再发送。首次使用可以让 Agent 从页面获取并检查安装包。普通聊天窗口无法运行此 Skill。
+打开 [年报展示页](https://rikka314.github.io/ai-wrapped/)，点「用 Agent 制作」，选好年份，再点「复制给 Agent」。把请求粘贴到能读写文件并运行 Python 的 Agent 工作区。首次使用可以让 Agent 从页面获取并检查安装包。普通聊天窗口无法运行此 Skill。
 
 已经装好时，在 Codex 里说一句就够了。
 
 > 用 $ai-wrapped 读取 https://rikka314.github.io/ai-wrapped/ 的纸飞机模板，回顾我已授权的 2026 年 AI 对话和记忆，保留私人信与明信片，直接给我离线 Report.html。
 
-**网址也是模板来源。** 生成脚本从同一页取得年报框架、封面、月度图、信纸、明信片与 CSS，逐项校验后嵌入文件。网站更新纸张和文字配色时，兼容的安装版会同步采用通过对比度检查的新色值。交互脚本随 Skill 安装。网络不可用或版本不一致时，使用随包附带的同版模板。打开成品不再加载网站资源。
+**网址也是模板来源。** 生成脚本从同一页取得年报框架、封面、月度图、问答页、信纸、明信片与 CSS，逐项校验后嵌入文件。网站更新纸张和文字配色时，兼容的安装版会同步采用通过对比度检查的新色值。交互脚本随 Skill 安装。网络不可用或版本不一致时，使用随包附带的同版模板。打开成品不再加载网站资源。
 
 ## 两份虚构样刊
 
 <p align="center">
-  <a href="https://rikka314.github.io/ai-wrapped/demo/#s2"><img src="docs/media/seed.png" width="24%" alt="最初一问，从一颗种子开始"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#s5"><img src="docs/media/exchange.png" width="24%" alt="选择四月，重读当时的问答"></a>
   <a href="https://rikka314.github.io/ai-wrapped/demo/#s9"><img src="docs/media/clock.png" width="24%" alt="猜最常发言的小时，抽一张回忆"></a>
   <a href="https://rikka314.github.io/ai-wrapped/demo/#s11"><img src="docs/media/letter.png" width="24%" alt="给明年春天的小满"></a>
   <a href="https://rikka314.github.io/ai-wrapped/demo/#s12"><img src="docs/media/card.png" width="24%" alt="寄一张年度明信片"></a>
 </p>
 
 **[一颗籽，两次春天。](https://rikka314.github.io/ai-wrapped/demo/)**　小满从一颗番茄籽聊到一本小书。有足够的日期和时刻时，可以逐月翻看原话，切换双方词云，猜一个小时，抽取不重复的回忆。试试[点亮星图](https://rikka314.github.io/ai-wrapped/demo/#s8)。
+
+**[按月翻看问答](https://rikka314.github.io/ai-wrapped/demo/#s5)**　四月那句「发芽了！」，当时收到了什么回答？Agent 会把同一会话中的相邻原话排到信纸上。无法核实回答的月份，只留提问。没有脚本的预览器也能读到所有选段。
 
 **[翻到月度图](https://rikka314.github.io/ai-wrapped/demo/#s3)**，拖到四月，切换 Codex 和 ChatGPT。两条时间线停在同一个月，各自统计你写下的消息，并标出两边都有发言的天数。只有一边有日期时只画一张图。
 

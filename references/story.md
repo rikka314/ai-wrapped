@@ -13,7 +13,15 @@
 `prepare` 生成带候选引文的私人编辑稿 `draft.html`。由 Agent 自己编辑，保留属性和标签，只替换可读内容与证据标记。生成器只取文字，不执行草稿。保留原生换行，用 `&amp;`、`&lt;`、`&gt;` 表示特殊字符，属性中的引号写作 `&quot;`。不加脚本、嵌套标签和外部资源。所有「待编辑」都要完成。
 
 - 检查 article 的 data-edition。short 对应 6 屏，full 对应 12 屏。短篇只需 intro、sky 和 last 三段不重复的原话。材料充足时再用长篇。data-source 是长篇主统计来源，data-focus 指向实际存在的一个月份。
-- 每个 blockquote 的 data-id 必须对应 evidence.json 中的一条用户消息，正文是原话的连续子串。保留 data-thread，便于补充官方导出后按唯一原文重绑。换引文时一并更新相关标识。无明确日期就不标月份。data-month 放两三字的标签，按原文日期归月，同月只能有一个。证据不在稿中时可以增加 `<span data-support="已核实的消息ID"></span>`，不要用助手的口头承诺证明行动成功。
+- 原问与月份原话的 data-id 必须对应 evidence.json 中的一条用户消息，正文是原话的连续子串。保留 data-thread，便于补充官方导出后按唯一原文重绑。换引文时一并更新相关标识。无明确日期就不标月份。data-month 放两三字的标签，按原文日期归月，同月只能有一个。证据不在稿中时可以增加 `<span data-support="已核实的消息ID"></span>`，不要用助手的口头承诺证明行动成功。
+- 可在某条月份原话后保留一个回复。例子只展示属性关系，标识要取自本次核实的同一会话。两个 blockquote 都是节选，删除第二个即可只保留原问。
+
+  ```html
+  <blockquote data-month="发芽了" data-id="q-4" data-thread="garden-4">发芽了！</blockquote>
+  <blockquote data-reply-to="q-4" data-id="a-4" data-thread="garden-4">今天这页日记，可以只写一个大大的感叹号。</blockquote>
+  ```
+
+  回复的 data-id 指向助手消息，data-reply-to 指向用户的原问。助手回复必须是同一来源、同一会话中紧接着的下一条可核实发言，两条均须有可靠时刻、同一天、顺序明确。导入时有可见顺序编号的，编号也要相邻。分支共享的提问要核对实际选择的分支。候选仅供参考，先阅读全文，去掉私人信息或断章取义的句子。问句不超过 64 字，回复不超过 84 字，优先一两行。回复不出现在分享卡上。交互版按月切换，静态和打印版按顺序分组展开。
 - 每个 data-copy 元素前都有中文字段名。name、title、subtitle 是称呼、年题和引子。年题宜两行，每行四至五个字。first_head、first_tag、first_action 组成第一个故事。night_head 和 night_note 写星图彩蛋。ending、wish 是年度寄语与祝愿，和下面的信分开。echo 是统计词表中的常用短句，可留空。
 - data-terms 的正文每行一个已统计的词。data-topic 的属性为主题名，正文每行一个选词。需要增添时复制同类元素。data-trail 用「时间或来源」作属性，正文写一条有依据的变化，通常三到四条。data-note 说明样本、遗漏的来源和设备、统计口径、可能的偏差及主要依据。
 - letter_title、letter、letter_from 单独组成信纸。保留旧信时逐字比对，含段落、空行和署名。badge 与 share 是给外界看的称号和短句，最多 14 和 32 字。手动核对，不得复用私人原话、个人姓名或账号。海报标题也要检查。机器过滤只覆盖部分明显风险。
@@ -29,7 +37,7 @@ node scripts/interaction.mjs "$OUTPUT/Report.html"
 
 默认读取 run1/draft.html，也可用 `--draft "$PRIVATE/short.html"`。不需要用户写数据、复制代码或在网页中加工。每次更改后使用全新成品和 QA 目录，保留旧版。
 
-- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、monthly.html、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
+- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、monthly.html、exchange.html、exchange.css、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
 - **纯 Python**　无浏览器依赖时运行 make，去掉 `--qa` 并加 `--html-only`。将内嵌可缩放的 SVG 明信片。可用浏览器时优先使用默认模式，内嵌高清 PNG。PDF、图片导出和交互测试需要 Node、Playwright 与 Chrome 或 Chromium。可将 PW_MODULE_PATH、CHROME_PATH 设为包目录与浏览器程序的绝对路径。
 - **额外文件**　只有用户需要时加 `--extras`，生成 Report.pdf、Poster.png、Letter.png、Share.png。只有明确要求统计文件时加 `--metrics`。如有已授权原创音频，可加 `--music "$PRIVATE/original.m4a"`。省略时无声，播放须由用户触发。
 - **验收**　仅渲染本次受信构建的页面。查看私人 QA 目录的 qa.json，检查错误、文字溢出、触控尺寸、缺图、缩放与横屏。逐一查看手机、桌面、200% 字号、信件、明信片和打印分页。实测拆信、收信、导航、无脚本预览、减少动效、键盘和离线阅读。有二维码识别工具时解码，核对目标和图上完整网址一致，不能含个人参数。未实测真机时明确说明。测试文件均保留在临时目录。
