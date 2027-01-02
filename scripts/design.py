@@ -14,10 +14,21 @@ from urllib import request
 
 HOME = 'https://rikka314.github.io/ai-wrapped/'
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-FILES = ('book.html','cover.html','monthly.html','exchange.html','exchange.css','letter.html','postcard.html','book.css')
+FILES = ('book.html','cover.html','monthly.html','exchange.html','exchange.css','letter.html','postcard.html','book.css','covers.css')
+COVERS = {'dawn': '晨光', 'dusk': '晚霞', 'night': '星夜'}
 LIMIT = 768 * 1024
 START = '<template id="ai-wrapped-paper-flight-v1">'
 END = '</template>'
+
+
+def cover_name(value):
+    """The fragment selects a local style. It never changes the network destination."""
+    if value in (HOME, HOME+'#start'):
+        return 'dawn'
+    name = value.removeprefix(HOME + '#cover-')
+    if name not in COVERS:
+        raise ValueError('Expected a listed cover or the official showcase cover URL')
+    return name
 
 
 def bundled():

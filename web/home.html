@@ -60,11 +60,17 @@
       <p>需要 Codex 或能读取文件、运行 Python 的 Agent。你会拿到一份离线也能翻阅的 <strong>Report.html</strong>。</p>
       <a class="textlink" href="@repo">查看 GitHub 仓库 @arrow</a>
     </div>
-    <div class="letter" id="template">
+    <div class="letter" id="template">@anchors
       <div class="stamp" aria-hidden="true">AIR MAIL <span>✦</span></div>
       <h3>在电脑上用 Agent 制作</h3>
-      <p>选好年份，复制到 Codex 等 Agent。它会从这个网址获取 Skill 和纸飞机模板。</p>
+      <p>选好年份和封面，把请求粘贴到 Codex 等 Agent。它会从这里取得模板。</p>
       <label class="year-line" hidden>回顾哪一年<select id="report-year" aria-label="年报年份"></select></label>
+      <div id="covers" hidden>
+        <div class="jacket-head"><b id="jacket-title">选张封面</b>
+          <a id="try-cover" href="./demo/#cover-dawn" target="_blank" rel="noopener">预览晨光封面 @arrow</a>
+        </div>
+        <div class="cover-options" role="radiogroup" aria-labelledby="jacket-title">@covers</div>
+      </div>
       <div class="actions">
         <button class="btn" type="button" data-copy="agent" hidden>@copy 复制给 Agent</button>
         <a class="btn clear" href="./ai-wrapped.zip" download="ai-wrapped.zip">下载 Skill <span aria-hidden="true">↓</span></a>
@@ -74,6 +80,7 @@
         <summary>手动安装与模板说明</summary>
         <p>下载并解压，把 <code>ai-wrapped</code> 文件夹放进 Codex 的用户技能目录 <code>~/.agents/skills/</code>。已有同名目录时先备份。其他 Agent 需支持 <code>SKILL.md</code> 和本地脚本。</p>
         <p>在工作区调用 <code>$ai-wrapped</code>。脚本会从本页读取封面、正文框架、月度图、问答页、信纸、明信片和排版样式，核对版本后嵌入成品。离线时使用安装包内的模板。</p>
+        <p>网址末尾的 <code>#cover-dusk</code> 代表晚霞，<code>#cover-night</code> 代表星夜。默认用晨光。切换封面时，最后的明信片仍沿用统一版式。</p>
         <a class="textlink" href="https://developers.openai.com/codex/skills/">Codex 安装说明 @arrow</a>
         <a class="textlink" href="./ai-wrapped.zip.sha256" download>下载校验文件（SHA-256） ↓</a>
         <a class="textlink" href="@repo/tree/main/assets">查看模板源文件 @arrow</a>

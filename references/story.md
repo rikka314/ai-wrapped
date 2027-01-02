@@ -6,7 +6,7 @@
 2. 至少看一次两边的记忆，用作搜索线索，回到原文核对。找三条时间线，尝试把早期的念头和后续的作品联系起来。没有关联证据时不要写成因果关系。用户引用、课程材料和私人的第三方信息须单独判断。查看一组很普通的片段，常能发现最有人情味的细节。
 3. 提炼一句年题和一个可视意象。每屏保留一个记忆点。删除无证据的性格判断、重复的结论和任何人都能套用的赞美。月份选择不必照顾所有领域。精确统计只跟原来源比较，不把不同采样密度解释成兴趣迁移。日期要有时区，时间跨度不要当使用时长。
 4. 私人版只放经过筛选的短句。分享图默认只放年份、称号、原创短句与固定的项目入口。不要在分享版包含私人原文、姓名、私人网址、学校、设备、内部链接或个人元数据。确认没有把整个聊天库渲染进网页，哪怕只用于隐藏彩蛋。
-5. 有 UI/UX Pro Max 时先做相关的设计系统查询，按项目调整。沿用米白纸、朱红太阳、蓝色山峦与纸飞机。为每年改写语气、故事、画面细节和结尾。原创配乐使用可用的 Sound 工具。生成失败时留静音，不下载现有歌曲。
+5. 有 UI/UX Pro Max 时先做相关的设计系统查询，按项目调整。沿用米白纸、山峦与纸飞机，封面光线以用户选择为准。为每年改写语气、故事、画面细节和结尾。原创配乐使用可用的 Sound 工具。生成失败时留静音，不下载现有歌曲。
 
 ## 直接写 HTML
 
@@ -37,7 +37,8 @@ node scripts/interaction.mjs "$OUTPUT/Report.html"
 
 默认读取 run1/draft.html，也可用 `--draft "$PRIVATE/short.html"`。不需要用户写数据、复制代码或在网页中加工。每次更改后使用全新成品和 QA 目录，保留旧版。
 
-- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、monthly.html、exchange.html、exchange.css、letter.html、postcard.html、book.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
+- **模板**　生成时用一次公开 GET 读取 https://rikka314.github.io/ai-wrapped/ 中的 ai-wrapped-paper-flight-v1 模板。安装版逐项校验 book.html、cover.html、monthly.html、exchange.html、exchange.css、letter.html、postcard.html、book.css、covers.css，自动把实际模板写入成品。仅允许页面更新限定的十六进制色值，文字与背景对比度至少 4.5 比 1。JS 与绘图始终来自安装包。网络不可达或版本不一致时回退到本地副本。可用 `--template required` 验证在线版本，`--template offline` 保证完全不访问网站。若回退，在交付说明中注明。模板编号见 HTML 的 ai-wrapped-design 元数据。
+- **封面与网址**　将展示页复制的完整网址作为 `--cover` 的参数。例子为 `--cover "https://rikka314.github.io/ai-wrapped/#cover-night"`，对应星夜。默认网址或 `#cover-dawn` 为晨光，`#cover-dusk` 为晚霞。也可用 dawn、dusk 或 night。封面与可选的 Poster.png 使用选定样式。浏览器的首页预览、样刊和年报复用同一份 covers.css。私人成品会固定选择，在地址后添加片段不会改变样式。不要把年份、来源或私人参数放进网址。
 - **纯 Python**　无浏览器依赖时运行 make，去掉 `--qa` 并加 `--html-only`。将内嵌可缩放的 SVG 明信片。可用浏览器时优先使用默认模式，内嵌高清 PNG。PDF、图片导出和交互测试需要 Node、Playwright 与 Chrome 或 Chromium。可将 PW_MODULE_PATH、CHROME_PATH 设为包目录与浏览器程序的绝对路径。
 - **额外文件**　只有用户需要时加 `--extras`，生成 Report.pdf、Poster.png、Letter.png、Share.png。只有明确要求统计文件时加 `--metrics`。如有已授权原创音频，可加 `--music "$PRIVATE/original.m4a"`。省略时无声，播放须由用户触发。
 - **验收**　仅渲染本次受信构建的页面。查看私人 QA 目录的 qa.json，检查错误、文字溢出、触控尺寸、缺图、缩放与横屏。逐一查看手机、桌面、200% 字号、信件、明信片和打印分页。实测拆信、收信、导航、无脚本预览、减少动效、键盘和离线阅读。有二维码识别工具时解码，核对目标和图上完整网址一致，不能含个人参数。未实测真机时明确说明。测试文件均保留在临时目录。

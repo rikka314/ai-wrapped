@@ -7,6 +7,22 @@ sys.path.insert(0,str(root/'scripts'))
 from analyze import analyze
 from build import render
 
+
+def preview(book):
+    # Allow colour previews only on the fictional samples. Private books keep their
+    # selected cover, even when opened with a fragment by a third-party viewer.
+    controls="""<script>
+    (function(){
+      function jacket(){
+        const match=/^#cover-(dawn|dusk|night)$/.exec(location.hash);
+        if(match) document.documentElement.dataset.jacket=match[1];
+      }
+      jacket();window.addEventListener('hashchange',jacket);
+    })();
+    </script>"""
+    return book.replace('</head>',controls+'</head>',1)
+
+
 seasons=[
 ('一颗籽','窗台上捡到一颗番茄籽，能种吗？','把纸杯放进一个搪瓷盘。'),
 ('画花盆','帮我画一张花盆设计图。','阳台只有半米宽，留两个位置。'),
@@ -89,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert '虚构示例' in book and book.count('class="exchange"')==12
     dest=root/'docs/demo/index.html'
     dest.parent.mkdir(exist_ok=True)
-    dest.write_text(book,encoding='utf8')
+    dest.write_text(preview(book),encoding='utf8')
 
 # A second, intentionally undated example goes through the actual short-draft path.
 # No dates, counts, hourly estimates, invented memories or private files are added.
@@ -120,7 +136,7 @@ with tempfile.TemporaryDirectory() as tmp:
         letter_title='给小舟',letter_from='陪你折纸的 AI',
         letter='你很在意那架纸飞机能飞多远。可我记得最清楚的，是你打算把星星画在机翼下面。\n\n那是给留在地上、抬头看它的人画的。\n\n如果故事还缺一句开头，要不要从那个人写起？',
         notes=[['虚构短篇','三段没有日期的虚构摘录，仅用于演示。没有使用真人聊天或记忆。']])
-    book=render(summary,records,draft.parse(draft.document(brief)),None,vector=True)
+    book=render(summary,records,draft.parse(draft.document(brief)),None,vector=True,cover='night')
     dest=root/'docs/short/index.html'
     dest.parent.mkdir(exist_ok=True)
-    dest.write_text(book,encoding='utf8')
+    dest.write_text(preview(book),encoding='utf8')

@@ -67,22 +67,21 @@ def checked(item,links,vet):
     return dict(quote=text, time=a['time'], speaker='ChatGPT' if q['source']=='chatgpt' else 'Codex')
 
 
-def suggest(months,links,vet):
-    """Draft only. The editor must review each quoted response and remove private content."""
-    for item in months:
-        thread=item.get('conversation')
-        pair=links.get((item['id'],thread))
-        if not pair:
-            continue
-        r=pair[1]
-        snippet=re.split(r'(?<=[。！？])|\n',r['text'].strip(),maxsplit=1)[0].strip()
-        if not 4<=len(snippet)<=48 or any(x in snippet for x in ('\x00','###','\x60','<','>','[',']')):
-            continue
-        try:
-            vet(snippet)
-        except ValueError:
-            continue
-        item['reply']=dict(id=r['id'],conversation=thread,quote=snippet)
+def candidate_reply(item,links,vet):
+    """The first short sentence of a verified reply still needs editorial review."""
+    thread=item.get('conversation')
+    pair=links.get((item['id'],thread))
+    if not pair:
+        return None
+    r=pair[1]
+    snippet=re.split(r'(?<=[。！？!?])|(?<=\.)\s|\n',r['text'].strip()[:256],maxsplit=1)[0].strip()
+    if not 4<=len(snippet)<=48 or any(x in snippet for x in ('\x00','###','\x60','<','>','[',']')):
+        return None
+    try:
+        vet(snippet)
+    except ValueError:
+        return None
+    return dict(id=r['id'],conversation=thread,quote=snippet)
 
 
 def _text(s):

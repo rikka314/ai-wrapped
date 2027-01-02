@@ -33,7 +33,7 @@ python3 -B scripts/play.py --private "$PRIVATE/run1" --out "$PRIVATE/play.json"
 python3 -B scripts/run.py draft --private "$PRIVATE/run1" --edition short --out "$PRIVATE/short.html"
 ```
 
-脚本无法找到三段合适的原话时，先读已经保存的证据。有些长消息里有适合截取的连续短句，逐条确认后可将它们加入 selection.json，保留原 id、conversation 和日期，再运行 draft。不要编造记录。按 [撰稿与验收](story.md) 完成 HTML。
+脚本会从长消息的前 4096 个字符中寻找完整短句，优先保留疑问句。每条消息最多贡献一条候选。选材前请回原文检查上下文。若找不到三段合适的原话，先查已经保存的证据，手动挑选可核实的连续原句加入私人索引，再运行 draft。保留原 id、conversation 和日期。没有足够记录时说明缺口。按 [撰稿与验收](story.md) 完成 HTML。
 
 ## 合并已有导出
 

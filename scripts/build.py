@@ -19,8 +19,13 @@ def short(d):
     return d[5:10].replace('-','.')
 def source(r):
     return {'codex':r.get('device'),'chatgpt':'ChatGPT','chatgpt_excerpt':'ChatGPT 摘录','chatgpt_memory':'账号记忆','codex_memory':'Codex 记忆'}.get(r['source'],'补充记录')
+
+IDENTIFYING=re.compile(
+    r'(?i)https?://|[\w.+-]+@[\w.-]+\.|/Users/|/home/|[A-Z]:[\\/]|\b(?:sk-|ghp_|eyJ)\w{10}|\d{10,}|\[redacted\]')
+
+
 def vet(t):
-    if len(t)>180 or re.search(r'(?i)https?://|[\w.+-]+@[\w.-]+\.|(/Users/|[A-Z]:[\\/])|\b(?:sk-|ghp_|eyJ)\w{10}|\d{10,}|\[redacted\]',t):
+    if len(t)>180 or IDENTIFYING.search(t):
         raise ValueError('Do not publish long, identifying or credential-like passages')
     return t
 def verified(story,records):
@@ -254,9 +259,10 @@ def review(s):
             raise ValueError('Keep private quotes and correspondence off the public postcard')
 
 
-def render(stats,records,s,music,vector=False,layout=None):
+def render(stats,records,s,music,vector=False,layout=None,cover='dawn'):
     import static_card
     layout=layout or design.bundled()
+    cover=design.cover_name(cover)
     review(s)
     brief=s.get('edition')=='short'
     q,months=verified(s,records)
@@ -407,8 +413,9 @@ def render(stats,records,s,music,vector=False,layout=None):
     if music:
         kind={'.mp3':'mpeg','.m4a':'mp4','.wav':'wav','.ogg':'ogg'}[music.suffix.lower()]
         sound=f'<audio preload="none" loop id="music" src="data:audio/{kind};base64,{base64.b64encode(music.read_bytes()).decode()}"></audio>'
-    return Template(layout['book.html']).substitute(design_id=design.revision(layout),
-        title=esc(s['title'].replace('\n',''))+' · '+str(yr),css=layout['book.css']+(layout['exchange.css'] if paired else ''),
+    return Template(layout['book.html']).substitute(design_id=design.revision(layout),cover=cover,
+        title=esc(s['title'].replace('\n',''))+' · '+str(yr),
+        css=layout['book.css']+layout['covers.css']+(layout['exchange.css'] if paired else ''),
         js=(ASSETS/'book.js').read_text(encoding='utf-8'),sections=''.join(v for _,v in chap[:closing_at]),closing=''.join(v for _,v in chap[closing_at:]),brand=top,
         poster=poster,notes=meta,nav=nav,topics=detail,sound=sound,year=yr,scan_panel=static_card.scan_panel(),
         static_topics=f'<noscript><section class="staticTopics"><h2>话题轨迹</h2><div class="method">{detail}</div></section></noscript>' if detail else '',

@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import analyze, chatgpt_import, codex_collect, doctor, design, draft
+from story_seed import passage
 
 HERE=Path(__file__).resolve().parent
 def safe_path(d):
@@ -30,8 +31,8 @@ def compact(rows,folder):
     index={}
     for r in rows:
         if r['role']!='user':continue
-        text=r['text'].strip()
-        if len(text)<2 or len(text)>180:continue
+        text=passage(r['text'])
+        if not text:continue
         key=(r.get('date') or 'undated')[:7]+'/'+r['source']+'/'+r['device']
         index.setdefault(key,[]).append(dict(id=r['id'],date=r.get('date'),text=text,conversation=r.get('conversation')))
     for k,arr in index.items():
@@ -123,13 +124,13 @@ def make(a):
     stats=json.loads((private/'metrics.json').read_text(encoding='utf8'))
     records=json.loads((private/'evidence.json').read_text(encoding='utf8'))
     music=a.music.expanduser().resolve() if a.music else None
-    content=build.render(stats,records,story_data,music,vector=a.html_only,layout=layout)
+    content=build.render(stats,records,story_data,music,vector=a.html_only,layout=layout,cover=a.cover)
     out.mkdir(parents=True,mode=0o700,exist_ok=True)
     with (out/'Report.html').open('x',encoding='utf-8') as f:
         f.write(content)
     if a.metrics:
         analyze.put(out/'Metrics.json',stats)
-    print('Created offline Report.html',flush=True)
+    print('Created offline Report.html · '+design.COVERS[a.cover],flush=True)
     if not (a.extras or a.qa):
         return
     try:
@@ -169,6 +170,8 @@ def main():
     b.add_argument('--draft',type=Path,help='Defaults to private/draft.html')
     b.add_argument('--template',choices=['auto','offline','required'],default='auto',
                    help='Use the verified public layout, bundled copy, or require the public layout')
+    b.add_argument('--cover',type=design.cover_name,choices=tuple(design.COVERS),default='dawn',
+                   help='A cover name or the exact cover URL copied from the showcase. No custom hosts.')
     b.add_argument('--extras',action='store_true',help='Also deliver a PDF plus cover, private letter and public postcard PNGs')
     b.add_argument('--metrics',action='store_true',help='Include a separate private aggregate file only on request')
     b.add_argument('--music',type=Path)

@@ -62,13 +62,14 @@ const snap=async (p,name,fullPage=false)=>{
       await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.copied=t}}));
       await page.goto(base(''));
       await layout(page);
-      assert.equal(await $('textarea,form,input,select:not(#report-year),[data-agent],#choose').count(),0);
+      assert.equal(await $('textarea,form,input:not([name="cover"]),select:not(#report-year),[data-agent],#choose').count(),0);
+      assert.equal(await $('input[type=radio][name="cover"]').count(),3);
       const text=await page.locator('body').innerText();
       assert.doesNotMatch(text,/JSON|Gemini|DeepSeek|复制年报指令|选择平台|选择模型/);
       assert.match(text,/Agent/);
       assert.match(await $('link[rel=canonical]').getAttribute('href'),/ai-wrapped\/$/);
       assert.deepEqual(await page.evaluate(()=>[...document.querySelector('#ai-wrapped-paper-flight-v1').content.querySelectorAll('[data-file]')].map(el=>el.dataset.file)),
-        ['book.html','cover.html','monthly.html','exchange.html','exchange.css','letter.html','postcard.html','book.css']);
+        ['book.html','cover.html','monthly.html','exchange.html','exchange.css','letter.html','postcard.html','book.css','covers.css']);
       assert.equal(await $('body > template').isVisible(),false);
       assert.equal(await $('a[download="ai-wrapped.zip"]').count(),1);
       assert.equal(await $('a[href="./demo/"]').first().getAttribute('href'),'./demo/');
@@ -81,7 +82,7 @@ const snap=async (p,name,fullPage=false)=>{
       await $('[data-copy="agent"]').click();
       const call=await page.evaluate(()=>window.copied);
       assert.equal((call.match(/https:\/\/[^\s]+/g)||[]).join(),home);
-      assert(call.includes('$ai-wrapped') && call.includes('Report.html') && call.includes('模板') && !call.includes('JSON'));
+      assert(call.includes('$ai-wrapped') && call.includes('Report.html') && call.includes('模板') && call.includes('--cover') && !call.includes('JSON'));
       const defaultYear=String(await page.evaluate(()=>new Date().getFullYear()-1));
       assert.equal(await $('#report-year').inputValue(),defaultYear);
       assert(call.includes(defaultYear+' 年度回顾'));
@@ -89,6 +90,26 @@ const snap=async (p,name,fullPage=false)=>{
       assert.equal(await $('#copy-result').textContent(),'');
       await $('[data-copy="agent"]').click();
       assert.equal(await page.evaluate(()=>window.copied),call.replace(defaultYear+' 年度回顾','2023 年度回顾'));
+      for(const [id,name] of [['dusk','晚霞'],['night','星夜']]){
+        await $('#pick-'+id).check();
+        assert.equal(await $('#copy-result').textContent(),'');
+        await $('[data-copy="agent"]').click();
+        const picked=await page.evaluate(()=>window.copied);
+        assert.equal(new URL(page.url()).hash,'#cover-'+id);
+        assert.equal(picked,call.replace(defaultYear+' 年度回顾','2023 年度回顾').replace('晨光',name).replace(home,home+'#cover-'+id));
+        assert.equal(await $('#try-cover').evaluate(a=>a.href),base('demo/#cover-'+id));
+        if(w===375){
+          const swatch=await $('[data-jacket="'+id+'"] .mini-cover').evaluate(el=>getComputedStyle(el).backgroundImage);
+          const example=await view(375,812);
+          await example.goto(base('demo/#cover-'+id));
+          assert.equal(await example.locator('html').getAttribute('data-jacket'),id);
+          assert.equal(await example.locator('.cover').evaluate(el=>getComputedStyle(el).backgroundImage),swatch);
+          await snap(example,'cover-'+id);
+          await example.close();
+        }
+      }
+      await $('#pick-night').press('ArrowRight');
+      assert(await $('#pick-dawn').isChecked());
       await $('#report-year').selectOption(defaultYear);
       await $('[data-copy="agent"]').click();
       assert(await $('#manual-copy').isHidden());
@@ -128,6 +149,14 @@ const snap=async (p,name,fullPage=false)=>{
       await $('[data-copy="home"]').click();assert.equal(await page.evaluate(()=>window.copied),home);
       assert.deepEqual(await $('figure img').evaluate(i=>[i.naturalWidth,i.naturalHeight]),[1080,1920]);
       if([375,1440].includes(w))await snap(page,'share-'+w,true);
+      await page.close();
+    }
+    for(const id of ['dusk','night']){
+      const page=await view(390,844);
+      await page.goto(base('#cover-'+id));
+      assert(await page.locator('#pick-'+id).isChecked());
+      assert.equal(await page.locator('#try-cover').evaluate(a=>a.hash),'#cover-'+id);
+      await snap(page,'link-'+id);
       await page.close();
     }
     for(const part of ['ai/','studio/']){
@@ -181,6 +210,7 @@ const snap=async (p,name,fullPage=false)=>{
     const simple=await view(375,812,false);
     await simple.goto(base(''));
     assert(await simple.locator('[data-copy]').isHidden());
+    assert(await simple.locator('#covers').isHidden());
     assert(await simple.locator('a[download="ai-wrapped.zip"]').isVisible());
     assert(await simple.locator('#seed').isVisible());
     await simple.locator('#manual summary').click();
@@ -189,6 +219,6 @@ const snap=async (p,name,fullPage=false)=>{
     await layout(simple);
     await simple.close();
     assert.deepEqual(errors,[]);
-    console.log('PASS: 8 viewports, public template, copy/blocked clipboard, skill ZIP and checksum, keyboard, two stories, deep links, cards, old URLs, JS off. GET paths:',[...requests].sort().join(' '));
+    console.log('PASS: 8 viewports, three verified covers, public template, copy/blocked clipboard, skill ZIP and checksum, keyboard, two stories, deep links, cards, old URLs, JS off. GET paths:',[...requests].sort().join(' '));
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

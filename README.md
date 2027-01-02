@@ -13,13 +13,26 @@
 
 ## 从一个网址开始
 
-打开 [年报展示页](https://rikka314.github.io/ai-wrapped/)，点「用 Agent 制作」，选好年份，再点「复制给 Agent」。把请求粘贴到能读写文件并运行 Python 的 Agent 工作区。首次使用可以让 Agent 从页面获取并检查安装包。普通聊天窗口无法运行此 Skill。
+打开 [年报展示页](https://rikka314.github.io/ai-wrapped/)，点「用 Agent 制作」，选好年份和封面，再点「复制给 Agent」。把请求粘贴到能读写文件并运行 Python 的 Agent 工作区。首次使用可以让 Agent 从页面获取并检查安装包。普通聊天窗口无法运行此 Skill。
 
 已经装好时，在 Codex 里说一句就够了。
 
 > 用 $ai-wrapped 读取 https://rikka314.github.io/ai-wrapped/ 的纸飞机模板，回顾我已授权的 2026 年 AI 对话和记忆，保留私人信与明信片，直接给我离线 Report.html。
 
 **网址也是模板来源。** 生成脚本从同一页取得年报框架、封面、月度图、问答页、信纸、明信片与 CSS，逐项校验后嵌入文件。网站更新纸张和文字配色时，兼容的安装版会同步采用通过对比度检查的新色值。交互脚本随 Skill 安装。网络不可用或版本不一致时，使用随包附带的同版模板。打开成品不再加载网站资源。
+
+## 给这一年选一片天
+
+<p align="center">
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#cover-dawn"><img src="docs/media/dawn.png" width="31%" alt="晨光 · 看朱红太阳从山脊升起"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#cover-dusk"><img src="docs/media/dusk.png" width="31%" alt="晚霞 · 飞过紫色山脊"></a>
+  <a href="https://rikka314.github.io/ai-wrapped/demo/#cover-night"><img src="docs/media/night.png" width="31%" alt="星夜 · 把纸飞机折进月光里"></a>
+</p>
+<p align="center">
+  <a href="https://rikka314.github.io/ai-wrapped/#cover-dawn">用晨光</a>　　 <a href="https://rikka314.github.io/ai-wrapped/#cover-dusk">用晚霞</a>　　 <a href="https://rikka314.github.io/ai-wrapped/#cover-night">用星夜</a>
+</p>
+
+点图看整张封面。选好后，网站会把封面选择写在链接末尾。Agent 将这个网址传给生成脚本的 `--cover` 参数，从网页读取对应的样式。选项在本地解析，年份和对话不会写入链接。内页沿用同一套排版，最后一张明信片保持统一。
 
 ## 两份虚构样刊
 

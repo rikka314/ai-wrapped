@@ -1,2 +1,2 @@
 AI Wrapped · Agent Skill
-请使用 $ai-wrapped 读取 https://rikka314.github.io/ai-wrapped/ 中的纸飞机 HTML 模板。若未安装，从该页下载并核验 Skill 包后安装，保留已有修改。用我已授权的 Codex、ChatGPT 对话与记忆、其他已连接个人设备的记录制作 2026 年度回顾。标明覆盖范围，按月选读能核实的问答，保留私人信和分享页。只交付离线 Report.html，勿上传个人资料。
+请使用 $ai-wrapped 读取 https://rikka314.github.io/ai-wrapped/ 的纸飞机 HTML 模板。将这个网址原样传给 make 的 --cover，采用「晨光」封面。若未安装或版本不匹配，从该页下载并核验 Skill 包后安装，保留已有修改。用我已授权的 Codex、ChatGPT 对话与记忆、其他已连接个人设备的记录制作 2026 年度回顾。标明覆盖范围，按月选读能核实的问答，保留私人信和分享页。只交付离线 Report.html，勿上传个人资料。

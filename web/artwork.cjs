@@ -19,8 +19,6 @@ const dir=path.resolve(__dirname,'../docs');
       document.querySelector('.dek').textContent='让 Agent 把你和 AI 的对话，折成一份年度回顾。';
       document.querySelector('.horizon a').textContent='AI WRAPPED　 /　AGENT SKILL';
       document.querySelector('.actions').remove();
-
-
     });
     await page.screenshot({path:path.join(dir,'media/cover.png')});
     await page.setViewportSize({width:375,height:812});
@@ -34,5 +32,17 @@ const dir=path.resolve(__dirname,'../docs');
       await page.waitForTimeout(220);
       await page.screenshot({path:path.join(dir,'media/'+name+'.png')});
     }
+    const proof=await browser.newPage({viewport:{width:1440,height:920},deviceScaleFactor:3,reducedMotion:'reduce'});
+    await proof.route('http*/**',r=>r.abort());
+    await proof.goto(pathToFileURL(path.join(dir,'index.html')).href);
+    await proof.locator('.cover-option label').evaluateAll(nodes=>{
+      for(const label of nodes){label.style.borderRadius='0';label.style.borderColor='transparent';label.style.boxShadow='none'}
+    });
+    for(const id of ['dawn','dusk','night']){
+      await proof.locator('[data-jacket="'+id+'"] .mini-cover').screenshot({
+        path:path.join(dir,'media',id+'.png'),animations:'disabled'
+      });
+    }
+    await proof.close();
   }finally{await browser?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

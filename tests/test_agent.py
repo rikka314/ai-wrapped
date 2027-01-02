@@ -154,6 +154,48 @@ class AgentTest(unittest.TestCase):
         invoke('draft','--private',self.staging,'--edition','short','--out',self.folder/'short.html')
         self.assertEqual(draft.parse((self.folder/'short.html').read_text(encoding='utf8'))['edition'],'short')
 
+    def test_genuine_short_passages_from_long_messages(self):
+        questions=['它还记得去年的春天吗？','明年种在哪里？','种子需要哪一面朝上？']
+        texts=['一段较长的观察记录'*36+'。\n'+q+'\n把照片存下来。' for q in questions]
+        self.archive.write_text(json.dumps({'chats':[{'id':'window','title':'test',
+            'messages':[{'role':'user','text':t,'time':None} for t in texts]}]}),encoding='utf8')
+        self.ready()
+        edited=draft.parse((self.staging/'draft.html').read_text(encoding='utf8'))
+        chosen={v['quote'] for v in edited['quotes'].values()}
+        self.assertEqual(chosen,set(questions))
+        invoke(*self.make,'--template','offline')
+        result=(self.out/'Report.html').read_text(encoding='utf8')
+        for q in questions:
+            self.assertIn(q,result)
+        self.assertNotIn('观察记录',result)
+        for bad in ['long'*200,'word'*1020+'。this question is cut through the middle?',
+                    'https://example.org/?query\n秘密是什么？','[redacted]\n不要复述这句。','<script>hello</script>']:
+            self.assertIsNone(story_seed.passage(bad))
+
+    def test_official_cover_links_match_the_downloaded_styles(self):
+        self.ready()
+        public=(ROOT/'docs/index.html').read_text(encoding='utf8')
+        self.assertEqual(design.cover_name(design.HOME),'dawn')
+        for name,label in design.COVERS.items():
+            url=design.HOME+'#cover-'+name
+            self.assertIn('id="cover-'+name+'"',public)
+            self.assertIn('data-label="'+label+'"',public)
+            args=[self.folder/name if a==self.out else a for a in self.make]
+            with self.subTest(name=name),patch.object(design,'fetch',return_value=public) as get:
+                invoke(*args,'--cover',url,'--template','required')
+                get.assert_called_once_with()
+                result=(self.folder/name/'Report.html').read_text(encoding='utf8')
+                self.assertIn('data-jacket="'+name+'"',result)
+                self.assertIn(design.extract(public)['covers.css'],result)
+                self.assertNotIn('location.hash',result)
+                self.assertNotIn('#cover-',result)
+                self.assertIn('href="'+design.HOME+'"',result)
+                self.assertEqual(design.cover_name(name),name)
+        for bad in ['night#private','https://example.org/#cover-night',design.HOME+'?data=value#cover-night',
+                    design.HOME+'#cover-night?private=1','"><style>','../../night','']:
+            with self.subTest(url=bad),self.assertRaises(ValueError):
+                design.cover_name(bad)
+
     def test_template_is_actually_retrieved_and_used(self):
         self.ready()
         pages=design.bundled()

@@ -14,8 +14,9 @@ import art, design, doctor
 
 URL=design.HOME
 REPO='https://github.com/rikka314/ai-wrapped'
-CALL=(f'请使用 $ai-wrapped 读取 {URL} 中的纸飞机 HTML 模板。'
-      '若未安装，从该页下载并核验 Skill 包后安装，保留已有修改。'
+CALL=(f'请使用 $ai-wrapped 读取 {URL} 的纸飞机 HTML 模板。'
+      '将这个网址原样传给 make 的 --cover，采用「晨光」封面。'
+      '若未安装或版本不匹配，从该页下载并核验 Skill 包后安装，保留已有修改。'
       '用我已授权的 Codex、ChatGPT 对话与记忆、其他已连接个人设备的记录制作 2026 年度回顾。'
       '标明覆盖范围，按月选读能核实的问答，保留私人信和分享页。只交付离线 Report.html，勿上传个人资料。')
 MARK=art.svg('0 0 32 32','<path fill="currentColor" d="M1 14L31 3 19 29 13 19 21 12 10 18ZM13 22L14 29 17 25Z"/>')
@@ -37,6 +38,22 @@ def bundle():
     return stream.getvalue()
 
 
+def covers():
+    # These are real sky, plane, mountain and CSS layers from the book.
+    sky=art.sky().replace('<div ', '<span ').replace('</div>', '</span>')
+    options=[]
+    for code,name in design.COVERS.items():
+        selected=' checked' if code=='dawn' else ''
+        options.append(f'''<div class="cover-option" data-jacket="{code}">
+          <input type="radio" id="pick-{code}" name="cover" value="{code}" data-label="{name}"{selected}>
+          <label for="pick-{code}">
+            <span class="mini-cover" aria-hidden="true"><span class="sky">{sky}</span><span class="hills"></span></span>
+            <span class="jacket-name">{name}</span>
+          </label>
+        </div>''')
+    return ''.join(options)
+
+
 def render(sub,title,description,body,parts,size):
     base='../' if sub else './'
     home=base if sub else ''
@@ -46,7 +63,8 @@ def render(sub,title,description,body,parts,size):
     footer=f'''<footer class="wrap"><a class="brand" href="{base}">{MARK} AI WRAPPED</a>
     <a href="{base}demo/">年报样刊</a><a href="{base}share/">分享邀请卡</a><a href="{REPO}">GitHub {ARROW}</a></footer>'''
     for k,v in {'@sky':art.sky(),'@seed':art.seed(),'@plane':art.plane(),'@repo':REPO,'@url':URL,'@copy':COPY,'@arrow':ARROW,
-                '@revision':design.revision(parts),'@size':str(round(size/1024))}.items():
+                '@anchors':''.join(f'<span id="cover-{id}" class="jacket-anchor" aria-hidden="true"></span>' for id in design.COVERS),
+                '@covers':covers(),'@revision':design.revision(parts),'@size':str(round(size/1024))}.items():
         body=body.replace(k,v)
     backup='<p class="backup" id="manual-copy" hidden></p>'
     where='<p id="copy-result" role="status"></p>' if not sub else '<p class="note">'
@@ -65,7 +83,7 @@ def render(sub,title,description,body,parts,size):
 <link rel="canonical" href="{URL}{sub}"><link rel="icon" href="{base}media/mark.svg">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{image}"><meta property="og:url" content="{URL}{sub}"><meta name="twitter:card" content="summary_large_image">
 {meta}
-<link rel="stylesheet" href="{base}style.css?v=9"><script defer src="{base}site.js?v=9"></script>
+<link rel="stylesheet" href="{base}style.css?v=10"><script defer src="{base}site.js?v=10"></script>
 </head><body>{nav}<main>{body}</main>{footer}
 <div id="feedback" role="status" aria-live="polite"></div>
 {design.package(parts) if not sub else ''}
@@ -82,7 +100,7 @@ def main():
     stylesheet=(WEB/'site.css').read_text(encoding='utf8')
     for name,colour in design.palette(parts['book.css']).items():
         stylesheet=stylesheet.replace('@'+name,colour)
-    (DOCS/'style.css').write_text(stylesheet,encoding='utf8')
+    (DOCS/'style.css').write_text(stylesheet+parts['covers.css'],encoding='utf8')
     data=bundle()
     (DOCS/'ai-wrapped.zip').write_bytes(data)
     (DOCS/'ai-wrapped.zip.sha256').write_text(sha256(data).hexdigest()+'  ai-wrapped.zip\n',encoding='ascii')

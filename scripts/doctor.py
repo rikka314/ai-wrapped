@@ -11,7 +11,7 @@ BUNDLE = (
     'SKILL.md', 'agents/openai.yaml', 'references/chatgpt.md', 'references/workflow.md',
     'references/story.md', 'references/inspiration.md', 'assets/mark.svg', 'assets/share.js',
     'assets/book.html', 'assets/book.css', 'assets/book.js',
-    'assets/cover.html', 'assets/monthly.html', 'assets/exchange.html', 'assets/exchange.css',
+    'assets/cover.html', 'assets/covers.css', 'assets/monthly.html', 'assets/exchange.html', 'assets/exchange.css',
     'assets/letter.html', 'assets/postcard.html',
     *(f'scripts/{name}.py' for name in (
         'run', 'doctor', 'design', 'draft', 'dialogue', 'analyze', 'art', 'build', 'chatgpt_import', 'codex_collect', 'devices',

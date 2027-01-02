@@ -101,7 +101,9 @@ class ExchangeTest(unittest.TestCase):
             rows=[]
             for i in range(1,9):
                 for role,minute in [('user',2*i),('assistant',2*i+1)]:
-                    rows.append(turn(role+str(i),role,minute,text=f'继续种第 {i} 盆花。' if role=='user' else '留一个小花盆。'))
+                    # The first turn has an unquotable reply. Prefer a later, intact pair.
+                    response='https://example.org/q' if i==1 else '留一个小花盆。'
+                    rows.append(turn(role+str(i),role,minute,text=f'继续种第 {i} 盆花。' if role=='user' else response))
             snap=root/'input.jsonl'
             snap.write_text(''.join(json.dumps(row)+'\n' for row in rows),encoding='utf8')
             stats,records=analyze.analyze([snap],2026,'Asia/Shanghai',None)
@@ -109,6 +111,7 @@ class ExchangeTest(unittest.TestCase):
             analyze.put(root/'evidence.json',records)
             run.compact(records,root)
             story=seed(root)
+            self.assertEqual(story['months'][0]['reply']['id'],'assistant2')
             content=draft.document(story)
             self.assertIn('data-reply-to=',content)
             self.assertEqual(draft.parse(content),story)

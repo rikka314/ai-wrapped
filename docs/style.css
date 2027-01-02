@@ -193,4 +193,70 @@ nav a{min-width:44px;justify-content:center}
 .year-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:650;flex-wrap:wrap}
 .year-line select{min-height:46px;min-width:min(7.5em,100%);max-width:100%;border:1px solid #163b6859;border-radius:8px;font:600 1rem var(--sans);background:#fffaf0;color:var(--ink);padding:7px 12px;cursor:pointer}
 .year-line select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.year-line+.actions{margin-top:18px}
+#covers+.actions{margin-top:18px}
+.jacket-anchor{position:absolute;top:0;left:0;width:1px;height:1px;scroll-margin-top:137px;pointer-events:none}
+.jacket-head,.jacket-head a,.jacket-name{display:flex;align-items:center}
+.jacket-head{justify-content:space-between;gap:8px;margin:5px 0 3px}
+.jacket-head b{font-weight:650}
+.jacket-head a{gap:.22em;min-height:44px;font-size:.88rem;color:var(--blue);font-weight:650}
+.cover-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.35vw,14px)}
+.cover-option{position:relative;min-width:0}
+.cover-option input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer;opacity:0;z-index:1;scroll-margin-block:86px}
+.cover-option label{display:block;border:1px solid #18284f42;border-radius:5px;background:#fffdf5;overflow:hidden}
+.mini-cover{display:block;isolation:isolate;aspect-ratio:1.43;position:relative;overflow:hidden}
+.mini-cover .sky{display:block;inset:5% 0 auto -1%;width:96%;height:auto;aspect-ratio:4/3}
+.mini-cover .hills{display:block;width:130%;left:-15%;height:36%;bottom:0}
+.mini-cover .plane{width:35%;animation:none}
+.mini-cover .sun{height:auto;top:12%;left:31%;width:50%}
+.mini-cover .sun i{background-size:auto 7px}
+.jacket-name{gap:5px;justify-content:center;min-height:33px;font-size:.9rem;font-weight:620}
+.jacket-name:before{content:"";width:.78em;height:.78em;border:1px solid #637083;border-radius:50%}
+.cover-option input:checked+label{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);color:var(--blue)}
+.cover-option input:checked+label .jacket-name:before{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 2px #fffdf5}
+.cover-option input:focus-visible+label{outline:3px solid #e2602a;outline-offset:4px}
+@media(hover:hover){.cover-option input:hover+label{border-color:var(--blue)}}
+@media(max-width:800px){
+ .launch .duo{gap:41px}.launch .lead .textlink{margin-top:0}.jacket-anchor{scroll-margin-top:107px}
+ .letter .actions{margin-top:19px}.letter h3{margin-bottom:8px}
+ .jacket-head{margin-top:2px}.mini-cover{aspect-ratio:1.58}
+}
+@media(max-width:390px){.launch .lead .textlink{display:none}.jacket-head a{font-size:.84rem}}
+/* The same rules paint the three paper-flight swatches and the finished cover.
+   Limit the ink changes to the cover. The letter and the public postcard are fixed. */
+[data-jacket=dawn] :is(.cover,#poster,.mini-cover){
+ background:linear-gradient(175deg,#eeeedd 0%,#faf4e5 39%,#ffdab1 82%)
+}
+[data-jacket=dawn] :is(.cover,#poster,.mini-cover) .sun{
+ background:linear-gradient(168deg,#fa3013 12%,#ff6033 75%,#ffac6b)
+}
+[data-jacket=dusk] :is(.cover,#poster,.mini-cover){
+ color:#341f49;
+ background:linear-gradient(174deg,#dabee4 0%,#ffc0ab 48%,#ffad78 71%,#fababb 93%)
+}
+[data-jacket=dusk] :is(.cover,#poster,.mini-cover) .sun{
+ background:linear-gradient(171deg,#fff6b6 10%,#ffe584 49%,#ffac57 90%);
+ box-shadow:0 0 52px #ffb16680
+}
+[data-jacket=dusk] :is(.cover,#poster,.mini-cover) .hills{filter:hue-rotate(49deg) saturate(.82) brightness(.92)}
+[data-jacket=dusk] .cover .edition span{color:#8e183b}
+[data-jacket=night] :is(.cover,#poster,.mini-cover){
+ color:#fff9e5;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1110 812%22 stroke=%22%23fff4c8%22 stroke-linecap=%22round%22%3E%3Cpath opacity=%220.44%22 stroke-width=%221.15%22 d=%22M244 328h.1M1030 525h.1M211 229h.1M862 803h.1M1006 770h.1M904 246h.1M6 629h.1M166 114h.1M589 101h.1M921 12h.1M1005 696h.1M644 216h.1M814 258h.1M713 366h.1M771 764h.1M1052 654h.1M157 741h.1M698 92h.1M1102 300h.1M590 469h.1M289 661h.1M633 26h.1M756 373h.1M945 433h.1M186 409h.1M1021 120h.1M872 519h.1M1006 408h.1M1075 265h.1M861 578h.1M982 526h.1M1061 26h.1M460 785h.1M265 51h.1M1072 687h.1M211 735h.1M880 482h.1M292 494h.1M469 125h.1M936 691h.1M962 732h.1M515 574h.1M824 686h.1M631 562h.1M1028 716h.1M981 412h.1M887 208h.1M603 276h.1M19 34h.1M307 672h.1M939 536h.1M1003 369h.1M410 267h.1M995 478h.1M1048 786h.1M1019 445h.1M69 298h.1M649 469h.1M202 449h.1M1056 266h.1M928 188h.1M872 746h.1M982 66h.1M546 511h.1M759 99h.1M399 766h.1M843 150h.1M189 1h.1M925 595h.1M171 625h.1M248 636h.1M92 770h.1M550 685h.1M732 159h.1M11 321h.1M277 559h.1M457 485h.1M269 613h.1M1034 298h.1M173 428h.1M328 139h.1M627 520h.1M844 400h.1M305 533h.1M403 386h.1M29 109h.1M798 76h.1M106 356h.1M724 789h.1M53 27h.1%22/%3E%3Cpath opacity=%220.74%22 stroke-width=%221.65%22 d=%22M1046 488h.1M672 700h.1M622 461h.1M668 125h.1M1020 478h.1M350 158h.1M1065 212h.1M889 639h.1M689 470h.1M478 695h.1M143 561h.1M818 35h.1M401 663h.1M356 47h.1M99 463h.1M387 496h.1M42 133h.1M1086 224h.1M1059 142h.1M329 678h.1M381 400h.1M559 436h.1M1092 425h.1M162 393h.1M625 192h.1M705 179h.1M540 476h.1M1020 799h.1M852 295h.1M958 182h.1M668 532h.1M988 456h.1M246 540h.1M1075 281h.1M194 220h.1M474 6h.1M191 466h.1M677 418h.1M374 28h.1M721 576h.1M1103 222h.1M225 636h.1M575 570h.1M440 584h.1M604 577h.1%22/%3E%3Cpath opacity=%220.86%22 stroke-width=%222.2%22 d=%22M272 104h.1M541 99h.1M894 176h.1M218 701h.1M124 778h.1M730 740h.1M380 662h.1M218 519h.1M643 284h.1M131 299h.1M645 166h.1M535 263h.1M129 15h.1M844 796h.1M527 425h.1%22/%3E%3C/svg%3E"),
+  linear-gradient(164deg,#071837 5%,#122b59 43%,#294d89 66%,#9d9dc9 85%,#ffcca5);
+ background-size:1110px 812px,100% 100%
+}
+[data-jacket=night] :is(.cover,#poster,.mini-cover) .sun{
+ background:
+  radial-gradient(ellipse at 64% 29%,#efba6840 0 8%,transparent 8.5%),
+  radial-gradient(ellipse at 78% 40%,#f2be6436 0 5%,transparent 5.5%),
+  radial-gradient(ellipse at 26% 71%,#e8b16448 0 13%,transparent 13.5%),
+  linear-gradient(142deg,#fffff0 8%,#ffebad 51%,#ffcc87);
+ box-shadow:0 0 0 9px #ffe9a310,0 0 0 29px #fff3c108,0 0 88px #ffdf9550
+}
+[data-jacket=night] :is(.cover,#poster,.mini-cover) .sun i{display:none}
+[data-jacket=night] :is(.cover,#poster,.mini-cover) .flight g[stroke]{stroke:#fff3c9}
+[data-jacket=night] :is(.cover,#poster,.mini-cover) .flight g[fill="#102849"]{fill:#fff4bf}
+[data-jacket=night] :is(.cover,#poster,.mini-cover) .hills{filter:saturate(.72) brightness(.82)}
+[data-jacket=night] .cover .edition span{color:#ffda80}
+html[data-jacket=night][data-cover=true]:not(.bigText) header{color:#fff9e5}

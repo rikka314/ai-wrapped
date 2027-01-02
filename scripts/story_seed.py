@@ -1,23 +1,45 @@
 """Create an Agent's private draft from verified user text. Never auto-publish."""
 import json
+import re
 
 import dialogue
-from build import vet
+from build import IDENTIFYING, vet
 
 COMMON = ('name','title','subtitle','first_head','first_tag','night_head','night_note',
           'badge','ending','wish','letter_title','letter','letter_from','share')
+
+
+def passage(text):
+    """One verbatim candidate from a message, never a stitched or mid-word fragment."""
+    text=text.strip()
+    if len(text)<2 or IDENTIFYING.search(text[:4096]):
+        return None
+    if len(text)<=37 and '\n' not in text and '\r' not in text:
+        parts=[text]
+    else:
+        # A bounded scan avoids copying long attachments. Discard any cut-off tail.
+        parts=re.split(r'(?<=[。！？?!])|[\r\n]+|(?<=[.])\s+',text[:4096])
+        if len(text)>4096:
+            parts.pop()
+        parts=[s.strip() for s in parts if 4<=len(s.strip())<=37]
+        parts.sort(key=lambda s:(not s.endswith(('?','？')),len(s)<7))
+    for part in parts:
+        if (part.startswith(('#','>','- ','[','{','* ')) or
+                re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x60<>]|[/\\]{2}',part)):
+            continue
+        try:
+            return vet(part)
+        except ValueError:
+            continue
+    return None
 
 
 def candidates(selected):
     used = set()
     rows = (r for group in selected.values() for r in group)
     for row in sorted(rows, key=lambda r: r.get('date') or '~'):
-        text = row['text'].strip()
-        if text in used or not 2 <= len(text) <= 37 or '\n' in text:
-            continue
-        try:
-            vet(text)
-        except ValueError:
+        text = passage(row['text'])
+        if not text or text in used:
             continue
         used.add(text)
         yield (row.get('date'), dict(id=row['id'], quote=text, conversation=row.get('conversation')))
@@ -50,9 +72,12 @@ def seed(root, edition='auto', source=None):
     records=json.loads(evidence.read_text(encoding='utf8')) if evidence.is_file() else []
     links=dialogue.adjacent(records)
     main_ids={r['id'] for r in records if r['source']==main and r['role']=='user'}
+    replies={(q['id'],q.get('conversation')):dialogue.candidate_reply(q,links,vet) for _,q in dated}
     def score(candidate):
         key=(candidate['id'],candidate.get('conversation'))
-        return (candidate['id'] in main_ids, key in links)
+        text=candidate['quote']
+        return (candidate['id'] in main_ids, bool(replies[key]), key in links,
+                text.endswith(('？','?')), 6<=len(text)<=28)
     bymonth, quotes = {}, []
     for month,record in dated:
         if month not in bymonth and len(bymonth)<len(dated)-5:
@@ -71,5 +96,8 @@ def seed(root, edition='auto', source=None):
                   months=list(bymonth.values()),focus=next(iter(bymonth)),
                   echo=next(iter(d['standalone']),''),terms=[list(d['word_hits'][r])[:10] for r in ('user','assistant')],
                   trail=[['待编辑','待编辑']],topics=[])
-    dialogue.suggest(result['months'],links,vet)
+    for q in result['months']:
+        reply=replies[q['id'],q.get('conversation')]
+        if reply:
+            q['reply']=reply
     return result
